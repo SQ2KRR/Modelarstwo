@@ -1,0 +1,142 @@
+"""Podział części na segmenty mieszczące się w drukarce. Wymaga FreeCAD."""
+from dataclasses import dataclass, replace
+
+import FreeCAD as App
+import Part
+
+from . import planowanie
+from .granice import objetosc, odcinki, wymiary
+from .laczenie import FILAMENT, polacz_kolkami
+from .zestaw import Krok, Kupne, Zestaw, liczba
+
+__all__ = ['podziel_zestaw', 'dziel', 'przetnij', 'dodaj_kolki']
+
+V = App.Vector
+MAKS_SEGMENTOW = 60
+
+
+@dataclass
+class _Zlacza:
+    """Ustawienia i zapis tego, co powstało na stykach jednej części."""
+    kolki: bool
+    srednica: float
+    luz: float
+    bryly: list
+    bez_kolka: int = 0
+
+
+def przetnij(ksztalt, os, x):
+    """Dzieli bryłę płaszczyzną prostopadłą do osi. Zwraca (przed, za)."""
+    zakres = odcinki(ksztalt)
+    polowy = []
+    for od, do in ((zakres[os][0] - 1, x), (x, zakres[os][1] + 1)):
+        rog = [z[0] - 1 for z in zakres]
+        bok = [z[1] - z[0] + 2 for z in zakres]
+        rog[os], bok[os] = od, do - od
+        polowy.append(ksztalt.common(Part.makeBox(*bok, V(*rog))))
+    cala = objetosc(ksztalt)
+    if abs(sum(objetosc(p) for p in polowy) - cala) > 0.005 * cala:
+        raise ValueError('Podział: utrata objętości.')
+    return polowy
+
+
+def _nastepne_ciecie(ksztalt, pole, czesc):
+    """(oś, położenie) kolejnego cięcia albo None, gdy część już pasuje."""
+    zakres = odcinki(ksztalt)
+    for os, x in czesc.ciecia:
+        if zakres[os][0] + 1 < x < zakres[os][1] - 1:
+            return os, x
+    licz, przydzial = planowanie.plan_ciecia([b - a for a, b in zakres], pole, czesc.pion)
+    os = max(range(3), key=lambda i: licz[i])
+    if licz[os] == 1:
+        return None
+    return os, planowanie.miejsce_ciecia(*zakres[os], przydzial[os], czesc.strefy.get(os, ()))
+
+
+def _tnij(ksztalt, pole, czesc, zlacza, glebokosc=0):
+    ciecie = _nastepne_ciecie(ksztalt, pole, czesc)
+    if ciecie is None:
+        return [ksztalt]
+    if glebokosc > MAKS_SEGMENTOW:
+        raise ValueError('Zbyt wiele segmentów – zmniejsz model lub wybierz większą drukarkę.')
+    os, x = ciecie
+    a, b = przetnij(ksztalt, os, x)
+    if zlacza.kolki:
+        a, b, nowe, srednica = polacz_kolkami(a, b, os, x, zlacza.srednica, zlacza.luz)
+        zlacza.bryly += [(k, srednica) for k in nowe]
+        zlacza.bez_kolka += not nowe
+    wynik = []
+    for polowa in (a, b):
+        for bryla in polowa.Solids:
+            wynik += _tnij(bryla, pole, czesc, zlacza, glebokosc + 1)
+    return wynik
+
+
+def _podziel_czesc(czesc, pole, zlacza):
+    segmenty = _tnij(czesc.ksztalt, pole, czesc, zlacza)
+    if len(segmenty) > MAKS_SEGMENTOW:
+        raise ValueError(f'{czesc.nazwa}: {len(segmenty)} segmentów – '
+                         'zmniejsz model lub wybierz większą drukarkę.')
+    if len(segmenty) == 1:
+        return [replace(czesc, ksztalt=segmenty[0])]
+    return [replace(czesc, nazwa=f'{czesc.nazwa} {i}', ksztalt=s,
+                    rodzaj=f'{czesc.rodzaj} {i}')
+            for i, s in enumerate(segmenty, 1)]
+
+
+def dodaj_kolki(zestaw, bryly, rozsun=(0, 0, 0)):
+    """Dopisuje kołki do zestawu: drukowane jako części, z filamentu jako kupne.
+
+    Zwraca nazwy kołków drukowanych.
+    """
+    nazwy = []
+    for bryla, srednica in bryly:
+        dlugosc = liczba(round(max(wymiary(bryla)), 1))
+        if srednica == FILAMENT:
+            zestaw.kupne.append(Kupne(f'Filament 1,75 mm, odcinek {dlugosc} mm', 1,
+                                      'kołek ustalający', bryla, rozsun))
+            continue
+        rodzaj = f'Kołek {liczba(srednica)}×{dlugosc}'
+        nazwy.append(f'{rodzaj} nr {1 + sum(c.rodzaj == rodzaj for c in zestaw.czesci)}')
+        zestaw.dodaj(nazwy[-1], bryla, rodzaj=rodzaj, kolor=(0.85, 0.72, 0.30),
+                     rozsun=rozsun)
+    return nazwy
+
+
+def podziel_zestaw(zestaw, pole, kolki=True, srednica=4.0, luz=0.15):
+    """Dzieli części zestawu, które nie mieszczą się w drukarce."""
+    czesci, zestaw.czesci = zestaw.czesci, []
+    for czesc in czesci:
+        zlacza = _Zlacza(kolki, srednica, luz, [])
+        segmenty = _podziel_czesc(czesc, pole, zlacza)
+        zestaw.czesci += segmenty
+        kolki_czesci = dodaj_kolki(zestaw, zlacza.bryly, czesc.rozsun)
+        if len(segmenty) > 1:
+            _opisz_podzial(zestaw, czesc, segmenty, kolki_czesci, zlacza)
+    return zestaw
+
+
+def _opisz_podzial(zestaw, czesc, segmenty, nazwy_kolkow, zlacza):
+    """Dopisuje klejenie segmentów przed pierwszym krokiem, który używa części."""
+    nazwy = [s.nazwa for s in segmenty]
+    ile = 'dwóch' if len(segmenty) == 2 else str(len(segmenty))
+    opis = f'Sklej część „{czesc.nazwa}” z {ile} segmentów.'
+    if zlacza.bryly:
+        opis += ' Najpierw włóż kołki na sucho i sprawdź, czy styk się domyka.'
+    if zlacza.bez_kolka:
+        opis += f' Styków bez kołka: {zlacza.bez_kolka} – ustaw je na płaskiej powierzchni.'
+        zestaw.uwagi.append(f'{czesc.nazwa}: brakło miejsca na kołek (styków: {zlacza.bez_kolka}), '
+                            'zostaje klejenie na płask.')
+    for krok in zestaw.kroki:
+        krok.czesci = tuple(n for c in krok.czesci
+                            for n in (nazwy if c == czesc.nazwa else [c]))
+    gotowe = sum(k.opis.startswith('Sklej część') for k in zestaw.kroki)
+    zestaw.kroki.insert(gotowe, Krok((*nazwy, *nazwy_kolkow), opis))
+
+
+def dziel(czesci, pole, kolki=False, srednica=3., luz=.15):
+    """Podział zwykłej listy (nazwa, bryła) – dla brył spoza zestawów."""
+    zestaw = Zestaw()
+    for nazwa, ksztalt in czesci:
+        zestaw.dodaj(nazwa, ksztalt)
+    return podziel_zestaw(zestaw, pole, kolki, srednica, luz).pary()

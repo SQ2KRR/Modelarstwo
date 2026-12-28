@@ -1,0 +1,44 @@
+"""Instalacja dodatku Modelarstwo z rozpakowanego archiwum.
+
+Kopiuje folder Modelarstwo leżący obok tego pliku do katalogu Mod.
+Poprzednią wersję odkłada poza Mod, bo FreeCAD wczytałby obie naraz.
+"""
+from datetime import datetime
+from pathlib import Path
+import shutil
+
+
+def zainstaluj(zrodlo, dane):
+    """Zwraca katalog kopii poprzedniej wersji albo None."""
+    if not (zrodlo / 'InitGui.py').is_file() or not (zrodlo / 'modelarstwo' / '__init__.py').is_file():
+        raise FileNotFoundError('Obok makra nie ma folderu Modelarstwo. Rozpakuj cały ZIP i uruchom makro stamtąd.')
+    cel = dane / 'Mod' / 'Modelarstwo'
+    nowy = dane / 'Mod' / 'Modelarstwo.nowy'
+    shutil.rmtree(nowy, ignore_errors=True)
+    # Najpierw pełna kopia obok, potem zamiana: przerwana instalacja nie psuje działającej wersji.
+    shutil.copytree(zrodlo, nowy, ignore=shutil.ignore_patterns('__pycache__'))
+    kopia = None
+    if cel.exists():
+        kopia = dane / 'Modelarstwo_kopie' / datetime.now().strftime('%Y-%m-%d_%H%M%S')
+        kopia.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(cel), str(kopia))
+    nowy.rename(cel)
+    return kopia
+
+
+def uruchom():
+    import FreeCAD as App
+    from PySide import QtWidgets
+    try:
+        kopia = zainstaluj(Path(__file__).resolve().parent / 'Modelarstwo', Path(App.getUserAppDataDir()))
+    except Exception as e:
+        QtWidgets.QMessageBox.critical(None, 'Modelarstwo', f'Nie zainstalowano. {e}')
+        return
+    tekst = 'Zainstalowano. Uruchom FreeCAD ponownie i wybierz środowisko Modelarstwo.'
+    if kopia:
+        tekst += f'\n\nPoprzednia wersja jest w:\n{kopia}'
+    QtWidgets.QMessageBox.information(None, 'Modelarstwo', tekst)
+
+
+if __name__ == '__main__':
+    uruchom()

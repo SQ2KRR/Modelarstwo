@@ -1,0 +1,72 @@
+"""Wszystkie podpowiedzi panelu w jednym miejscu: klucz to nazwa kontrolki.
+
+Podpowiedź mówi, co się zmieni po użyciu i kiedy to się przydaje.
+"""
+
+__all__ = ['PODPOWIEDZI']
+
+PODPOWIEDZI = {
+    # nagłówek
+    'tryb_prosty': 'Pokazuje tylko wybór modelu, wielkość i drukarkę. Resztę program dobiera sam.',
+    'tryb_zaawansowany': 'Pokazuje wszystkie ustawienia i narzędzia do własnych konstrukcji. Nic z trybu prostego nie znika.',
+    'dymki': 'Włącza i wyłącza te podpowiedzi.',
+    # model
+    'kategoria': 'Zawęża listę modeli do jednej kategorii.',
+    'model': 'Model do zbudowania. Szkice są tylko w trybie zaawansowanym: dają się złożyć, ale kształt nie jest jeszcze opracowany.',
+    'przeznaczenie': 'Wystawowy stoi na półce. Latający jest większy i ma ruchome stery, dźwigar z rury węglowej oraz miejsce na silnik, '
+                     'serwa i akumulator. To prototyp: policzony, ale jeszcze nieoblatany.',
+    'dlugosc_prosta': 'Długość gotowego modelu. Pozostałe wymiary zmieniają się proporcjonalnie.',
+    'suwak_dlugosci': 'Szybka zmiana długości modelu z zachowaniem proporcji.',
+    'szczegoly': 'Dodaje okna, światła, linie sterów i lotek. Wyłącz przy bardzo małych modelach albo gdy zależy Ci na czasie druku.',
+    'dlugosc': 'Długość modelu w milimetrach, niezależnie od pozostałych wymiarów.',
+    'szerokosc': 'Szerokość pojazdu albo rozpiętość skrzydeł samolotu.',
+    'wysokosc': 'Wysokość modelu od ziemi do najwyższego punktu.',
+    'mnoznik': 'Powiększa wszystkie trzy wymiary naraz. Średnica pręta i luzy zostają bez zmian.',
+    # drukarka
+    'drukarka': 'Od pola roboczego zależy, na ile segmentów program podzieli duże części. Wybór jest zapamiętywany.',
+    'pole_x': 'Szerokość pola roboczego. Zmiana przełącza drukarkę na „Własna”.',
+    'pole_y': 'Głębokość pola roboczego. Zmiana przełącza drukarkę na „Własna”.',
+    'pole_z': 'Największa wysokość wydruku. Zmiana przełącza drukarkę na „Własna”.',
+    'margines': 'Pas przy krawędzi stołu, którego nie wolno użyć, np. na obrzeże (brim).',
+    # montaż
+    'os': 'Średnica pręta na osie i do łączenia skrzydeł modelu wystawowego. Za gruby pręt program sam zamieni na cieńszy z typowego szeregu.',
+    'luz': 'Szczelina na stronę w otworach i gniazdach. Właściwą wartość pokaże próbnik luzu z Twojej drukarki.',
+    'podzial': 'Dzieli części na segmenty mieszczące się w drukarce. Cięcia omijają gniazda i otwory.',
+    'kolki': 'Dodaje na każdym styku kołki, które ustawiają segmenty podczas klejenia.',
+    'rc': 'Wycina w samochodzie kieszeń na wyposażenie RC. To szkic: wytrzymałości ani napędu nikt jeszcze nie sprawdził. '
+          'W samolotach wybierz przeznaczenie „Latający”.',
+    # akcje
+    'zbuduj': 'Buduje model w nowym dokumencie i sprawdza, czy części się nie przenikają. Trwa kilkanaście sekund, model latający około minuty.',
+    'zmien': 'Przelicza otwarty model z nowymi ustawieniami. Własne wycięcia i dodatki zbudowane na częściach zostają.',
+    'rozloz': 'Rozsuwa części, żeby pokazać, jak się składają. Drugie kliknięcie składa model z powrotem.',
+    'zapisz': 'Zapisuje pliki do druku, instrukcję montażu z rysunkami, listę zakupów i próbnik luzu. '
+              'Uwzględnia Twoje przeróbki części.',
+    'format': 'STL otworzy każdy slicer, 3MF pamięta jednostki, STEP służy do dalszej pracy w CAD.',
+    'wersja_projektu': 'Numer w nazwach zapisanych plików. Gdy zestaw o tym numerze już istnieje, program sam nada następny.',
+    'obliczenia_lotu': 'Pokazuje masę, prędkość, stateczność i wytrzymałość dźwigara otwartego modelu razem ze wzorami i źródłami. '
+                       'Działa po zbudowaniu modelu latającego.',
+    'wczytaj': 'Przepisuje do panelu ustawienia, z których powstał otwarty model.',
+    # narzędzia
+    'probnik': 'Mała płytka z sześcioma otworami o różnym luzie. Wydrukuj ją przed pierwszym modelem, żeby nie zgadywać tolerancji.',
+    'raport': 'Szacuje masę i czas druku części otwartego modelu. Dokładne wartości poda dopiero slicer.',
+    'obliczenia': 'Prędkość, skręt kół, ciąg do masy i miejsce na podzespół. Przydatne przy planowaniu modelu RC.',
+    'dodaj_kadlub': 'Wstawia kadłub, którego wymiary zmienisz potem w panelu właściwości FreeCAD.',
+    'dodaj_skrzydlo': 'Wstawia skrzydło o wybranym profilu, np. NACA 2412, z wymiarami do zmiany we właściwościach.',
+    'dodaj_kolo': 'Wstawia proste koło z otworem na oś.',
+    'dodaj_plyta': 'Wstawia płytę z czterema otworami do przykręcenia silnika. Rozstaw zmierz na swoim silniku.',
+    'dodaj_oprawa': 'Wstawia tuleję na łożysko. Podaj średnicę i szerokość z karty łożyska.',
+    'dodaj_tacka': 'Wstawia otwartą tackę na regulator, odbiornik lub akumulator.',
+    # okno obliczeń
+    'obroty': 'Obroty silnika pod obciążeniem, a nie z tabliczki. Pod obciążeniem są zwykle o jedną czwartą niższe.',
+    'przelozenie': 'Ile obrotów silnika przypada na jeden obrót koła.',
+    'srednica_kola': 'Średnica koła otwartego lub wybranego modelu. Możesz wpisać inną.',
+    'kat': 'Skręt koła po wewnętrznej stronie zakrętu. Program policzy, o ile ma skręcić koło zewnętrzne.',
+    'rozstaw_osi': 'Odległość między przednią a tylną osią.',
+    'rozstaw_kol': 'Odległość między środkami kół jednej osi.',
+    'ciag': 'Ciąg zespołu napędowego z karty silnika i śmigła.',
+    'masa': 'Masa całego modelu z wyposażeniem i akumulatorem.',
+    'podz_dlugosc': 'Długość podzespołu, który chcesz zmieścić.',
+    'podz_szerokosc': 'Szerokość podzespołu, który chcesz zmieścić.',
+    'podz_wysokosc': 'Wysokość podzespołu, który chcesz zmieścić.',
+    'zamknij': 'Zamyka okno. Obliczenia niczego nie zmieniają w modelu.',
+}
