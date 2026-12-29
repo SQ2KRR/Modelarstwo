@@ -1,4 +1,8 @@
-# Stan projektu 2.4
+# Stan projektu 2.5
+
+## Poprawka 2.5 (29.12.2026)
+
+Poprawiono początkowy rozmiar panelu ustawień. Geometria modeli i format danych bez zmian. Test układu doków wykonano w Qt poza FreeCAD; pełna weryfikacja FreeCAD 1.1 pozostaje do wykonania. Silnik geometryczny bez zmian.
 
 ## Próby 2.4 – kompletny szkolny
 

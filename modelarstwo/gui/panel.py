@@ -18,6 +18,7 @@ from ..wyposazenie import ETYKIETY_NAPEDOW
 from ..raport import MATERIALY_LEKKIE, MATERIALY_MOCOWAN
 from ..uklad_szkolny import WYMIARY_SZKOLNE, WYMIARY_SZKOLNE_DLUGI_PLAT
 from . import styl
+from .uklad_okna import pokaz_czytelnie
 from .podpowiedzi import PODPOWIEDZI
 
 __all__ = ['Panel', 'pokaz', 'ukryj']
@@ -766,13 +767,12 @@ _obserwator = None
 def pokaz():
     """Otwiera panel; kolejne wywołania tylko go pokazują."""
     global _panel, _obserwator
-    if _panel is None:
+    pierwszy = _panel is None
+    if pierwszy:
         _panel = Panel()
-        Gui.getMainWindow().addDockWidget(QtCore.Qt.RightDockWidgetArea, _panel)
         _obserwator = _Obserwator()
         App.addDocumentObserver(_obserwator)
-    _panel.show()
-    _panel.raise_()
+    pokaz_czytelnie(Gui.getMainWindow(), _panel, pierwszy)
     _panel.odswiez()
     return _panel
 

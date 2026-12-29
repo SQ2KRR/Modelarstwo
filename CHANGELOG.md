@@ -1,5 +1,9 @@
 # Zmiany
 
+## 2.5 — 29.12.2026
+
+Poprawiono początkowy rozmiar panelu ustawień. Geometria modeli i format danych bez zmian.
+
 ## 2.4 – pełny szkolny
 - Osobna odmiana czterofunkcyjna: lotki, serwa skrzydłowe, dźwignie i popychacze, rzeczywiste szczeliny i fazowanie.
 - Wymienne podwozie z dwoma kołami głównymi i kółkiem ogonowym, prześwit zależny od śmigła.
