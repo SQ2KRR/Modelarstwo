@@ -4,7 +4,7 @@ Dodatek do FreeCAD 1.1 i nowszych. Wybierasz model, wielkość i drukarkę, a do
 
 **Żadnego modelu jeszcze nie wydrukowano ani nie oblatano.** Zakres cyfrowej weryfikacji zależy od wariantu; patrz STAN_PROJEKTU.md.
 
-Wersja 2.4 do prób naziemnych. [Kod źródłowy 2.4 (ZIP)](https://github.com/SQ2KRR/Modelarstwo/archive/refs/heads/main.zip). [Wcześniejsze paczki instalacyjne](https://github.com/SQ2KRR/Modelarstwo/releases).
+Wersja 2.4 do prób naziemnych. [Pobierz paczkę instalacyjną 2.4](https://github.com/SQ2KRR/Modelarstwo/releases/tag/v2.4). [Wcześniejsze wydania](https://github.com/SQ2KRR/Modelarstwo/releases).
 
 
 ## Nowe w 2.4 – kompletny szkolny prototyp
