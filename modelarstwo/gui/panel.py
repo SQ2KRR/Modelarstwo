@@ -10,10 +10,13 @@ from ..analiza import wyniki
 from ..eksport import FORMATY, eksportuj, nazwa_pliku
 from ..feature_modelarstwo import PODZESPOLY, dodaj
 from ..instrukcja_lotu import wartosc
-from ..kolizje import sprawdz_kolizje
+from ..kolizje import sprawdz_kolizje, sprawdz_przeciecia_brylowe
 from ..probnik import opis_probnika, probnik_luzu
 from ..projekt import Projekt
 from ..zestaw import liczba
+from ..wyposazenie import ETYKIETY_NAPEDOW
+from ..raport import MATERIALY_LEKKIE, MATERIALY_MOCOWAN
+from ..uklad_szkolny import WYMIARY_SZKOLNE, WYMIARY_SZKOLNE_DLUGI_PLAT
 from . import styl
 from .podpowiedzi import PODPOWIEDZI
 
@@ -203,6 +206,31 @@ class Panel(QtWidgets.QDockWidget):
         self.wiersz_szczegolow = self._wiersz('', self.szczegoly)
         self.lot = _przycisk('obliczenia_lotu', 'Obliczenia lotu', self.pokaz_lot)
         self.wiersz_lotu = self._wiersz('', self.lot)
+        self.naped = _Lista('naped', list(ETYKIETY_NAPEDOW.values()))
+        self.wiersz_napedu = self._wiersz('Napęd', self.naped)
+        self.hybryda = _Lista('hybryda', ['Skorupa (slicer)', 'Kanały i żebra CAD (próby)', 'Żebra i papier (próby)', 'Lekki szkolny 3 kanały (próby)', 'Szkolny pełny 4 funkcje (próby)'])
+        self.wiersz_hybrydy = self._wiersz('Konstrukcja', self.hybryda)
+        self.wiersz_szkolny = self._wiersz('', _przycisk('ustaw_szkolny', 'Szkolny PLA – MT2204', self._ustaw_szkolny))
+        self.wiersz_szkolny_dlugi = self._wiersz('', _przycisk('ustaw_szkolny_dlugi', 'Szkolny PLA – większy płat', self._ustaw_szkolny_dlugi))
+        self.skora = _Liczba('skora_mm', .45, 1.2, .55, ' mm', 2, .05)
+        self.wiersz_skory = self._wiersz('Poszycie CAD', self.skora)
+        self.natarcie = _Liczba('natarcie_procent', 25, 34, 27.5, ' %', 1, .5)
+        self.wiersz_natarcia = self._wiersz('Natarcie od nosa', self.natarcie)
+        self.materialy = []
+        self.wiersze_materialow = []
+        for klucz, etykieta, opcje in (
+                ('material_kadluba', 'Kadłub', MATERIALY_LEKKIE),
+                ('material_skrzydel', 'Skrzydła', MATERIALY_LEKKIE),
+                ('material_ogona', 'Usterzenie', MATERIALY_LEKKIE),
+                ('material_mocowan', 'Mocowania', MATERIALY_MOCOWAN)):
+            kontrolka = _Lista(klucz, list(opcje))
+            self.materialy.append(kontrolka)
+            self.wiersze_materialow.append(self._wiersz(etykieta, kontrolka))
+        self.wiersz_pla = self._wiersz('', _przycisk('ustaw_pla', 'Ustaw zwykłe PLA dla płatowca', self._ustaw_pla))
+        self.podwozie = _pole_wyboru('podwozie_rc', 'Podwozie z drutu (próby)', False)
+        self.wiersz_podwozia = self._wiersz('', self.podwozie)
+        self.gramatura = _Liczba('gramatura', 5, 150, 25, ' g/m²', 1)
+        self.wiersz_gramatury = self._wiersz('Poszycie', self.gramatura)
 
     def _sekcja_drukarki(self):
         self._tytul_sekcji('3. Drukarka')
@@ -266,6 +294,8 @@ class Panel(QtWidgets.QDockWidget):
         para.addWidget(self.rozloz)
         uklad.addLayout(para)
         uklad.addWidget(self.zapisz)
+        self.dokumentacja = _przycisk('dokumentacja', 'Dokumentacja montażu…', self.zapisz_dokumentacje)
+        uklad.addWidget(self.dokumentacja)
 
     # --- reakcje na zmiany --------------------------------------------------
 
@@ -273,6 +303,7 @@ class Panel(QtWidgets.QDockWidget):
         self.kategoria.currentTextChanged.connect(self._wypelnij_modele)
         self.model.currentTextChanged.connect(self._ustaw_model)
         self.przeznaczenie.currentTextChanged.connect(self._ustaw_wymiary)
+        self.hybryda.currentIndexChanged.connect(self._widok_hybrydy)
         self.drukarka.currentTextChanged.connect(self._ustaw_drukarke)
         self.dlugosc_prosta.valueChanged.connect(self._skaluj)
         self.suwak.valueChanged.connect(lambda x: self.dlugosc_prosta.setValue(x))
@@ -373,7 +404,7 @@ class Panel(QtWidgets.QDockWidget):
         lata = self._lata()
         self._synchronizuje = True
         self.suwak.setRange(*ZAKRES_SUWAKA[lata])
-        for w, v in zip(self.wymiary, katalog.wymiary_domyslne(self.model.currentText(), lata)):
+        for w, v in zip(self.wymiary, WYMIARY_SZKOLNE if self._szkolny() else katalog.wymiary_domyslne(self.model.currentText(), lata)):
             w.setValue(v)
         self.mnoznik.setValue(1)
         self._synchronizuje = False
@@ -382,10 +413,62 @@ class Panel(QtWidgets.QDockWidget):
         self.wiersz_szczegolow.setVisible(not lata)
         self.opis.setText(katalog.OPIS_LATAJACY if lata else katalog.OPISY[self.model.currentText()])
         self.wiersz_lotu.setVisible(lata)
+        self.wiersz_napedu.setVisible(lata)
+        self._widok_hybrydy()
         self._pokaz_podglad()
         self._pokaz_gabaryt()
 
+    def _widok_hybrydy(self, *_):
+        dostepna = self._lata() and self.model.currentText() == 'Samolot górnopłat'
+        self.wiersz_hybrydy.setVisible(dostepna)
+        self.wiersz_podwozia.setVisible(dostepna and self.hybryda.currentIndex() != 3)
+        self.wiersz_szkolny.setVisible(dostepna)
+        self.wiersz_szkolny_dlugi.setVisible(dostepna)
+        self.wiersz_gramatury.setVisible(dostepna and self.hybryda.currentIndex() == 2)
+        self.wiersz_skory.setVisible(dostepna and self.hybryda.currentIndex() in (1, 3, 4))
+        self.wiersz_natarcia.setVisible(dostepna)
+        for wiersz in self.wiersze_materialow:
+            wiersz.setVisible(self._lata())
+        self.wiersz_pla.setVisible(self._lata())
+        self._pokaz_podglad()
+
+    def _szkolny(self):
+        return self._lata() and self.model.currentText() == 'Samolot górnopłat' and self.hybryda.currentIndex() in (3, 4)
+
+    def _ustaw_szkolny(self):
+        self._preset_szkolny(WYMIARY_SZKOLNE,33)
+
+    def _ustaw_szkolny_dlugi(self):
+        self._preset_szkolny(WYMIARY_SZKOLNE_DLUGI_PLAT,34)
+
+    def _preset_szkolny(self, wymiary, natarcie):
+        self.hybryda.setCurrentIndex(4)
+        self._ustaw_pla()
+        self.materialy[3].setCurrentText('PETG')
+        self.naped.setCurrentText(ETYKIETY_NAPEDOW['mt2204_3s'])
+        self.skora.setValue(.45)
+        self.natarcie.setValue(natarcie)
+        self.podwozie.setChecked(True)
+        self.podzial.setChecked(True)
+        self._synchronizuje = True
+        for w, v in zip(self.wymiary, wymiary):
+            w.setValue(v)
+        self.mnoznik.setValue(1)
+        self._synchronizuje = False
+        self._pokaz_gabaryt()
+
+    def _ustaw_pla(self):
+        # Mocowania można oddzielnie przełączyć na PLA; domyślnie pozostaje PETG.
+        for kontrolka in self.materialy[:3]:
+            kontrolka.setCurrentText('PLA')
+
     def _pokaz_podglad(self):
+        if self._szkolny():
+            self.podglad.hide()
+            self.opis.setText('Oddzielny lekki płatowiec: wznios 2×6°, belka ogonowa i jawne poszycie. Pełny wariant zawiera lotki, opcjonalne podwozie. Prototyp do prób naziemnych.')
+            return
+        self.podglad.show()
+        self.opis.setText(katalog.OPIS_LATAJACY if self._lata() else katalog.OPISY.get(self.model.currentText(), ''))
         odmiana = '_lot' if self._lata() else ''
         obraz = QtGui.QPixmap(str(PODGLAD / f'{nazwa_pliku(self.model.currentText())}{odmiana}.png'))
         if obraz.isNull():
@@ -397,7 +480,7 @@ class Panel(QtWidgets.QDockWidget):
         """Tryb prosty: jedna długość, reszta wymiarów w proporcji katalogowej."""
         if self._synchronizuje or not self.model.currentText():
             return
-        wzor = katalog.MODELE[self.model.currentText()][2:]
+        wzor = tuple(w.value() for w in self.wymiary) if self._szkolny() else katalog.MODELE[self.model.currentText()][2:]
         self._synchronizuje = True
         self.mnoznik.setValue(1)
         for w, v in zip(self.wymiary, wzor):
@@ -450,6 +533,7 @@ class Panel(QtWidgets.QDockWidget):
         self.wczytaj.setEnabled(otwarty)
         self.rozloz.setEnabled(pelny)
         self.zapisz.setEnabled(pelny)
+        self.dokumentacja.setEnabled(pelny)
         self.lot.setEnabled(pelny and dokument.dane_lotu(doc) is not None)
         rozlozony = pelny and dokument.czy_rozlozony(doc)
         self.rozloz.setChecked(rozlozony)
@@ -484,14 +568,22 @@ class Panel(QtWidgets.QDockWidget):
                        self.rc.isChecked() and self.rc.isEnabled(), self.podzial.isChecked(),
                        kolki=self.kolki.isChecked(), szczegoly=self.szczegoly.isChecked(),
                        wersja=f'{self.wersja_projektu.value():.1f}',
-                       przeznaczenie='latajacy' if self._lata() else 'wystawowy')
+                       przeznaczenie='latajacy' if self._lata() else 'wystawowy',
+                       naped=list(ETYKIETY_NAPEDOW)[self.naped.currentIndex()] if self._lata() else 'auto',
+                       konstrukcja=('skorupa', 'kanaly', 'hybryda', 'szkolny', 'szkolny_pelny')[self.hybryda.currentIndex()] if self._lata() and self.model.currentText() == 'Samolot górnopłat' else 'skorupa',
+                       material_kadluba=self.materialy[0].currentText(), material_skrzydel=self.materialy[1].currentText(),
+                       material_ogona=self.materialy[2].currentText(), material_mocowan=self.materialy[3].currentText(),
+                       skora_mm=self.skora.value(), natarcie_procent=self.natarcie.value(),
+                       poszycie_g_m2=self.gramatura.value(),
+                       podwozie=self._lata() and self.model.currentText() == 'Samolot górnopłat' and self.podwozie.isChecked() and self.hybryda.currentIndex() != 3)
 
     def _przygotuj(self):
         projekt = self.aktualny_projekt()
         self.pokaz_stan(f'Buduję: {projekt.model}. To potrwa {"około minuty" if projekt.latajacy else "kilkanaście sekund"}…')
         zestaw = projekt.zbuduj()
         self.pokaz_stan('Sprawdzam, czy części się nie przenikają…')
-        kolizje = sprawdz_kolizje(zestaw.pary() + [(k.nazwa, k.ksztalt) for k in zestaw.kupne if k.ksztalt])
+        kontrola = sprawdz_przeciecia_brylowe if projekt.konstrukcja in ('szkolny', 'szkolny_pelny') else sprawdz_kolizje
+        kolizje = kontrola(zestaw.pary() + [(k.nazwa, k.ksztalt) for k in zestaw.kupne if k.ksztalt])
         return projekt, zestaw, kolizje
 
     def zbuduj_nowy(self):
@@ -529,7 +621,7 @@ class Panel(QtWidgets.QDockWidget):
         if kolizje:
             tekst += '\nPrzenikają się: ' + '; '.join(f'{a} i {b}' for a, b, _ in kolizje[:4]) + '. Nie drukuj, zmień wymiary.'
         else:
-            tekst += ' Części się nie przenikają.'
+            tekst += ' Nie wykryto przecięć bryłowych.' if zestaw.lot and zestaw.lot.get('wariant') == 'szkolny' else ' Części się nie przenikają.'
         if zestaw.lot:
             q = {w.nazwa: wartosc(w) for w in wyniki(zestaw.lot)}
             tekst += (f"\nDo lotu około {q['Masa do lotu']}, {q['Obciążenie powierzchni']}, prędkość minimalna "
@@ -553,6 +645,14 @@ class Panel(QtWidgets.QDockWidget):
             self.ustaw_tryb(True)
         self.model.setCurrentText(p.model)
         self.przeznaczenie.setCurrentText(LATAJACY if p.latajacy else WYSTAWOWY)
+        self.naped.setCurrentText(ETYKIETY_NAPEDOW[p.naped])
+        self.hybryda.setCurrentIndex(('skorupa', 'kanaly', 'hybryda', 'szkolny', 'szkolny_pelny').index(p.konstrukcja))
+        self.skora.setValue(p.skora_mm)
+        self.natarcie.setValue(p.natarcie_procent)
+        for kontrolka, material in zip(self.materialy, (p.material_kadluba,p.material_skrzydel,p.material_ogona,p.material_mocowan)):
+            kontrolka.setCurrentText(material)
+        self.gramatura.setValue(p.poszycie_g_m2)
+        self.podwozie.setChecked(p.podwozie)
         self.drukarka.setCurrentText(WLASNA)
         self.margines.setValue(0)
         self._synchronizuje = True
@@ -573,6 +673,23 @@ class Panel(QtWidgets.QDockWidget):
             self.pokaz_stan('Wczytano ustawienia otwartego modelu.', 'ok')
 
     # --- pliki --------------------------------------------------------------
+
+    def zapisz_dokumentacje(self):
+        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, 'Zapisz instrukcję montażu',
+                                                       str(Path.home() / 'instrukcja.html'), 'HTML (*.html)')
+        if plik:
+            self._wykonaj(self._zapisz_dokumentacje, plik)
+
+    def _zapisz_dokumentacje(self, plik):
+        from ..instrukcja import instrukcja_html
+        from ..granice import wymiary
+        from ..raport import DRUK
+        projekt, zestaw = dokument.odczytaj(App.ActiveDocument)
+        wydruki = [('', n, len(c), wymiary(c[0].ksztalt), DRUK[c[0].druk].opis)
+                   for n, c in zestaw.rodzaje().items()]
+        Path(plik).write_text(instrukcja_html(projekt, zestaw, wydruki, opis_probnika(projekt.os_mm),
+                                             samodzielna=True), encoding='utf-8')
+        self.pokaz_stan(f'Zapisano instrukcję w {plik}.', 'ok')
 
     def zapisz_pliki(self):
         start = _pamiec().GetString('Katalog', str(Path.home()))

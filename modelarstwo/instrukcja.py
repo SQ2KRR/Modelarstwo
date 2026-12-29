@@ -38,10 +38,10 @@ th { font-weight: 600; font-size: 13px; color: #4b535e } .l { text-align: right;
 '''
 
 
-def _przygotuj(ksztalt, przesuniecie):
+def _przygotuj(ksztalt, przesuniecie, widok=WIDOK):
     kopia = ksztalt.copy()
     kopia.translate(V(*przesuniecie))
-    kopia.Placement = App.Placement(V(), WIDOK).multiply(kopia.Placement)
+    kopia.Placement = App.Placement(V(), widok).multiply(kopia.Placement)
     return kopia
 
 
@@ -58,16 +58,19 @@ def _do_podpisania(bryly, pudla, numery):
     return [(n, g) for n, g in pudla if n in numery and (widoczne[n] or numery[n] not in podpisane)]
 
 
-def rysunek(elementy, numery=None):
+def rysunek(elementy, numery=None, widok=WIDOK, krawedziowy=False, przekroj=False):
     """SVG widoku brył. elementy: [(nazwa, bryła, przesunięcie)], numery: nazwa → numer."""
-    bryly = [(n, _przygotuj(k, p)) for n, k, p in elementy]
+    if krawedziowy:
+        return _rysunek_siatki(elementy, numery or {}, widok, przekroj)
+    bryly = [(n, _przygotuj(k, p, widok)) for n, k, p in elementy]
     linie = TechDraw.projectToSVG(Part.makeCompound([b for _, b in bryly]), V(0, 0, 1))
     pudla = [(n, granice(b)) for n, b in bryly]
     x0, x1 = min(g.XMin for _, g in pudla), max(g.XMax for _, g in pudla)
     y0, y1 = min(g.YMin for _, g in pudla), max(g.YMax for _, g in pudla)
     skala = max(x1 - x0, y1 - y0) / 100
     kolka = []
-    for nazwa, g in _do_podpisania(bryly, pudla, numery or {}):
+    podpisy = [(n,g) for n,g in pudla if n in (numery or {})] if krawedziowy else _do_podpisania(bryly, pudla, numery or {})
+    for nazwa, g in podpisy:
         x, y = g.Center.x, -g.Center.y
         kolka.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.9 * skala:.2f}" fill="#fff" stroke="#b04a14" '
                      f'stroke-width="{0.3 * skala:.2f}"/><text x="{x:.1f}" y="{y + 0.8 * skala:.1f}" '
@@ -77,6 +80,66 @@ def rysunek(elementy, numery=None):
     m = 3 * skala
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0 - m:.1f} {-y1 - m:.1f} '
             f'{x1 - x0 + 2 * m:.1f} {y1 - y0 + 2 * m:.1f}" role="img">{linie}{"".join(kolka)}</svg>')
+
+
+def _rysunek_siatki(elementy, numery, widok, przekroj=False):
+    """Rzut siatki CAD z krawędziami niekoplanarnymi; bez operacji HLR.
+    
+    Przekrój to przecięcie trójkątów siatki płaszczyzną symetrii y=0.
+    """
+    drogi, podpisy, xs, ys = [], [], [], []
+    def dodaj(p,q):
+        xs.extend((p.x,q.x)); ys.extend((-p.y,-q.y))
+        if (p-q).Length>1e-6:
+            drogi.append(f'M{p.x:.2f},{-p.y:.2f} L{q.x:.2f},{-q.y:.2f}')
+    for nazwa,bryla,przes in elementy:
+        punkty,troj = bryla.tessellate(.15)
+        przesuniecie=V(*przes)
+        lokalne=[p+przesuniecie for p in punkty]
+        rzut=[widok.multVec(p) for p in lokalne]
+        if przekroj:
+            for t in troj:
+                p=[lokalne[i] for i in t]
+                przec=[]
+                for a,b in zip(p,p[1:]+p[:1]):
+                    if abs(a.y)<1e-6: przec.append(a)
+                    if a.y*b.y < -1e-12: przec.append(a+(b-a)*(-a.y/(b.y-a.y)))
+                if len(przec)==2:
+                    dodaj(*(widok.multVec(v) for v in przec))
+                elif len(przec)==3:
+                    for a,b in zip(przec,przec[1:]+przec[:1]): dodaj(widok.multVec(a),widok.multVec(b))
+            continue
+        krawedzie={}
+        # Współrzędne jako klucze: połączenie siatek oddzielnych ścian CAD.
+        klucze=[tuple(round(v,5) for v in (p.x,p.y,p.z)) for p in lokalne]
+        for i,j,k in troj:
+            n=(lokalne[j]-lokalne[i]).cross(lokalne[k]-lokalne[i])
+            if n.Length<1e-10: continue
+            n.normalize()
+            for a,b in ((i,j),(j,k),(k,i)):
+                klucz=tuple(sorted((klucze[a],klucze[b])))
+                if klucz in krawedzie:
+                    dawny,_,_,widoczna=krawedzie[klucz]
+                    krawedzie[klucz]=(dawny,a,b,bool(widoczna) or abs(dawny.dot(n))<.999)
+                else:
+                    krawedzie[klucz]=(n,a,b,None)
+        for _,a,b,widoczna in krawedzie.values():
+            if widoczna is not False:
+                dodaj(rzut[a],rzut[b])
+        if rzut and nazwa in numery:
+            podpisy.append(((min(p.x for p in rzut)+max(p.x for p in rzut))/2,
+                             -(min(p.y for p in rzut)+max(p.y for p in rzut))/2,numery[nazwa]))
+    if not xs: return '<p>Brak przecięcia w wybranej płaszczyźnie.</p>'
+    x0,x1,y0,y1=min(xs),max(xs),min(ys),max(ys)
+    skala=max(x1-x0,y1-y0,1)/100
+    m=3*skala
+    podpis=''.join(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{1.9*skala:.2f}" fill="white" stroke="#b04a14"/><text x="{x:.2f}" y="{y+.8*skala:.2f}" font-size="{2.3*skala:.2f}" text-anchor="middle">{n}</text>' for x,y,n in podpisy)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0-m:.2f} {y0-m:.2f} {x1-x0+2*m:.2f} {y1-y0+2*m:.2f}" role="img">'
+            f'<path fill="none" stroke="#283340" stroke-opacity=".65" stroke-width="{.16*skala:.3f}" d="'+' '.join(drogi)+'"/>'+podpis+'</svg>')
+
+
+def _szkolny(zestaw):
+    return bool(zestaw.lot and zestaw.lot.get('wariant') == 'szkolny')
 
 
 def _numery(zestaw):
@@ -103,7 +166,7 @@ def _kroki(zestaw, numery):
         elementy += [(n, ksztalty[n].ksztalt, _z_wlascicielem(ksztalty, n, ruchome)) for n in zlozone if n not in ruchome]
         elementy += [(k.nazwa, k.ksztalt, tuple(0.6 * x for x in k.rozsun)) for k in zestaw.kupne
                      if k.ksztalt and k.przy and any(n.startswith(k.przy) for n in ruchome)]
-        rys = rysunek(elementy, {n: numery[n] for n in ruchome}) if elementy else ''
+        rys = rysunek(elementy, {n: numery[n] for n in ruchome}, krawedziowy=_szkolny(zestaw)) if elementy else ''
         html.append(f'<div class="krok"><b>{nr}</b><div>{escape(krok.opis)}</div>{rys}</div>')
         zlozone += nowe
     return ''.join(html)
@@ -139,12 +202,16 @@ def zakupy(zestaw):
     return [(n, i, u) for n, (i, u) in suma.items()]
 
 
-def instrukcja_html(projekt, zestaw, wydruki, probnik=''):
+def instrukcja_html(projekt, zestaw, wydruki, probnik='', samodzielna=False):
     """wydruki: [(plik, nazwa, sztuk, (x, y, z), wskazówka)] w kolejności rodzajów."""
     numery = _numery(zestaw)
-    rozlozony = rysunek([(c.nazwa, c.ksztalt, c.rozsun) for c in zestaw.czesci + zestaw.kupne if c.ksztalt], numery)
+    rozlozony = rysunek([(c.nazwa, c.ksztalt, c.rozsun) for c in zestaw.czesci + zestaw.kupne if c.ksztalt], numery, krawedziowy=_szkolny(zestaw))
+    widoki = widoki_zlozenia(zestaw)
     prawo = ' class="l"'
-    czesci = tabela([('Nr', ''), ('Część', ''), ('Szt.', prawo), ('Wymiary na stole [mm]', ' class="l waskie"'), ('Druk', '')],
+    naglowek_wymiarow = 'Wymiary części [mm]' if samodzielna else 'Wymiary na stole [mm]'
+    opis_wydrukow = ('Wymiary w położeniu montażowym; pliki do druku nie zostały wyeksportowane.' if samodzielna
+                     else 'Pliki są już ustawione na stole. Nie obracaj ich w slicerze, chyba że wiesz po co.')
+    czesci = tabela([('Nr', ''), ('Część', ''), ('Szt.', prawo), (naglowek_wymiarow, ' class="l waskie"'), ('Druk', '')],
                      [(i, n, s, ' × '.join(liczba(round(x, 1)) for x in w), u)
                       for i, (_, n, s, w, u) in enumerate(wydruki, 1)])
     tabela_zakupow = tabela([('Element', ''), ('Szt.', prawo), ('Do czego', '')], zakupy(zestaw))
@@ -155,15 +222,47 @@ def instrukcja_html(projekt, zestaw, wydruki, probnik=''):
 <title>{escape(projekt.model)} {projekt.wersja} – instrukcja montażu</title><style>{STYL}</style></head><body>
 <h1>{escape(projekt.model)}</h1>
 <p class="drobne">Instrukcja montażu, wersja projektu {projekt.wersja}. Model {l} × {b} × {h} mm (długość × szerokość × wysokość).</p>
+{'<p class="drobne">Szkolny: rzuty krawędziowe z geometrii CAD, bez ukrywania zasłoniętych linii.</p>' if _szkolny(zestaw) else ''}
 {rozlozony}
+{widoki}
 <h2>Części do wydrukowania</h2>{czesci}
-<p class="drobne">Pliki są już ustawione na stole. Nie obracaj ich w slicerze, chyba że wiesz po co.</p>
+<p class="drobne">{opis_wydrukow}</p>
 <h2>Do kupienia i docięcia</h2>{tabela_zakupow}
 <h2>Zanim wydrukujesz całość</h2><p>Wydrukuj plik 00_probnik_luzu. {escape(probnik)} Obecny luz: {liczba(projekt.luz_mm)} mm na stronę.</p>
 {instrukcja_lotu.przed_montazem(zestaw) if zestaw.lot else ''}
 <h2>Montaż</h2>{_kroki(zestaw, numery)}
 {instrukcja_lotu.po_montazu(zestaw.lot) if zestaw.lot else ''}
 {f'<h2>Uwagi programu</h2><ul>{uwagi}</ul>' if uwagi else ''}
-<p class="uwaga">{escape(instrukcja_lotu.OSTRZEZENIE if zestaw.lot else OSTRZEZENIE)}</p>
+<p class="uwaga">{escape((instrukcja_lotu.OSTRZEZENIE_SZKOLNY if zestaw.lot.get('wariant') == 'szkolny' else instrukcja_lotu.OSTRZEZENIE) if zestaw.lot else OSTRZEZENIE)}</p>
 </body></html>
 '''
+
+
+def widoki_zlozenia(zestaw):
+    """Trzy rzuty i rzeczywisty przekrój połówkowy modelu RC."""
+    elementy = [(c.nazwa, c.ksztalt, (0, 0, 0)) for c in zestaw.czesci + zestaw.kupne if c.ksztalt]
+    if not elementy:
+        return ''
+    widoki = [('Z góry', App.Rotation()), ('Z boku', App.Rotation(V(1, 0, 0), 90)),
+              ('Od przodu', App.Rotation(V(0, 1, 0), 90))]
+    html = ['<h2>Rysunek złożeniowy</h2>']
+    for nazwa, obrot in widoki:
+        html.append(f'<h3>{nazwa}</h3>{rysunek(elementy, widok=obrot, krawedziowy=_szkolny(zestaw))}')
+    if _szkolny(zestaw):
+        html.append('<h3>Przekrój wzdłuż osi kadłuba</h3><p class="drobne">Przecięcie siatki CAD płaszczyzną symetrii, bez kreskowania.</p>'
+                    + rysunek(elementy, widok=widoki[1][1], krawedziowy=True, przekroj=True))
+    elif zestaw.lot:
+        g = granice(Part.makeCompound([b for _, b, _ in elementy]))
+        # Odcinamy połowę od strony kamery. Pozostałe bryły są rzeczywistą geometrią.
+        forma = Part.makeBox(g.XLength+2, max(-g.YMin, 1)+1, g.ZLength+2,
+                            V(g.XMin-1, min(g.YMin, -1)-1, g.ZMin-1))
+        przekroj = []
+        for n, b, p in elementy:
+            polowa = b.common(forma)
+            if polowa.Solids:
+                przekroj.append((n, polowa, p))
+        if przekroj:
+            html.append('<h3>Przekrój połówkowy wzdłuż osi kadłuba</h3>'
+                        '<p class="drobne">Widok po odcięciu połowy modelu; bez kreskowania.</p>'
+                        + rysunek(przekroj, widok=widoki[1][1], krawedziowy=_szkolny(zestaw)))
+    return ''.join(html)

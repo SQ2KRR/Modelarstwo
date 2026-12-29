@@ -68,3 +68,27 @@ def sprawdz_odleglosci(czesci, minimalna=0.):
             if d < minimalna:
                 wynik.append((na, nb, d))
     return wynik
+
+
+def sprawdz_przeciecia_brylowe(czesci, tolerancja=0.05):
+    """Przecięcia objętościowe BRep, bez kosztownego próbkowania stycznych ścian.
+
+    Dla wielokątnego szkolnego nie stosujemy heurystyki distToShape,
+    która kończy proces FreeCAD 1.0 przy styku segmentów. Wynik zerowy
+    oznacza brak wykrytego przecięcia, nie dowód prawidłowego montażu.
+    """
+    prog = max(1e-7, tolerancja**3)
+    pudla = [granice(s) for _,s in czesci]
+    wynik = []
+    for i,(na,sa) in enumerate(czesci):
+        a = pudla[i]
+        for j in range(i+1,len(czesci)):
+            nb,sb = czesci[j]
+            b = pudla[j]
+            if any(min(getattr(a,k+'Max'),getattr(b,k+'Max')) -
+                   max(getattr(a,k+'Min'),getattr(b,k+'Min')) < 1e-6 for k in 'XYZ'):
+                continue
+            czesc = sa.common(sb)
+            if czesc.Solids and czesc.Volume>prog:
+                wynik.append((na,nb,czesc.Volume))
+    return wynik

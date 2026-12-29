@@ -50,6 +50,7 @@ class Kupne:
     przy: str = ''
     # Masa sztuki w gramach; 0 = bez znaczenia dla wyważenia.
     masa_g: float = 0.0
+    x_masy: float = None  # środek masy elementu bez bryły, mm
 
 
 @dataclass

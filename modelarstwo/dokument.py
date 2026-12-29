@@ -42,7 +42,7 @@ def _opis(zestaw):
         'czesci': [{'obiekt': _nazwa_obiektu(c.nazwa), 'nazwa': c.nazwa, 'rodzaj': c.rodzaj,
                     'kolor': c.kolor, 'rozsun': c.rozsun, 'druk': c.druk, 'przy': c.przy, 'pion': c.pion} for c in zestaw.czesci],
         'kupne': [{'obiekt': f'Kupne_{i}', 'nazwa': k.nazwa, 'ilosc': k.ilosc,
-                   'uwaga': k.uwaga, 'rozsun': k.rozsun, 'przy': k.przy, 'masa_g': k.masa_g,
+                   'uwaga': k.uwaga, 'rozsun': k.rozsun, 'przy': k.przy, 'masa_g': k.masa_g, 'x_masy': k.x_masy,
                    'bryla': k.ksztalt is not None} for i, k in enumerate(zestaw.kupne, 1)],
         'kroki': [{'czesci': k.czesci, 'opis': k.opis} for k in zestaw.kroki],
         'uwagi': zestaw.uwagi, 'lot': zestaw.lot}, ensure_ascii=False)
@@ -154,7 +154,7 @@ def odczytaj(doc):
         if ma_bryle and doc.getObject(k['obiekt']) is None:
             continue
         zestaw.kupne.append(Kupne(k['nazwa'], k['ilosc'], k['uwaga'], _bryla(doc, k, u.Rozlozony) if ma_bryle else None,
-                                  tuple(k['rozsun']), k['przy'], k.get('masa_g', 0.0)))
+                                  tuple(k['rozsun']), k['przy'], k.get('masa_g', 0.0), k.get('x_masy')))
     return projekt, zestaw
 
 

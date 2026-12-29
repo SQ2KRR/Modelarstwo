@@ -3,7 +3,7 @@
 Nie zależy od FreeCAD, więc całą fizykę da się policzyć i sprawdzić bez brył.
 Układ: nos w x = 0, ogon w x = l, skrzydła wzdłuż y, ziemia w z = 0; mm.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 import math
 
@@ -209,8 +209,12 @@ class Ogon:
 class Uklad:
     """Samolot danego typu w konkretnej wielkości i przeznaczeniu."""
 
-    def __init__(self, nazwa_typu, l, b, h, pret=3.0, luz=0.15, szczegoly=True, latajacy=False):
+    def __init__(self, nazwa_typu, l, b, h, pret=3.0, luz=0.15, szczegoly=True, latajacy=False, natarcie_procent=None):
         self.typ = TYPY[nazwa_typu]
+        if natarcie_procent is not None and nazwa_typu == 'samolot' and latajacy:
+            if not 25.0 <= natarcie_procent <= 34.0:
+                raise ValueError('Położenie natarcia poza zakresem 25–34% długości.')
+            self.typ = replace(self.typ, plat=replace(self.typ.plat, x=natarcie_procent / 100.0))
         self.l, self.b, self.h = l, b, h
         self.pret, self.luz = pret, luz
         self.szczegoly, self.latajacy = szczegoly, latajacy

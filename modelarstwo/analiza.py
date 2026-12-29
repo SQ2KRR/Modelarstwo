@@ -24,7 +24,8 @@ def _masa_i_srodek(czesc):
 def masy_zestawu(zestaw):
     """[(masa w g, x środka)] części drukowanych i kupowanych, które mają bryłę."""
     drukowane = [_masa_i_srodek(c) for c in zestaw.czesci]
-    kupne = [(k.masa_g * k.ilosc, k.ksztalt.Solids[0].CenterOfMass.x) for k in zestaw.kupne if k.ksztalt and k.masa_g]
+    kupne = [(k.masa_g * k.ilosc, k.ksztalt.Solids[0].CenterOfMass.x if k.ksztalt else k.x_masy)
+             for k in zestaw.kupne if k.masa_g and (k.ksztalt or k.x_masy is not None)]
     masa, x = fizyka.srodek_masy(drukowane)
     return [*drukowane, *kupne, (ZAPAS_KLEJU * masa, x)]
 
@@ -77,6 +78,8 @@ def policz(w, k, zestaw, naped, rura, akumulator):
     uwagi = [f'{q.nazwa}: {q.wartosc:.{q.miejsca}f} {q.jednostka} – poza zalecanym zakresem.'.replace('.', ',', 1)
              if q.miejsca else f'{q.nazwa}: {q.wartosc:.0f} {q.jednostka} – poza zalecanym zakresem.'
              for q in lista if not q.w_normie]
+    if any(not q.w_normie for q in lista):
+        uwagi.append('Model nie spełnia wszystkich wstępnych kryteriów obliczeniowych. Nie przystępuj do oblotu; zmniejsz masę, dobierz napęd lub popraw geometrię i ponownie zweryfikuj konstrukcję.')
     if ciezarek:
         gdzie = 'w nosie' if x_ciezarka < w.x_docelowy else 'w ogonie'
         uwagi.append(f'Samo przesuwanie akumulatora nie wystarczy: dodaj około {ciezarek:.0f} g ciężarka {gdzie}.')

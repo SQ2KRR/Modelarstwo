@@ -8,7 +8,7 @@ from .katalog import LATAJACE, MODELE
 
 __all__ = ['Projekt', 'SCHEMAT', 'PRZEZNACZENIA', 'nastepna_wersja']
 
-SCHEMAT = 3
+SCHEMAT = 6
 PRZEZNACZENIA = ('wystawowy', 'latajacy')
 
 
@@ -33,6 +33,16 @@ class Projekt:
     szczegoly: bool = True
     wersja: str = '1.0'
     przeznaczenie: str = 'wystawowy'
+    naped: str = 'auto'
+    konstrukcja: str = 'skorupa'
+    poszycie_g_m2: float = 25.0
+    podwozie: bool = False
+    material_kadluba: str = 'LW-PLA'
+    material_skrzydel: str = 'LW-PLA'
+    material_ogona: str = 'LW-PLA'
+    material_mocowan: str = 'PETG'
+    skora_mm: float = 0.55
+    natarcie_procent: float = 27.5
 
     def __post_init__(self):
         if self.schemat != SCHEMAT or self.model not in MODELE:
@@ -49,6 +59,24 @@ class Projekt:
             raise ValueError('Opcje muszą być wartościami logicznymi.')
         if self.przeznaczenie not in PRZEZNACZENIA:
             raise ValueError('Nieznane przeznaczenie modelu.')
+        from .wyposazenie import ETYKIETY_NAPEDOW
+        if self.naped not in ETYKIETY_NAPEDOW or self.konstrukcja not in ('skorupa', 'hybryda', 'kanaly', 'szkolny', 'szkolny_pelny'):
+            raise ValueError('Nieznany napęd lub konstrukcja skrzydła.')
+        from .raport import MATERIALY_LEKKIE, MATERIALY_MOCOWAN
+        if any(m not in MATERIALY_LEKKIE for m in (self.material_kadluba, self.material_skrzydel, self.material_ogona)) or self.material_mocowan not in MATERIALY_MOCOWAN:
+            raise ValueError('Nieobsługiwany materiał modelu.')
+        if not math.isfinite(self.natarcie_procent) or not 25 <= self.natarcie_procent <= 34:
+            raise ValueError('Położenie natarcia musi mieścić się w zakresie 25–34% długości.')
+        if not math.isfinite(self.skora_mm) or not 0.45 <= self.skora_mm <= 1.2:
+            raise ValueError('Grubość poszycia musi mieścić się w zakresie 0,45–1,2 mm.')
+        if not math.isfinite(self.poszycie_g_m2) or not 5 <= self.poszycie_g_m2 <= 150:
+            raise ValueError('Gramatura poszycia musi mieścić się w zakresie 5–150 g/m².')
+        if type(self.podwozie) is not bool:
+            raise ValueError('Opcja podwozia musi być logiczna.')
+        if (self.konstrukcja != 'skorupa' or self.podwozie) and (not self.latajacy or self.model != 'Samolot górnopłat'):
+            raise ValueError('Skrzydło specjalne i podwozie są dostępne dla latającego górnopłata.')
+        if self.konstrukcja == "szkolny" and self.podwozie:
+            raise ValueError("Szkolny ma na razie płaskie dno, bez podwozia.")
         if self.latajacy and self.model not in LATAJACE:
             raise ValueError(f'{self.model} jest tylko wystawowy: jego odmiany latającej jeszcze nie opracowano.')
         if not re.fullmatch(r'\d+\.\d', self.wersja):
@@ -66,6 +94,8 @@ class Projekt:
             dane['schemat'] = SCHEMAT
             if MODELE.get(dane.get('model'), ('',))[0] == 'Samoloty':
                 dane['funkcjonalny'] = False    # kieszeń RC w samolocie zastąpiła odmiana latająca
+        if dane.get("schemat") in (3, 4, 5):
+            dane["schemat"] = SCHEMAT
         return cls(**dane)
 
     @property
@@ -80,12 +110,19 @@ class Projekt:
 
     def zbuduj(self):
         """Gotowy Zestaw: części podzielone na drukarkę, elementy kupowane, montaż."""
+        if self.konstrukcja in ("szkolny", "szkolny_pelny"):
+            from .szkolny import zbuduj
+            return zbuduj(self)
         from .ciecie import podziel_zestaw
         from .modele import zbuduj
         zestaw = zbuduj(MODELE[self.model][1], *self.wymiary_modelu(), self.os_mm, self.luz_mm,
-                        self.funkcjonalny, self.szczegoly, self.latajacy)
+                        self.funkcjonalny, self.szczegoly, self.latajacy, self.naped, self.konstrukcja, self.poszycie_g_m2, self.podwozie,
+                        (self.material_kadluba, self.material_skrzydel, self.material_ogona, self.material_mocowan), self.skora_mm, self.natarcie_procent)
         if self.podzial:
             zestaw = podziel_zestaw(zestaw, self.pole_mm, self.kolki, 5.0, self.luz_mm)
+        if self.latajacy and self.podzial:
+            from .latajacy import odswiez_obliczenia
+            odswiez_obliczenia(zestaw, MODELE[self.model][1], *self.wymiary_modelu(), self.luz_mm, self.natarcie_procent)
         for c in zestaw.czesci:
             if c.ksztalt.isNull() or not c.ksztalt.isValid() or not c.ksztalt.Solids:
                 raise ValueError(f'Niepoprawna geometria części „{c.nazwa}”. Zmień nieznacznie wymiary modelu.')

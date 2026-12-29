@@ -18,7 +18,7 @@ from .komora import CZOLO, PLYTA, POLKA, RAMKA, SKORA, Komora
 from .samolot import KOLORY, bryla_kadluba, bryla_smigla, gniazdo_plata, kopula, skrzydlo, usterzenie
 from .stery import OBOK, Punkt, dodaj_dzwignie, dodaj_popychacz, dodaj_serwo, otwor_dzwigni, uklad_serwa
 from .uklad import Uklad
-from .wyposazenie import MAGNES, NAPEDY, ODBIORNIK, SERWO, SERWO_CIENKIE, SMIGLO_G
+from .wyposazenie import AUTO_NAPEDY, MAGNES, NAPEDY, ODBIORNIK, SERWO, SERWO_CIENKIE
 from .zestaw import Czesc, Kupne, Zestaw, liczba
 
 __all__ = ['zbuduj', 'osie_sterow']
@@ -64,9 +64,9 @@ def _otwory_nosa(w, k):
     return z, wspolne
 
 
-def _nos(w, k, kadlub, zestaw):
-    """Odcina od nosa płytę silnika; otwory pasują do wszystkich napędów z wyposazenie.py."""
-    naped = NAPEDY['sredni']
+def _nos(w, k, kadlub, zestaw, klucz="auto"):
+    """Odcina od nosa płytę silnika; otwory odpowiadają założonemu rozstawowi wybranego napędu."""
+    naped = NAPEDY['sredni' if klucz == 'auto' else klucz]
     z, wspolne = _otwory_nosa(w, k)
     plyta_ = kadlub.common(pudlo(k.x_lica, -w.b, 0, PLYTA, 2 * w.b, 2 * w.h))
     silnik = [walec(5.0, PLYTA + 2, k.x_lica - 1, 0, z, (1, 0, 0))]
@@ -82,7 +82,7 @@ def _nos(w, k, kadlub, zestaw):
     zestaw.dodaj('Ramka silnika', _ramka(w, k).cut(wspolne), kolor=KOLORY['drobne'], rozsun=(0.05 * w.l, 0, 0), druk='mocny')
     zestaw.krok(('Kadłub', 'Ramka silnika', 'Płyta silnika'),
                 'Wklej ramkę od środka komory na przednią ściankę. Rozkłada ona docisk śrub, bo lekkie PLA samo by się wgniotło. '
-                'Przykręć silnik do płyty od tyłu czterema śrubami M3×8 z klejem do gwintów. Przełóż przewody przez dolny otwór i '
+                'Dobierz długość czterech śrub M3 do rzeczywistej głębokości gwintu silnika i grubości płyty; nie mogą dotknąć uzwojeń. Przełóż przewody przez dolny otwór i '
                 'skręć płytę, kadłub i ramkę czterema śrubami M3×20. Jeśli w locie model zadziera na gazie, podłóż pod górne '
                 'śruby podkładkę 1 mm.')
     return kadlub
@@ -105,9 +105,9 @@ def _silnik(w, k, naped, zestaw):
     zestaw.kupne += [
         Kupne(e.nazwa, 1, 'napęd', walec(e.wymiary[0] / 2, e.wymiary[2], k.x_lica - e.wymiary[2], 0, z, (1, 0, 0)),
               (-0.20 * w.l, 0, 0), 'Płyta silnika', e.masa_g),
-        Kupne(f'{naped.smiglo} z piastą, najlepiej składane', 1, 'napęd; składane nie łamie się przy lądowaniu na brzuchu',
-              smiglo, (-0.30 * w.l, 0, 0), 'Płyta silnika', SMIGLO_G),
-        Kupne('Śruba M3×8', 4, 'silnik do płyty, od tyłu'),
+        Kupne(f'{naped.smiglo} z piastą', 1, 'napęd; przy lądowaniu na brzuchu rozważ zgodne śmigło składane',
+              smiglo, (-0.30 * w.l, 0, 0), 'Płyta silnika', naped.masa_smigla_g),
+        Kupne('Śruba M3, długość po pomiarze', 4, 'silnik do płyty; sprawdź głębokość gwintu'),
         Kupne('Śruba M3×20 z nakrętką i podkładką', 4, 'płyta silnika do kadłuba, nakrętki od środka komory')]
 
 
@@ -259,14 +259,14 @@ def _forma_lotki(p, ya, yb, znak, skos, luz):
     return Part.makeLoft(druty, True, True)
 
 
-def _skrzydla(w, kadlub, dzwigar, zestaw):
+def _skrzydla(w, kadlub, dzwigar, zestaw, konstrukcja="skorupa", poszycie_g_m2=25., skora_mm=.55):
     """Gniazda w kadłubie i oba skrzydła z lotkami, serwami i popychaczami."""
     rura, x, z, _ = dzwigar
     p, r = w.plat, rura[0] / 2
     kieszen = _kieszen_serwa(w, _lotka(w)[0] + 14, x, r)
     for znak in (-1, 1):
         kadlub = kadlub.cut(gniazdo_plata(p, znak))
-        lotka = _skrzydlo(w, dzwigar, kieszen, znak, zestaw)
+        lotka = _skrzydlo(w, dzwigar, kieszen, znak, zestaw, konstrukcja, poszycie_g_m2, skora_mm)
         _naped_lotki(w, kieszen, znak, lotka, zestaw)
     _opisz_skrzydla(w, dzwigar, zestaw)
     return kadlub.cut([walec(r + w.luz, 2 * w.polszerokosc, x, -w.polszerokosc, z), *_przejscie(w, kieszen.x_kanalu)])
@@ -276,14 +276,27 @@ def _strona(znak):
     return 'Skrzydło lewe' if znak < 0 else 'Skrzydło prawe'
 
 
-def _skrzydlo(w, dzwigar, kieszen, znak, zestaw):
+def _skrzydlo(w, dzwigar, kieszen, znak, zestaw, konstrukcja="skorupa", poszycie_g_m2=25., skora_mm=.55):
     """Dodaje skrzydło z wycięciami i zwraca odciętą od niego lotkę."""
     rura, x, z, zasieg = dzwigar
     p, (ya, yb) = w.plat, _lotka(w)
     cale = skrzydlo(p, znak).cut(walec(rura[0] / 2 + w.luz, zasieg, x, 0, z, (0, znak, 0)))
     skrzydlo_ = cale.cut([*_wybrania_serwa(p, kieszen, znak), _forma_lotki(p, ya, yb, znak, 0.0, 0.0), _znak_srodka(w, znak)])
     zajete = (znak * (kieszen.y0 - 3), znak * (kieszen.y + 8 + kieszen.serwo.wymiary[1]))
-    zestaw.dodaj(_strona(znak), skrzydlo_, kolor=KOLORY['plat'], rozsun=(0, znak * 0.22 * w.b, 0), druk='lekki', pion=1,
+    druk = 'lekki'
+    if konstrukcja == 'kanaly':
+        from .drukowane_skrzydlo import wydraz
+        skrzydlo_ = wydraz(w, skrzydlo_, dzwigar, kieszen, znak, skora_mm)
+        druk = 'kanaly'
+    if konstrukcja == 'hybryda':
+        from .hybryda import odchudz_skrzydlo
+        skrzydlo_, masa, pole, srodek = odchudz_skrzydlo(w, skrzydlo_, dzwigar, kieszen, znak, ya, yb, poszycie_g_m2)
+        druk = 'hybryda'
+        zestaw.kupne.append(Kupne(f'Poszycie papierowe {_strona(znak).lower()} ({pole:.3f} m²)',
+                                  1, 'oklej obie strony otworów, zachowując profil', masa_g=masa, x_masy=srodek))
+        zestaw.krok((_strona(znak),), 'Połącz segmenty na rurze, następnie oklej otwarte pola papierem modelarskim po obu stronach. '
+                    'Sprawdź sztywność, masę i odkształcenia; konstrukcja do prób naziemnych.')
+    zestaw.dodaj(_strona(znak), skrzydlo_, kolor=KOLORY['plat'], rozsun=(0, znak * 0.22 * w.b, 0), druk=druk, pion=1,
                  strefy={1: [tuple(sorted(zajete))]})
     return cale.common(_forma_lotki(p, ya, yb, znak, SKOS, SZPARA))
 
@@ -489,17 +502,18 @@ def _wylot(w, k):
     return walec(5.0, 2 * w.b, x, -w.b, (k.dno(x) + k.strop(x)) / 2)
 
 
-def _dobierz_naped(w, k, masy):
+def _dobierz_naped(w, k, masy, klucz="auto"):
     """(napęd, miejsca podzespołów): najmniejszy napęd, z którym model wyważy się bez ciężarka.
 
     Cięższy akumulator w nosie jest lepszy niż ołów: daje też dłuższy lot.
     """
     reszta = sum(m for m, _ in masy) + ODBIORNIK.masa_g
-    mocne = [n for n in NAPEDY.values() if n.udzwignie(reszta + n.masa_g)] or [NAPEDY['duzy']]
+    mocne = ([NAPEDY[klucz]] if klucz != "auto" else
+             [NAPEDY[n] for n in AUTO_NAPEDY if NAPEDY[n].udzwignie(reszta + NAPEDY[n].masa_g)] or [NAPEDY["duzy"]])
     proby = []
     for naped in mocne:
         dl = naped.silnik.wymiary[2]
-        nos = [(naped.silnik.masa_g, k.x_lica - dl / 2), (SMIGLO_G, k.x_lica - dl - 4)]
+        nos = [(naped.silnik.masa_g, k.x_lica - dl / 2), (naped.masa_smigla_g, k.x_lica - dl - 4)]
         wynik = k.rozmiesc([*masy, *nos], naped, w.x_docelowy)
         if wynik:
             proby.append((*wynik, naped))
@@ -510,9 +524,9 @@ def _dobierz_naped(w, k, masy):
     return naped, miejsca
 
 
-def _wyposazenie(w, k, zestaw):
+def _wyposazenie(w, k, zestaw, klucz="auto"):
     """Silnik oraz akumulator, regulator i odbiornik w miejscach wynikających z wyważenia."""
-    naped, miejsca = _dobierz_naped(w, k, analiza.masy_zestawu(zestaw))
+    naped, miejsca = _dobierz_naped(w, k, analiza.masy_zestawu(zestaw), klucz)
     _silnik(w, k, naped, zestaw)
     for e, m, uwaga in zip((naped.akumulator, naped.regulator, ODBIORNIK), miejsca,
                            ('zasilanie; przesuwaj go przy wyważaniu', 'steruje silnikiem i zasila serwa', 'zdalne sterowanie')):
@@ -559,30 +573,58 @@ def _wychylenia(w):
             for nazwa, kat, c in (('Lotki', 15, lotka), ('Ster wysokości', 15, ogon), ('Ster kierunku', 25, ogon))]
 
 
-def zbuduj(nazwa_typu, l, b, h, luz=0.2):
+def zbuduj(nazwa_typu, l, b, h, luz=0.2, klucz="auto", konstrukcja="skorupa", poszycie_g_m2=25., podwozie=False, materialy=("LW-PLA","LW-PLA","LW-PLA","PETG"), skora_mm=.55, natarcie_procent=27.5):
     """Zestaw części modelu latającego razem z obliczeniami w polu lot."""
     if nazwa_typu not in {katalog.MODELE[n][1] for n in katalog.LATAJACE}:
         raise ValueError('Ten model jest tylko wystawowy: jego odmiany latającej jeszcze nie opracowano.')
-    w = Uklad(nazwa_typu, l, b, h, luz=luz, szczegoly=False, latajacy=True)
+    w = Uklad(nazwa_typu, l, b, h, luz=luz, szczegoly=False, latajacy=True, natarcie_procent=natarcie_procent)
     k, bryla, zestaw = Komora(w), bryla_kadluba(w), Zestaw()
     dzwigar = _dzwigar(w, OBCIAZENIE * w.pole_platow)
     # Naroża pod magnesy zostają w materiale, bo odejmujemy je od samego wydrążenia.
     kadlub = bryla.cut(_wydrazenie(w, k).cut(_wzmocnienia(w, k)))
-    kadlub = _nos(w, k, kadlub, zestaw)
+    kadlub = _nos(w, k, kadlub, zestaw, klucz)
     kadlub = _pokrywa(w, k, bryla, kadlub, zestaw)
-    kadlub = _skrzydla(w, kadlub, dzwigar, zestaw)
+    kadlub = _skrzydla(w, kadlub, dzwigar, zestaw, konstrukcja, poszycie_g_m2, skora_mm)
     kadlub = _usterzenie(w, bryla, kadlub, zestaw)
     strefy = _strefy_kadluba(w, k)
     if w.typ.vh:
         kadlub, strefa = _serwa_ogona(w, k, kadlub, zestaw)
         strefy.append(strefa)
+    if podwozie:
+        from .podwozie_rc import dodaj
+        kadlub, strefa, ogon = dodaj(w, k, bryla, kadlub, zestaw, NAPEDY['duzy' if klucz == 'auto' else klucz])
+        strefy.extend((strefa, ogon))
     # Tuż przed skrzydłem komora zmienia przekrój; cięcie w tym miejscu zostawia ją otwartą
     # z obu stron, więc żaden segment nie ma płaskiego stropu.
     zestaw.czesci.insert(0, Czesc('Kadłub', kadlub.cut(_wylot(w, k)), kolor=KOLORY['kadlub'], strefy={0: strefy},
                                   ciecia=((0, _przed_platem(w)),), druk='lekki', pion=0))
-    naped, akumulator = _wyposazenie(w, k, zestaw)
+    from .raport import materialy_lotu
+    materialy_lotu(zestaw, *materialy)
+    naped, akumulator = _wyposazenie(w, k, zestaw, klucz)
     _drobne(w, zestaw)
     zestaw.lot = analiza.policz(w, k, zestaw, naped, dzwigar[0], akumulator)
     zestaw.lot['stery'] = _wychylenia(w)
+    zestaw.lot['naped_klucz'] = next(n for n, v in NAPEDY.items() if v is naped)
+    zestaw.lot['rura'] = dzwigar[0]
+    if naped.uwaga:
+        zestaw.uwagi.append(naped.uwaga)
+    if konstrukcja == 'kanaly':
+        zestaw.uwagi.append('Kanały i żebra podłużne w skrzydle są eksperymentalne. Sprawdź podgląd ścieżek, mosty i wytrzymałość połączeń; nie określono wytrzymałości poszycia.')
+    if konstrukcja == 'hybryda':
+        zestaw.uwagi.append('Skrzydło hybrydowe jest eksperymentalne; sztywność poszycia i podpory druku nie zostały sprawdzone fizycznie.')
     zestaw.uwagi += zestaw.lot['uwagi']
     return zestaw
+
+
+def odswiez_obliczenia(zestaw, typ, l, b, h, luz, natarcie_procent=27.5):
+    """Po dodaniu złączy przelicz masę i CG z faktycznych segmentów."""
+    from types import SimpleNamespace
+    stare = zestaw.lot
+    w = Uklad(typ, l, b, h, luz=luz, szczegoly=False, latajacy=True, natarcie_procent=natarcie_procent)
+    k = Komora(w)
+    naped = NAPEDY[stare['naped_klucz']]
+    akumulator = SimpleNamespace(x=k.x_lica + stare['akumulator_mm'])
+    zestaw.uwagi = [u for u in zestaw.uwagi if u not in stare['uwagi']]
+    nowe = analiza.policz(w, k, zestaw, naped, stare['rura'], akumulator)
+    zestaw.lot = {**stare, **nowe}
+    zestaw.uwagi.extend(nowe['uwagi'])

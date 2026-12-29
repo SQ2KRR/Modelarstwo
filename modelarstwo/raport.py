@@ -1,5 +1,5 @@
 """Oszacowanie masy i czasu druku. Nie zależy od FreeCAD."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 __all__ = ['szacuj_mase', 'szacuj_czas_druku', 'bom', 'gestosc_materialu', 'GESTOSCI', 'Druk', 'DRUK', 'masa_czesci']
 
@@ -37,8 +37,43 @@ DRUK = {
     # Części drukowane na leżąco mają duże poziome powierzchnie, więc muszą dostać dno i górę.
     'plaski': Druk('LW-PLA', 0.45, 0.04, 'LW-PLA, 1 ścianka 0,45 mm, 2 warstwy dna i góry, wypełnienie gyroid 4%, obrzeże (brim)',
                    podpory_od=1500.0),
+    'hybryda': Druk('LW-PLA', 0.45, 0.04, 'LW-PLA, 1 ścianka, 2 warstwy dna i góry; sprawdź mosty i podpory', podstawa=0.12),
+    'kanaly': Druk('LW-PLA', 0.45, 0.04, 'LW-PLA, kanały i żebra w CAD; 1 ścianka, 4% wypełnienia grubych obszarów, 2 warstwy dna/góry; sprawdź podgląd', podstawa=0.12),
+    'jawny': Druk('LW-PLA', .45, 1., 'LW-PLA, rzeczywiste ścianki i żebra CAD; pełne wypełnienie materiału bryły, sprawdź szerokość ścieżki i brim', podstawa=.10),
+    'jawny_mocny': Druk('PETG', .9, 1., 'PETG, pełne wypełnienie jawnej geometrii CAD'),
     'mocny': Druk('PETG', 1.35, 0.40, 'PETG, 3 ścianki, wypełnienie 40%'),
 }
+
+
+# Klucze są trwałe: dokumenty zapisują je wraz z geometrią.
+MATERIALY_LEKKIE = ('LW-PLA', 'PLA')
+MATERIALY_MOCOWAN = ('PETG', 'PLA')
+for _klucz in ('lekki', 'plaski', 'hybryda', 'kanaly', 'mocny', 'jawny', 'jawny_mocny'):
+    _d = DRUK[_klucz]
+    DRUK[_klucz + '_pla'] = replace(_d, material='PLA', opis=_d.opis.replace(_d.material, 'PLA', 1))
+
+
+def klucz_materialu(klucz, material):
+    """Przepis druku z wybranym materiałem, bez zmiany technologii skorupy."""
+    if DRUK[klucz].material == material:
+        return klucz
+    if material == 'PLA' and klucz + '_pla' in DRUK:
+        return klucz + '_pla'
+    raise ValueError(f'Nieobsługiwany materiał {material} dla {klucz}.')
+
+
+def materialy_lotu(zestaw, kadlub='LW-PLA', skrzydla='LW-PLA', ogon='LW-PLA', mocowania='PETG'):
+    """Wybór grup jest jawny i następuje przed obliczeniem masy i doborem napędu."""
+    for czesc in zestaw.czesci:
+        if czesc.druk == 'mocny':
+            material = mocowania
+        elif czesc.nazwa.startswith(('Skrzydło', 'Lotka', 'Sterolotka')):
+            material = skrzydla
+        elif czesc.nazwa.startswith(('Statecznik', 'Ster ')):
+            material = ogon
+        else:
+            material = kadlub
+        czesc.druk = klucz_materialu(czesc.druk, material)
 
 
 def gestosc_materialu(material):

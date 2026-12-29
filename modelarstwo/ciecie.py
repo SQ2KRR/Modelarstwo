@@ -121,6 +121,8 @@ def _opisz_podzial(zestaw, czesc, segmenty, nazwy_kolkow, zlacza):
     nazwy = [s.nazwa for s in segmenty]
     ile = 'dwóch' if len(segmenty) == 2 else str(len(segmenty))
     opis = f'Sklej część „{czesc.nazwa}” z {ile} segmentów.'
+    if czesc.nazwa == 'Kadłub' and any('Podwozie próbne' in u for u in zestaw.uwagi):
+        opis += ' Przed sklejeniem włóż wzmocnienie podwozia do środka i sprawdź dostęp do nakrętek.'
     if zlacza.bryly:
         opis += ' Najpierw włóż kołki na sucho i sprawdź, czy styk się domyka.'
     if zlacza.bez_kolka:

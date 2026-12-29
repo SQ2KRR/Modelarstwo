@@ -37,3 +37,11 @@ Niższa warstwa nie importuje wyższej.
 2. Dopisz model w `katalog.MODELE` i `OPISY`, obraz w `zasoby/podglad`.
 3. Do `OPRACOWANE` trafia dopiero wtedy, gdy przechodzi `tests/test_modele.py`, łącznie z kolejnością montażu.
 4. Do `LATAJACE` trafia dopiero wtedy, gdy przechodzi `tests/test_latajace.py`: wyniki w normie, wolne stery i środek ciężkości bez ciężarka.
+
+### Szkolny (2.3)
+
+Moduł `uklad_szkolny.py` przechowuje obliczenia bez FreeCAD; `szkolny.py` buduje jawne ścianki i łączniki bez ogólnego automatu podziału, wykorzystuje istniejące klasy Zestaw, analizę i katalog wyposażenia. Materiały jawne liczą objętość faktycznej bryły, a nie skorupę ze slicera. Kontrola przecięć BRep i rzut siatki CAD to alternatywne ścieżki wyłącznie dla tej konstrukcji.
+
+### Szkolny pełny (2.4)
+
+`szkolne_lotki.py` wydziela lotki końcowych segmentów i dodaje mocowania serw, dźwignie oraz popychacze neutralne. `szkolny_podwozie.py` generuje geometrię wymiennego podwozia i kupowanych elementów. Masa wszystkich elementów pełnego szkolnego trafia do istniejącej analizy przed obliczeniem wyważenia. Wspólne generatory zachowują poprzednie ścieżki.

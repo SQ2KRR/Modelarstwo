@@ -1,5 +1,32 @@
 # Zmiany
 
+## 2.4 – pełny szkolny
+- Osobna odmiana czterofunkcyjna: lotki, serwa skrzydłowe, dźwignie i popychacze, rzeczywiste szczeliny i fazowanie.
+- Wymienne podwozie z dwoma kołami głównymi i kółkiem ogonowym, prześwit zależny od śmigła.
+- Porównanie projektów modelarskich w INSPIRACJE_2.4.md.
+- Zachowano dotychczasowe modele i odmianę trójfunkcyjną.
+
+## 2.3 – próby naziemne
+- Osobny szkolny górnopłat trzykanałowy ze wzniosem, skorupą CAD, podłużnym środnikiem i dźwigarem.
+- Komora U, belka ogonowa i osobne części montażowe; napęd i materiały wybierane jak wcześniej.
+- Ustawienie startowe PLA i MT2204, schemat danych 6.
+- Dotychczasowe warianty zachowane.
+
+## 2.2
+- Wybór materiału PLA/LW-PLA dla trzech grup płatowca oraz PLA/PETG dla mocowań RC.
+- Regulacja położenia natarcia górnopłata i jednoznaczne ostrzeżenie o przekroczeniu kryteriów wstępnych.
+- Eksperymentalne drukowane skrzydło kanałowe dla górnopłata; nominalna grubość poszycia regulowana.
+- Przeliczenie masy na podstawie wybranego materiału przed doborem napędu i po podziale.
+- Schemat 5, migracja projektu 2.1. Instrukcja druku rozróżnia geometrię CAD i skorupę ze slicera.
+
+## 2.1
+- Ręczny wybór napędu; MT2204 2300KV (2S/3S), zachowanie dotychczasowego trybu auto.
+- Podwozie próbne górnopłata: siodło, nakładka, drut, koła i płoza.
+- Skrzydło żebrowe z obliczeniem masy poszycia i jego momentu względem środka masy.
+- Dokumentacja montażu bez wymogu eksportu STL, rzuty oraz rzeczywisty przekrój połówkowy.
+- Ponowne obliczenia masy po podziale na segmenty; schemat 4 z migracją danych.
+- Oznaczenie eksperymentalnego charakteru nowych rozwiązań.
+
 ## 2.0
 
 Numer główny wzrósł, bo doszły modele latające, a wersja 1.0 nie otworzy nowych projektów. Projekty z 1.0 i 0.4 otwierają się w 2.0.
