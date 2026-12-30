@@ -37,6 +37,13 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 2. Open `Instaluj.FCMacro` in FreeCAD and run it (Macro → Execute macro). The previous version is backed up.
 3. Restart FreeCAD and select the **Modelarstwo** workbench.
 
+## First steps
+
+1. Print the **Próbnik luzu** (clearance gauge) from the Modelarstwo menu. Find the first hole that takes the rod by hand and enter its clearance in advanced mode.
+2. Choose a model, size and printer, then press **Zbuduj model** (build model).
+3. **Rozłóż na części** (explode) shows how the model goes together.
+4. **Zapisz pliki do druku…** (save print files) creates a folder with parts laid out on the bed. Start with the `instrukcja` file.
+
 ## Before you use it
 
 - **No model has been printed, flown or run on track yet.**

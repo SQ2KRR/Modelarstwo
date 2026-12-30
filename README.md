@@ -37,6 +37,13 @@ Wybierasz model, wielkość i drukarkę, a dostajesz części do wydrukowania, l
 2. W FreeCAD otwórz plik `Instaluj.FCMacro` i uruchom go (Makro → Wykonaj makro). Poprzednia wersja trafi do kopii.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Modelarstwo**.
 
+## Pierwsze kroki
+
+1. Wydrukuj **Próbnik luzu** z menu Modelarstwo. Znajdź pierwszy otwór, w który pręt wchodzi ręką, i wpisz jego luz w trybie zaawansowanym.
+2. Wybierz model, wielkość i drukarkę, a potem naciśnij **Zbuduj model**.
+3. **Rozłóż na części** pokaże, jak model się składa.
+4. **Zapisz pliki do druku…** utworzy folder z częściami ułożonymi na stole. Zacznij od pliku `instrukcja`.
+
 ## Zanim użyjesz
 
 - **Żadnego modelu jeszcze nie wydrukowano, nie oblatano ani nie postawiono na torach.**
