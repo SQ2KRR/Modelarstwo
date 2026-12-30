@@ -2,6 +2,8 @@
 
 Obowiązuje [Konstytucja projektów SQ2KRR](https://github.com/SQ2KRR/SQ2KRR/blob/main/KONSTYTUCJA.md): nazwy, wersje, języki, wygląd strony i licencje. Plików `README` nie zmieniaj ręcznie; tworzy je skrypt opisany w konstytucji.
 
+Przed projektowaniem części do druku przejdź rozdział „Zanim coś wydrukujesz” tej konstytucji.
+
 # Zasady rozwoju Modelarstwa
 - Polskie identyfikatory bez diakrytyków; komunikaty i komentarze pełną polszczyzną. Komentarz wyjaśnia dlaczego.
 - Natywne BRep jako źródło geometrii; eksport nie zmienia złożenia.
