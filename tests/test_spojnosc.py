@@ -18,7 +18,7 @@ class TestWersja(unittest.TestCase):
         w = modelarstwo.__version__
         self.assertRegex(w, r'^\d+\.\d$')
         manifest = ET.parse(KATALOG / 'package.xml').getroot()
-        self.assertEqual(manifest.find('{*}version').text, w)
+        self.assertEqual(manifest.find('{*}version').text, w + '.0')
         self.assertIn(f'# Modelarstwo {w}', (KATALOG / 'README.md').read_text(encoding='utf-8'))
         self.assertIn(f'## {w}', (KATALOG / 'CHANGELOG.md').read_text(encoding='utf-8'))
         self.assertIn(f'# Stan projektu {w}', (KATALOG / 'STAN_PROJEKTU.md').read_text(encoding='utf-8'))

@@ -1,5 +1,9 @@
 # Zmiany
 
+## 3.2 — 30.12.2026
+
+- Dodatek można zainstalować i aktualizować z menedżera dodatków FreeCAD. Adres repozytorium podajesz raz w ustawieniach menedżera.
+
 ## 3.1 — 30.12.2026
 
 Numer po kropce: nowe modele, obsługa i pliki projektów bez zmian (schemat 7).

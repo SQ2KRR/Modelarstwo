@@ -1,4 +1,4 @@
-# Stan projektu 3.1
+# Stan projektu 3.2
 
 ## Wersja 3.1 (30.12.2026)
 

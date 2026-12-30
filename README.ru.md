@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo 3.1
+# Modelarstwo 3.2
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 3.1 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.2 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 3.1](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/3.1/Modelarstwo-3.1.zip)
+### [⬇ Скачать версию 3.2](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-3.2.zip)
 
 <table>
 <tr>
@@ -32,6 +32,10 @@
 - Изменение размеров без потери собственных доработок
 
 ## Установка
+
+**Через менеджер дополнений FreeCAD.** Удалите из папки `Mod` копию, установленную вручную. В настройках менеджера, в таблице **Custom repositories**, добавьте адрес `https://github.com/SQ2KRR/Modelarstwo` и ветку `main`. Затем найдите дополнение в списке и установите его.
+
+**Вручную из пакета:**
 
 1. Скачайте и распакуйте архив.
 2. Откройте `Instaluj.FCMacro` в FreeCAD и запустите его (Макрос → Выполнить). Прежняя версия сохранится в копии.

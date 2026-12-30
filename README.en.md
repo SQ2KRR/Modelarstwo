@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo 3.1
+# Modelarstwo 3.2
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.1 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.2 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.1](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/3.1/Modelarstwo-3.1.zip)
+### [⬇ Download version 3.2](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-3.2.zip)
 
 <table>
 <tr>
@@ -32,6 +32,10 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 - Dimensions can change without losing your own modifications
 
 ## Installation
+
+**From the FreeCAD Addon Manager.** Remove any copy you installed by hand from the `Mod` folder. In the manager settings, under **Custom repositories**, add `https://github.com/SQ2KRR/Modelarstwo` with the branch `main`. Then find the add-on in the list and install it.
+
+**By hand from the package:**
 
 1. Download and extract the package.
 2. Open `Instaluj.FCMacro` in FreeCAD and run it (Macro → Execute macro). The previous version is backed up.
