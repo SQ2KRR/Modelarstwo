@@ -92,6 +92,13 @@ def _objetosc_plastiku(objetosc_mm3, pole_mm2, wypelnienie, scianka=GRUBOSC_SCIA
     return scianki + wypelnienie * (objetosc_mm3 - scianki)
 
 
+def udzial_scianek(objetosc_mm3, pole_mm2, klucz):
+    """Jaka część plastiku części leży w ściankach (reszta to wypełnienie wnętrza)."""
+    d = DRUK[klucz]
+    scianki = min(objetosc_mm3, pole_mm2 * d.scianka)
+    return scianki / _objetosc_plastiku(objetosc_mm3, pole_mm2, d.wypelnienie, d.scianka)
+
+
 def szacuj_mase(objetosc_mm3, pole_mm2, material='PLA', wypelnienie=0.15):
     """Masa wydruku w gramach, bez podpór."""
     return _objetosc_plastiku(objetosc_mm3, pole_mm2, wypelnienie) / 1000 * gestosc_materialu(material)

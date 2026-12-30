@@ -1,4 +1,86 @@
-# Stan projektu 2.5
+# Stan projektu 3.1
+
+## Wersja 3.1 (30.12.2026)
+
+Punkt wyjścia: 3.0. Doszły trzy modele wierne: parowóz Ol49 z tendrem, Polski Fiat 126p i motocykl WFM M06. Schemat danych bez zmian (7).
+
+### Sprawdzone cyfrowo w 3.1
+
+Linux, FreeCAD 26.3 i 1.1.3, paczka zainstalowana makrem `Instaluj.FCMacro` w czystym profilu. Pełny zestaw 168 testów: 167 zaliczonych, 1 pominięty (pełny zakres skal odmian latających), bez błędów w obu wersjach. W samym Pythonie, bez FreeCAD: 107 zaliczonych, 61 pominiętych. W panelu obu wersji zbudowano trzy nowe modele w skali domyślnej i Ol49 w 1:32; w FreeCAD 26.3 zapisano też ich pliki do druku z instrukcją.
+
+- Każda skala z listy w panelu dla trzech nowych modeli: pojedyncze poprawne bryły, brak kolizji, szczelne siatki do druku.
+- Kolejność montażu z instrukcji przechodzi próbę wsuwania części po kolei (Ol49 w 1:87 i 1:32, WFM w 1:12 i 1:24, Fiat w 1:24 i 1:43), a wszystkie części tworzą jedną całość.
+- Gabaryty zgadzają się z kartą oryginału: długość do 1,2%, szerokość i wysokość do 3%.
+- Ol49 w skali 1:32 dzieli się na pole 246 mm bez kolizji.
+- Części zapisywane jednym plikiem „×N” dają się na siebie nałożyć przesunięciem albo półobrotem we wszystkich siedmiu modelach.
+- Po wydzieleniu części wspólnych Syrena w skali 1:24 ma bryły o tych samych objętościach co w 3.0, a Sokół przechodzi te same testy.
+
+Trzy błędy wykryły dopiero testy, nie oględziny: Sokół z wersji 3.0 (a za nim WFM) zapisywał lustrzane płyty widelca i widełek jednym plikiem „×2”, przez co druga sztuka nie pasowałaby na swoją stronę; nadwozie Fiata miało nieszczelną siatkę (górna krawędź szyby przedniej leżała na wysokości okien bocznych); wydech WFM wisiał 1,4 mm od silnika, bo nie miał króćca.
+
+### Niesprawdzone i przyjęte
+
+- **Żaden wydruk.** Wszystko powyżej to geometria.
+- Ol49: szerokość 3000 mm, położenie osi tocznych (2700 mm przed pierwszą i 3550 mm za ostatnią osią wiązaną), średnica i długość kotła, wymiary budki, koła tendra 1000 mm i baza jego wózków 1700 mm są przyjęte z proporcji. Rozstaw osi wiązanych 2 × 2000 mm wynika z jednej liczby w źródle, które nie nazywa jej jednoznacznie. Rozrządu, lamp i armatury nie ma. Koła mają 8–14 szprych, mniej niż oryginał.
+- Ol49 ma cienkie części: wiązary grubości 0,8 mm i szprychy 0,9 mm w H0. Czy wyjdą na dyszy 0,4 mm, pokaże dopiero wydruk.
+- Fiat 126p: kształt z proporcji; szczeliny chłodzenia są na tylnej ścianie zamiast na pokrywie silnika.
+- WFM M06: opony 3,00-19 z ofert części, nie z dokumentacji; bez bagażnika, łańcucha i szprych.
+
+### Czego nie zrobiono
+
+- Ol49 na tory: koła wiązane Ø20 mm w H0 nie mają odpowiednika wśród zwykłych zestawów z osią ostrzową, a wiązary musiałyby pracować.
+- Ol49 w skalach N i TT.
+- Wagony, kolejne lokomotywy i samochody.
+
+## Wersja 3.0 (29.12.2026)
+
+Punkt wyjścia: paczka 2.5. Zachowano wszystkie modele i warianty; schemat danych 7 (starsze projekty się otwierają, 2.5 nie otworzy nowych).
+
+### Audyt 2.5 przed zmianami
+
+Pełny zestaw testów uruchomiony w FreeCAD 26.3 i 1.1.3: 127 testów, 1 błąd, 1 pominięty. Błąd: `test_druk_bez_podpor` – górnopłat pocięty na pole 216 mm zgłaszał 9 g ciężarka w ogonie. Przyczyna: środek masy części skorupowej liczono jako środek objętości, choć masę daje głównie powierzchnia ścianki. Po pocięciu kadłuba środek przesuwał się o około 5 mm. W 3.0 środek ścianek liczy się z powierzchni, a wypełnienia z objętości; model cały i pocięty ważą się w tym samym miejscu (różnica do 3 mm, w granicy dokładności wyważania).
+
+### Sprawdzone cyfrowo w 3.0
+
+Linux, FreeCAD 26.3 i 1.1.3, paczka zainstalowana makrem `Instaluj.FCMacro` w czystym profilu. Pełny zestaw 164 testów: 163 zaliczone, 1 pominięty (pełny zakres skal odmian latających, trwa ponad kwadrans), bez błędów w obu wersjach. W samym Pythonie, bez FreeCAD: 106 zaliczonych, 58 pominiętych. Panel sprawdzono w FreeCAD 26.3 i 1.1.3: budowa i zapis czterech modeli wiernych, tory, wczytanie zapisanego dokumentu, okno wyposażenia, dobór wielkości, budowa górnopłata i szkolnego; każda kontrolka ma podpowiedź.
+
+Modele wierne (lokomotywy SM42 i EU07, Syrena 105, Sokół 600):
+- Każda skala z listy w panelu: wszystkie części są pojedynczymi poprawnymi bryłami, bez kolizji, kroki montażu obejmują wszystkie części. Siatki do druku szczelne w skali domyślnej i najmniejszej.
+- Lokomotywy na tory w N, TT i H0: cztery kupione zestawy kołowe, łożyska w odstępie z NEM 314, brak kolizji osi z ostojnicami. W skali bez normy program odmawia z wyjaśnieniem.
+- EU07 w skali 1:32 dzieli się na pole 246 mm (ostoja i nadwozie po dwa segmenty z kołkami).
+- Gabaryty modeli zgadzają się z kartą oryginału: długość (lokomotyw ze zderzakami) do 1,2%, szerokość i wysokość do 3%.
+
+Modele latające:
+- Górnopłat z innym kompletem (MG90S, FS-iA6B, krótki pakiet 3S 2200, BL2215) i z własnymi wymiarami wszystkich części: poprawne bryły, brak kolizji, bryły kupionych części mają wpisane wymiary.
+- Szkolny z MG90S i odbiornikiem ER4: brak przecięć bryłowych.
+- Pięć domyślnych odmian latających wyważa się bez ciężarka także po pocięciu na pole 216 mm.
+- Przewidywanie masy w doborze wielkości zgadza się z budową w granicy 10% (górnopłat ×1,0 i ×1,5, szybowiec, delta, szkolny z PLA ×1,2); dla wymiarów wzorcowych różnica jest poniżej 1%.
+
+| Konfiguracja (LW-PLA, o ile nie podano) | Masa | Obciążenie sześcienne | Ocena łatwości |
+|---|---:|---:|---|
+| Górnopłat skorupowy 960 mm, 2212 + 3S 2200 | 756 g | 12,7 kg/m³ | trudny (masa do wielkości) |
+| Szybowiec 1600 mm, 2205 + 2S 1000 | 622 g | 7,6 kg/m³ | trudny (skrzydła bez wzniosu) |
+| Szkolny 860 mm, MT2204 3S | 529 g, w tym 20 g ciężarka | 9,6 kg/m³ | średni |
+| Szkolny 1000 mm, MT2204 3S (przewidywanie doboru, bez budowy) | około 594 g | 6,9 kg/m³ | progi masy, prędkości i ciągu spełnione |
+| Szkolny 1040 mm, PLA, MT2204 3S, pakiet 2200 krótki | 896 g | 9,3 kg/m³ | średni; ciąg 0,49 ciężaru poza normą |
+
+Wniosek: w tej konstrukcji o łatwości lotu decyduje masa wydruku. Skorupowy górnopłat nie osiąga progów modelu szkolnego w żadnej wielkości z napędami z katalogu, bo rosnąc robi się ciężki na ogon i potrzebuje ciężarka w nosie (przewidywane 84 g przy 1520 mm).
+
+### Niesprawdzone
+
+- **Żaden wydruk, lot ani przejazd po torze.** Wszystko powyżej to geometria i obliczenia.
+- Modele wierne: kształt z proporcji i opisów, bez rysunków fabrycznych. Rozstaw czopów skrętu EU07 (8500 mm), podział przedziałów SM42 i krzywizny nadwozia Syreny są przyjęte. Sokół ma tarcze zamiast szprych.
+- Tory: luz kupionych osi w drukowanych łożyskach, wysokość zderzaków nad główką szyny, przejazd przez łuki i rozjazdy, wymiary obrzeży kół drukowanych w modelach wystawowych. Średnice kół handlowych w `karty.ZESTAWY_KOLOWE` trzeba potwierdzić w sklepie.
+- Katalog części RC: wymiary z kart sprzedawców, nie z pomiaru. Uszy MG90S przyjęto jak w SG90. Dla ER4 wysokość 5 mm może nie obejmować wtyków.
+- Progi łatwości lotu (7 kg/m³, 30 km/h, ciąg 0,6) to przyjęte granice, a nie wynik prób. Wykładniki wzrostu masy (2,25 skorupa, 1,5 szkolny) zmierzono w zakresie skali 0,8–1,5.
+- Całość sprawdzono na Linuksie w środowisku testowym; Windows, Linux Mint i Flatpak nie.
+
+### Czego nie zrobiono
+
+- WFM, parowozy, wagony i więcej samochodów. Jakość czterech modeli miała pierwszeństwo przed liczbą.
+- Napęd lokomotyw: silnik, przekładnia, odbiór prądu, sprzęgi.
+- Własne wymiary regulatora; regulator bierze się z zestawu o najbliższym ciągu.
+- Przesunięcie skrzydła w doborze wielkości: dobór zmienia tylko rozpiętość.
+- Dawny kod 2.1–2.5 (`szkolny.py`, `szkolne_lotki.py`) nadal łamie zasady stylu projektu; zmieniono w nim tylko to, czego wymagało wyposażenie.
 
 ## Poprawka 2.5 (29.12.2026)
 

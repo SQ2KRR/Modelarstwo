@@ -5,7 +5,9 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from .. import __version__, dokument, katalog
+from dataclasses import fields
+
+from .. import __version__, dobor, dokument, katalog, latwosc
 from ..analiza import wyniki
 from ..eksport import FORMATY, eksportuj, nazwa_pliku
 from ..feature_modelarstwo import PODZESPOLY, dodaj
@@ -15,11 +17,12 @@ from ..probnik import opis_probnika, probnik_luzu
 from ..projekt import Projekt
 from ..zestaw import liczba
 from ..wyposazenie import ETYKIETY_NAPEDOW
+from ..wierne import karty
 from ..raport import MATERIALY_LEKKIE, MATERIALY_MOCOWAN
 from ..uklad_szkolny import WYMIARY_SZKOLNE, WYMIARY_SZKOLNE_DLUGI_PLAT
 from . import styl
 from .uklad_okna import pokaz_czytelnie
-from .podpowiedzi import PODPOWIEDZI
+from .kontrolki import Liczba as _Liczba, Lista as _Lista, opisz as _opisz, pole_wyboru as _pole_wyboru, przycisk as _przycisk
 
 __all__ = ['Panel', 'pokaz', 'ukryj']
 
@@ -28,66 +31,15 @@ WLASNA = 'Własna'
 WYSTAWOWY, LATAJACY = 'Wystawowy', 'Latający RC (prototyp)'
 # Zakres suwaka długości w mm: (wystawowy, latający).
 ZAKRES_SUWAKA = ((60, 600), (400, 1200))
+# Modele wierne bywają małe: Syrena w skali 1:87 ma 46 mm.
+ZAKRES_WIERNYCH = (30, 600)
+# Pola projektu, które ustawia okno wyposażenia RC.
+POLA_WYPOSAZENIA = ('serwo', 'odbiornik', 'akumulator', 'serwo_wlasne', 'odbiornik_wlasny', 'akumulator_wlasny',
+                    'silnik_wlasny')
 
 
 def _pamiec():
     return App.ParamGet('User parameter:BaseApp/Preferences/Mod/Modelarstwo')
-
-
-def _opisz(kontrolka, klucz):
-    """Nazwa i podpowiedź; brak wpisu w PODPOWIEDZI ma być widoczny od razu."""
-    kontrolka.setObjectName(klucz)
-    kontrolka.setToolTip(PODPOWIEDZI[klucz])
-    kontrolka.setAccessibleDescription(PODPOWIEDZI[klucz])
-    return kontrolka
-
-
-class _Liczba(QtWidgets.QDoubleSpinBox):
-    """Pole liczbowe, którego nie przestawia przypadkowe przewinięcie panelu."""
-
-    def __init__(self, klucz, od, do, wartosc, jednostka=' mm', miejsca=1, krok=1.0):
-        super().__init__()
-        # Przecinek dziesiętny niezależnie od języka FreeCAD, jak w reszcie panelu.
-        self.setLocale(QtCore.QLocale('pl_PL'))
-        self.setRange(od, do)
-        self.setDecimals(miejsca)
-        self.setSingleStep(krok)
-        self.setSuffix(jednostka)
-        self.setValue(wartosc)
-        self.setFocusPolicy(QtCore.Qt.StrongFocus)
-        _opisz(self, klucz)
-
-    def wheelEvent(self, zdarzenie):
-        if self.hasFocus():
-            super().wheelEvent(zdarzenie)
-        else:
-            zdarzenie.ignore()
-
-
-class _Lista(QtWidgets.QComboBox):
-    def __init__(self, klucz, pozycje):
-        super().__init__()
-        self.addItems(pozycje)
-        self.setFocusPolicy(QtCore.Qt.StrongFocus)
-        self.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
-        self.setMinimumContentsLength(12)
-        _opisz(self, klucz)
-
-    def wheelEvent(self, zdarzenie):
-        zdarzenie.ignore()
-
-
-def _przycisk(klucz, tekst, akcja, przelacznik=False):
-    p = _opisz(QtWidgets.QPushButton(tekst), klucz)
-    p.setCheckable(przelacznik)
-    p.clicked.connect(akcja)
-    return p
-
-
-def _pole_wyboru(klucz, tekst, zaznaczone):
-    p = _opisz(QtWidgets.QCheckBox(tekst), klucz)
-    p.setChecked(zaznaczone)
-    return p
 
 
 class Panel(QtWidgets.QDockWidget):
@@ -98,6 +50,7 @@ class Panel(QtWidgets.QDockWidget):
         self._synchronizuje = False
         self._proste = []            # wiersze tylko trybu prostego
         self._zaawansowane = []      # wiersze tylko trybu zaawansowanego
+        self._wyposazenie = {f.name: f.default for f in fields(Projekt) if f.name in POLA_WYPOSAZENIA}
         self._buduj()
         self._podlacz()
         self.setStyleSheet(styl.arkusz(styl.kolory()))
@@ -177,6 +130,13 @@ class Panel(QtWidgets.QDockWidget):
         self._wiersz('Model', self.model)
         self.przeznaczenie = _Lista('przeznaczenie', [WYSTAWOWY, LATAJACY])
         self.wiersz_przeznaczenia = self._wiersz('Przeznaczenie', self.przeznaczenie)
+        self.skala = _Lista('skala', [])
+        self.wiersz_skali = self._wiersz('Skala', self.skala)
+        self.na_tory = _pole_wyboru('na_tory', 'Na tory: kupione zestawy kołowe', False)
+        self.wiersz_torow = self._wiersz('', self.na_tory)
+        self.kolo = _Liczba('kolo', 0, 40, 0, ' mm', 1, 0.5)
+        self.kolo.setSpecialValueText('najbliższe skali')
+        self.wiersz_kola = self._wiersz('Średnica koła', self.kolo)
         self.podglad = QtWidgets.QLabel()
         self.podglad.setObjectName('podglad')
         self.podglad.setFixedHeight(150)
@@ -209,6 +169,10 @@ class Panel(QtWidgets.QDockWidget):
         self.wiersz_lotu = self._wiersz('', self.lot)
         self.naped = _Lista('naped', list(ETYKIETY_NAPEDOW.values()))
         self.wiersz_napedu = self._wiersz('Napęd', self.naped)
+        self.wiersz_wyposazenia = self._wiersz('', _przycisk('wyposazenie', 'Serwa, odbiornik, akumulator…',
+                                                             self.pokaz_wyposazenie))
+        self.wiersz_doboru = self._wiersz('', _przycisk('dobierz_wielkosc', 'Dobierz wielkość do wyposażenia',
+                                                        self.dobierz_wielkosc))
         self.hybryda = _Lista('hybryda', ['Skorupa (slicer)', 'Kanały i żebra CAD (próby)', 'Żebra i papier (próby)', 'Lekki szkolny 3 kanały (próby)', 'Szkolny pełny 4 funkcje (próby)'])
         self.wiersz_hybrydy = self._wiersz('Konstrukcja', self.hybryda)
         self.wiersz_szkolny = self._wiersz('', _przycisk('ustaw_szkolny', 'Szkolny PLA – MT2204', self._ustaw_szkolny))
@@ -304,6 +268,8 @@ class Panel(QtWidgets.QDockWidget):
         self.kategoria.currentTextChanged.connect(self._wypelnij_modele)
         self.model.currentTextChanged.connect(self._ustaw_model)
         self.przeznaczenie.currentTextChanged.connect(self._ustaw_wymiary)
+        self.skala.currentIndexChanged.connect(self._ustaw_skale)
+        self.na_tory.toggled.connect(self._widok_torow)
         self.hybryda.currentIndexChanged.connect(self._widok_hybrydy)
         self.drukarka.currentTextChanged.connect(self._ustaw_drukarke)
         self.dlugosc_prosta.valueChanged.connect(self._skaluj)
@@ -394,8 +360,43 @@ class Panel(QtWidgets.QDockWidget):
         self.przeznaczenie.blockSignals(False)
         self.przeznaczenie.setEnabled(moze_latac)
         self.wiersz_przeznaczenia.setVisible(self._kategoria_modelu() == 'Samoloty')
-        self.rc.setEnabled(self._kategoria_modelu() == 'Samochody')
+        self.rc.setEnabled(self._kategoria_modelu() == 'Samochody' and not self._karta())
+        self._wypelnij_skale()
         self._ustaw_wymiary()
+
+    def _karta(self):
+        """Karta oryginału, gdy wybrany model odtwarza konkretną konstrukcję."""
+        return katalog.WIERNE.get(self.model.currentText())
+
+    def _wypelnij_skale(self):
+        karta = self._karta()
+        self.skala.blockSignals(True)
+        self.skala.clear()
+        if karta:
+            self.skala.addItems([karty.opis_skali(n) for n in karta.skale])
+            self.skala.setCurrentIndex(karta.skale.index(karta.skala))
+        if not (karta and karta.toczny):
+            self.na_tory.setChecked(False)
+        self.skala.blockSignals(False)
+        self.wiersz_skali.setVisible(bool(karta))
+        self.wiersz_torow.setVisible(bool(karta and karta.toczny))
+        self._widok_torow()
+
+    def _widok_torow(self, *_):
+        karta = self._karta()
+        self.wiersz_kola.setVisible(bool(karta and karta.toczny) and self.na_tory.isChecked())
+
+    def _ustaw_skale(self, *_):
+        """Wymiary modelu wiernego w skali wybranej z listy."""
+        karta = self._karta()
+        if not karta or self.skala.currentIndex() < 0:
+            return
+        self._synchronizuje = True
+        for w, v in zip(self.wymiary, karty.wymiary_w_skali(self.model.currentText(), karta.skale[self.skala.currentIndex()])):
+            w.setValue(v)
+        self.mnoznik.setValue(1)
+        self._synchronizuje = False
+        self._pokaz_gabaryt()
 
     def _lata(self):
         return self.przeznaczenie.currentText() == LATAJACY
@@ -404,17 +405,17 @@ class Panel(QtWidgets.QDockWidget):
         """Wymiary z katalogu dla modelu i przeznaczenia."""
         lata = self._lata()
         self._synchronizuje = True
-        self.suwak.setRange(*ZAKRES_SUWAKA[lata])
+        self.suwak.setRange(*(ZAKRES_WIERNYCH if self._karta() else ZAKRES_SUWAKA[lata]))
         for w, v in zip(self.wymiary, WYMIARY_SZKOLNE if self._szkolny() else katalog.wymiary_domyslne(self.model.currentText(), lata)):
             w.setValue(v)
         self.mnoznik.setValue(1)
         self._synchronizuje = False
         # Pręt w modelu latającym dobiera się z obciążenia, a rowki tylko osłabiłyby cienką skorupę.
         self.os.setEnabled(not lata)
-        self.wiersz_szczegolow.setVisible(not lata)
+        self.wiersz_szczegolow.setVisible(not lata and not self._karta())
         self.opis.setText(katalog.OPIS_LATAJACY if lata else katalog.OPISY[self.model.currentText()])
-        self.wiersz_lotu.setVisible(lata)
-        self.wiersz_napedu.setVisible(lata)
+        for wiersz in (self.wiersz_lotu, self.wiersz_napedu, self.wiersz_wyposazenia, self.wiersz_doboru):
+            wiersz.setVisible(lata)
         self._widok_hybrydy()
         self._pokaz_podglad()
         self._pokaz_gabaryt()
@@ -469,13 +470,20 @@ class Panel(QtWidgets.QDockWidget):
             self.opis.setText('Oddzielny lekki płatowiec: wznios 2×6°, belka ogonowa i jawne poszycie. Pełny wariant zawiera lotki, opcjonalne podwozie. Prototyp do prób naziemnych.')
             return
         self.podglad.show()
-        self.opis.setText(katalog.OPIS_LATAJACY if self._lata() else katalog.OPISY.get(self.model.currentText(), ''))
+        self.opis.setText(katalog.OPIS_LATAJACY if self._lata() else self._opis_modelu())
         odmiana = '_lot' if self._lata() else ''
         obraz = QtGui.QPixmap(str(PODGLAD / f'{nazwa_pliku(self.model.currentText())}{odmiana}.png'))
         if obraz.isNull():
             self.podglad.clear()
             return
         self.podglad.setPixmap(obraz.scaled(290, 140, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
+
+    def _opis_modelu(self):
+        opis, karta = katalog.OPISY.get(self.model.currentText(), ''), self._karta()
+        if not karta:
+            return opis
+        l, b, h = karta.wymiary
+        return f'{opis} Oryginał: {l} × {b} × {h} mm. {karta.uproszczenia}'
 
     def _skaluj(self, dlugosc):
         """Tryb prosty: jedna długość, reszta wymiarów w proporcji katalogowej."""
@@ -498,7 +506,14 @@ class Panel(QtWidgets.QDockWidget):
         self.suwak.setValue(int(l))
         self._synchronizuje = False
         szer = 'rozpiętość' if self._kategoria_modelu() == 'Samoloty' else 'szerokość'
-        self.gabaryt.setText(f'Gotowy model: długość {l:.0f}, {szer} {b:.0f}, wysokość {h:.0f} mm')
+        tekst = f'Gotowy model: długość {l:.0f}, {szer} {b:.0f}, wysokość {h:.0f} mm'
+        if self._karta():
+            # Proporcje oryginału są stałe: szerokość i wysokość wynikają z długości.
+            l0, b0, h0 = self._karta().wymiary
+            skala = l0 / l
+            tekst = (f'Gotowy model: {l:.0f} × {b0 / skala:.0f} × {h0 / skala:.0f} mm, '
+                     f'skala {karty.opis_skali(skala)}')
+        self.gabaryt.setText(tekst)
 
     def _kategoria_modelu(self):
         return katalog.MODELE.get(self.model.currentText(), ('',))[0]
@@ -566,7 +581,7 @@ class Panel(QtWidgets.QDockWidget):
             raise ValueError('Margines zajmuje całe pole drukarki. Zmniejsz margines albo popraw wymiary pola.')
         return Projekt(self.model.currentText(), tuple(w.value() for w in self.wymiary), self.mnoznik.value(),
                        self.os.value(), self.luz.value(), pole,
-                       self.rc.isChecked() and self.rc.isEnabled(), self.podzial.isChecked(),
+                       self._funkcjonalny(), self.podzial.isChecked(),
                        kolki=self.kolki.isChecked(), szczegoly=self.szczegoly.isChecked(),
                        wersja=f'{self.wersja_projektu.value():.1f}',
                        przeznaczenie='latajacy' if self._lata() else 'wystawowy',
@@ -576,7 +591,42 @@ class Panel(QtWidgets.QDockWidget):
                        material_ogona=self.materialy[2].currentText(), material_mocowan=self.materialy[3].currentText(),
                        skora_mm=self.skora.value(), natarcie_procent=self.natarcie.value(),
                        poszycie_g_m2=self.gramatura.value(),
-                       podwozie=self._lata() and self.model.currentText() == 'Samolot górnopłat' and self.podwozie.isChecked() and self.hybryda.currentIndex() != 3)
+                       podwozie=self._lata() and self.model.currentText() == 'Samolot górnopłat' and self.podwozie.isChecked() and self.hybryda.currentIndex() != 3,
+                       kolo_mm=self.kolo.value() if self._na_tory() else 0.0,
+                       **(self._wyposazenie if self._lata() else {}))
+
+    def _na_tory(self):
+        karta = self._karta()
+        return bool(karta and karta.toczny) and self.na_tory.isChecked()
+
+    def _funkcjonalny(self):
+        """Jedno pole projektu: kieszeń RC w samochodzie ogólnym albo jazda po torach w modelu kolejowym."""
+        return self._na_tory() or (self.rc.isChecked() and self.rc.isEnabled())
+
+    def pokaz_wyposazenie(self):
+        from .narzedzia import OknoWyposazenia
+        okno = OknoWyposazenia(self, self._wyposazenie)
+        if okno.exec():
+            self._wyposazenie = okno.wybor()
+            self.pokaz_stan('Zapamiętano wyposażenie. Kieszenie i wyważenie dopasują się przy budowie modelu.', 'ok')
+
+    def dobierz_wielkosc(self):
+        self._wykonaj(self._dobierz_wielkosc)
+
+    def _dobierz_wielkosc(self):
+        projekt = self.aktualny_projekt()
+        self.pokaz_stan('Szukam najmniejszej wielkości, w której model z tym wyposażeniem lata łatwo…')
+        wynik = dobor.dobierz(projekt.model, projekt.konstrukcja, projekt.komplet(),
+                              (projekt.material_kadluba, projekt.material_skrzydel, projekt.material_ogona,
+                               projekt.material_mocowan))
+        self._synchronizuje = True
+        for w, v in zip(self.wymiary, wynik.wymiary):
+            w.setValue(v)
+        self.mnoznik.setValue(1)
+        self._synchronizuje = False
+        self._pokaz_gabaryt()
+        self.pokaz_stan(dobor.opisz(wynik) + ' To przewidywanie z mas wzorcowych; dokładne liczby poda budowa modelu.',
+                        'ok' if wynik.latwy else 'uwaga')
 
     def _przygotuj(self):
         projekt = self.aktualny_projekt()
@@ -627,6 +677,10 @@ class Panel(QtWidgets.QDockWidget):
             q = {w.nazwa: wartosc(w) for w in wyniki(zestaw.lot)}
             tekst += (f"\nDo lotu około {q['Masa do lotu']}, {q['Obciążenie powierzchni']}, prędkość minimalna "
                       f"{q['Prędkość minimalna']}. Prototyp nieoblatany.")
+            if zestaw.lot.get('latwosc'):
+                tekst += '\n' + latwosc.podsumowanie(zestaw.lot['latwosc'])
+        if zestaw.karta:
+            tekst += f'\nSkala {karty.opis_skali(karty.skala_modelu(zestaw.karta, self.wymiary[0].value() * self.mnoznik.value()))}.'
         for u in zestaw.uwagi:
             tekst += '\n' + u
         self.pokaz_stan(tekst, 'blad' if kolizje else 'uwaga' if zestaw.uwagi else 'ok')
@@ -647,6 +701,9 @@ class Panel(QtWidgets.QDockWidget):
         self.model.setCurrentText(p.model)
         self.przeznaczenie.setCurrentText(LATAJACY if p.latajacy else WYSTAWOWY)
         self.naped.setCurrentText(ETYKIETY_NAPEDOW[p.naped])
+        self._wyposazenie = {pole: getattr(p, pole) for pole in POLA_WYPOSAZENIA}
+        self.na_tory.setChecked(p.wierny and p.funkcjonalny)
+        self.kolo.setValue(p.kolo_mm)
         self.hybryda.setCurrentIndex(('skorupa', 'kanaly', 'hybryda', 'szkolny', 'szkolny_pelny').index(p.konstrukcja))
         self.skora.setValue(p.skora_mm)
         self.natarcie.setValue(p.natarcie_procent)
@@ -663,7 +720,7 @@ class Panel(QtWidgets.QDockWidget):
         for w, v in ((self.mnoznik, p.mnoznik), (self.os, p.os_mm), (self.luz, p.luz_mm),
                      (self.wersja_projektu, float(p.wersja))):
             w.setValue(v)
-        for w, v in ((self.rc, p.funkcjonalny), (self.podzial, p.podzial), (self.kolki, p.kolki),
+        for w, v in ((self.rc, p.funkcjonalny and not p.wierny), (self.podzial, p.podzial), (self.kolki, p.kolki),
                      (self.szczegoly, p.szczegoly)):
             w.setChecked(v)
         self._pokaz_gabaryt()

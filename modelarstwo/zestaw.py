@@ -69,6 +69,8 @@ class Zestaw:
     uwagi: list = field(default_factory=list)
     # Obliczenia modelu latającego jako zwykłe dane (zob. analiza.py); None w wystawowym.
     lot: dict = None
+    # Nazwa karty oryginału (wierne/karty.py), gdy model odtwarza konkretną konstrukcję.
+    karta: str = ''
 
     def dodaj(self, nazwa, ksztalt, **opcje):
         czesc = Czesc(nazwa, ksztalt, **opcje)

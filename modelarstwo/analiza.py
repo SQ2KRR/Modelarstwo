@@ -5,10 +5,10 @@ Wynik to zwykłe dane, więc zapisuje się w dokumencie i trafia do okna i instr
 """
 from dataclasses import asdict
 
-from . import fizyka
+from . import fizyka, latwosc
 from .fizyka import Wynik, ZRODLA
 from .granice import objetosc
-from .raport import masa_czesci
+from .raport import masa_czesci, udzial_scianek
 
 __all__ = ['masy_zestawu', 'policz', 'wyniki', 'dopuszczalna_odchylka', 'ZAPAS_KLEJU']
 
@@ -16,9 +16,22 @@ __all__ = ['masy_zestawu', 'policz', 'wyniki', 'dopuszczalna_odchylka', 'ZAPAS_K
 ZAPAS_KLEJU = 0.06
 
 
+def _srodek_powierzchni(bryla):
+    return sum(f.Area * f.CenterOfMass.x for f in bryla.Faces) / bryla.Area
+
+
 def _masa_i_srodek(czesc):
+    """Masa i położenie jej środka wzdłuż modelu.
+
+    Skorupa z jednej ścianki waży tam, gdzie ma powierzchnię, a nie tam, gdzie objętość:
+    pełny ogon kadłuba ma dużo objętości i mało plastiku. Środek objętości przesuwał
+    wynik o kilka milimetrów i zmieniał się po pocięciu kadłuba na segmenty.
+    """
     bryla = max(czesc.ksztalt.Solids, key=lambda s: s.Area)
-    return masa_czesci(objetosc(czesc.ksztalt), czesc.ksztalt.Area, czesc.druk), bryla.CenterOfMass.x
+    v, pole = objetosc(czesc.ksztalt), czesc.ksztalt.Area
+    scianki = udzial_scianek(v, pole, czesc.druk)
+    x = scianki * _srodek_powierzchni(bryla) + (1 - scianki) * bryla.CenterOfMass.x
+    return masa_czesci(v, pole, czesc.druk), x
 
 
 def masy_zestawu(zestaw):
@@ -67,7 +80,7 @@ def _dociazenie(w, k, masa, x):
     return fizyka.balast(masa, x, w.x_docelowy, x_b), x_b
 
 
-def policz(w, k, zestaw, naped, rura, akumulator):
+def policz(w, k, zestaw, naped, rura, akumulator, wznios_stopnie=0.0, gornoplat=False):
     """Obliczenia lotu jako słownik gotowy do zapisania w dokumencie."""
     masy = masy_zestawu(zestaw)
     masa, x = fizyka.srodek_masy(masy)
@@ -75,6 +88,10 @@ def policz(w, k, zestaw, naped, rura, akumulator):
     if ciezarek:
         masa, x = fizyka.srodek_masy([*masy, (ciezarek, x_ciezarka)])
     lista = _wlasnosci(w, masa, x, rura, naped)
+    q = {p.nazwa: p.wartosc for p in lista}
+    ocena = latwosc.ocen(masa, w.pole_platow, q['Prędkość minimalna'], q['Zapas stateczności'], q['Ciąg do ciężaru'],
+                         q.get('Objętość statecznika poziomego', 0.0), q['Objętość statecznika pionowego'],
+                         wznios_stopnie=wznios_stopnie, gornoplat=gornoplat)
     uwagi = [f'{q.nazwa}: {q.wartosc:.{q.miejsca}f} {q.jednostka} – poza zalecanym zakresem.'.replace('.', ',', 1)
              if q.miejsca else f'{q.nazwa}: {q.wartosc:.0f} {q.jednostka} – poza zalecanym zakresem.'
              for q in lista if not q.w_normie]
@@ -88,7 +105,9 @@ def policz(w, k, zestaw, naped, rura, akumulator):
         'srodek_mm': w.x_docelowy, 'srodek_od_natarcia_mm': w.x_docelowy - w.plat.natarcie(w.polszerokosc + 25),
         'srodek_policzony_mm': x, 'neutralny_mm': w.x_neutralny,
         'akumulator_mm': akumulator.x - k.x_lica, 'masa_g': masa,
-        'ciezarek_g': ciezarek, 'delta': not w.typ.vh, 'uwagi': uwagi}
+        'ciezarek_g': ciezarek, 'delta': not w.typ.vh, 'uwagi': uwagi,
+        'pole_dm2': w.pole_platow / 1e4, 'rozpietosc_mm': w.b, 'latwosc': ocena,
+        'wznios_stopnie': wznios_stopnie, 'gornoplat': gornoplat}
 
 
 def wyniki(lot):

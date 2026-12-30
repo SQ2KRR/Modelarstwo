@@ -45,7 +45,7 @@ def _opis(zestaw):
                    'uwaga': k.uwaga, 'rozsun': k.rozsun, 'przy': k.przy, 'masa_g': k.masa_g, 'x_masy': k.x_masy,
                    'bryla': k.ksztalt is not None} for i, k in enumerate(zestaw.kupne, 1)],
         'kroki': [{'czesci': k.czesci, 'opis': k.opis} for k in zestaw.kroki],
-        'uwagi': zestaw.uwagi, 'lot': zestaw.lot}, ensure_ascii=False)
+        'uwagi': zestaw.uwagi, 'lot': zestaw.lot, 'karta': zestaw.karta}, ensure_ascii=False)
 
 
 def _grupa(doc, przedrostek):
@@ -145,7 +145,7 @@ def odczytaj(doc):
     if brak:
         raise ValueError('W dokumencie brakuje części: ' + ', '.join(brak) + '. Zbuduj model ponownie.')
     # Pól, których nie ma w dokumentach z wersji 1.0, szukamy przez get().
-    zestaw = Zestaw(uwagi=d['uwagi'], kroki=[Krok(tuple(k['czesci']), k['opis']) for k in d['kroki']], lot=d.get('lot'))
+    zestaw = Zestaw(uwagi=d['uwagi'], kroki=[Krok(tuple(k['czesci']), k['opis']) for k in d['kroki']], lot=d.get('lot'), karta=d.get('karta', ''))
     for c in d['czesci']:
         zestaw.czesci.append(Czesc(c['nazwa'], _bryla(doc, c, u.Rozlozony), c['rodzaj'],
                                    tuple(c['kolor']), tuple(c['rozsun']), druk=c.get('druk', 'zwykly'), przy=c.get('przy', ''), pion=c.get('pion')))

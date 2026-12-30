@@ -202,6 +202,19 @@ def zakupy(zestaw):
     return [(n, i, u) for n, (i, u) in suma.items()]
 
 
+def _oryginal(projekt, zestaw):
+    """Model konkretnej konstrukcji: skąd są wymiary i co uproszczono."""
+    if not zestaw.karta:
+        return ''
+    from .wierne.karty import KARTY, opis_skali
+    k = KARTY[zestaw.karta]
+    l, b, h = k.wymiary
+    zrodla = ''.join(f'<li>{escape(z)}</li>' for z in k.zrodla)
+    return (f'<h2>Oryginał i skala</h2><p>{escape(k.opis)} {escape(k.producent)}, {escape(k.lata)}. '
+            f'Wymiary oryginału: {l} × {b} × {h} mm. Model w skali {opis_skali(projekt.skala)}.</p>'
+            f'<p>{escape(k.uproszczenia)}</p><p class="drobne">Źródła wymiarów:</p><ul class="drobne">{zrodla}</ul>')
+
+
 def instrukcja_html(projekt, zestaw, wydruki, probnik='', samodzielna=False):
     """wydruki: [(plik, nazwa, sztuk, (x, y, z), wskazówka)] w kolejności rodzajów."""
     numery = _numery(zestaw)
@@ -225,6 +238,7 @@ def instrukcja_html(projekt, zestaw, wydruki, probnik='', samodzielna=False):
 {'<p class="drobne">Szkolny: rzuty krawędziowe z geometrii CAD, bez ukrywania zasłoniętych linii.</p>' if _szkolny(zestaw) else ''}
 {rozlozony}
 {widoki}
+{_oryginal(projekt, zestaw)}
 <h2>Części do wydrukowania</h2>{czesci}
 <p class="drobne">{opis_wydrukow}</p>
 <h2>Do kupienia i docięcia</h2>{tabela_zakupow}

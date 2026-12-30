@@ -51,6 +51,22 @@ def przed_montazem(zestaw):
          'PLA i lekkie PLA miękną w nagrzanym samochodzie. Nie zostawiaj w nim modelu latem.'), 'ul')}'''
 
 
+def _latwosc(lot):
+    """Ocena dla uczącego się: osobno od norm, które mówią tylko, czy model może polecieć."""
+    ocena = lot.get('latwosc')
+    if not ocena:
+        return ''
+    slownie = ('trudno', 'średnio', 'łatwo')
+    wiersze = ''.join(
+        f'<tr><td>{escape(k["nazwa"])}</td><td class="l">{liczba(round(k["wartosc"], 2))} {escape(k["jednostka"])}</td>'
+        f'<td class="l">{slownie[k["punkty"]]}</td><td class="waskie">{escape(k["rada"]) if k["punkty"] < 2 else ""}</td>'
+        f'<td class="waskie">{escape(k["zrodlo"])}</td></tr>' for k in ocena['kryteria'])
+    return f'''<h2>Łatwość lotu: {escape(ocena["poziom"])}</h2>
+<table><thead><tr><th>Kryterium</th><th class="l">Wynik</th><th class="l">Ocena</th><th class="waskie">Co poprawić</th>
+<th class="waskie">Źródło progu</th></tr></thead><tbody>{wiersze}</tbody></table>
+<p class="drobne">Ocenę wyznacza najsłabsze kryterium. To porównanie z typowym modelem szkolnym, a nie wynik prób w locie.</p>'''
+
+
 def _obliczenia(lot):
     wiersze = ''.join(
         f'<tr><td>{escape(q.nazwa)}</td><td class="l">{wartosc(q)}{"" if q.w_normie else " (!)"}</td>'
@@ -127,4 +143,5 @@ def _szczegoly_szkolnego(lot):
     return html
 
 def po_montazu(lot):
-    return _wywazenie(lot) + _nadajnik(lot) + _szczegoly_szkolnego(lot) + _przed_lotem(lot) + _obliczenia(lot)
+    return (_wywazenie(lot) + _nadajnik(lot) + _szczegoly_szkolnego(lot) + _przed_lotem(lot) + _latwosc(lot)
+            + _obliczenia(lot))

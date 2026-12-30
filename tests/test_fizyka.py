@@ -76,8 +76,8 @@ class TestObciazenia(unittest.TestCase):
             f.dobierz_rure(50000, 3000)
 
     def test_naped(self):
-        self.assertEqual([n for n, q in NAPEDY.items() if q.udzwignie(900)], ['sredni', 'duzy'])
         from modelarstwo.wyposazenie import AUTO_NAPEDY
+        self.assertEqual([n for n in AUTO_NAPEDY if NAPEDY[n].udzwignie(900)], ['sredni', 'duzy'])
         automatyczne = [NAPEDY[n] for n in AUTO_NAPEDY]
         self.assertEqual(sorted(automatyczne, key=lambda q: q.masa_g), automatyczne)
 

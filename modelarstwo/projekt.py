@@ -4,11 +4,11 @@ import json
 import math
 import re
 
-from .katalog import LATAJACE, MODELE
+from .katalog import LATAJACE, MODELE, WIERNE
 
 __all__ = ['Projekt', 'SCHEMAT', 'PRZEZNACZENIA', 'nastepna_wersja']
 
-SCHEMAT = 6
+SCHEMAT = 7
 PRZEZNACZENIA = ('wystawowy', 'latajacy')
 
 
@@ -43,6 +43,16 @@ class Projekt:
     material_mocowan: str = 'PETG'
     skora_mm: float = 0.55
     natarcie_procent: float = 27.5
+    # Wyposażenie modelu latającego: klucze z wyposazenie.ETYKIETY albo „wlasny” i liczby obok.
+    serwo: str = 'sg90'
+    odbiornik: str = 'typowy'
+    akumulator: str = 'z_napedu'
+    serwo_wlasne: tuple = (23.0, 12.2, 27.0, 32.5, 16.0, 9.0)
+    odbiornik_wlasny: tuple = (40.0, 20.0, 10.0, 10.0)
+    akumulator_wlasny: tuple = (105.0, 35.0, 24.0, 178.0)
+    silnik_wlasny: tuple = (28.0, 30.0, 52.0, 16.0, 19.0, 3.0, 254.0, 750.0, 150.0)
+    # Model kolejowy na tory: średnica kupionego koła; 0 = najbliższa skali.
+    kolo_mm: float = 0.0
 
     def __post_init__(self):
         if self.schemat != SCHEMAT or self.model not in MODELE:
@@ -81,6 +91,53 @@ class Projekt:
             raise ValueError(f'{self.model} jest tylko wystawowy: jego odmiany latającej jeszcze nie opracowano.')
         if not re.fullmatch(r'\d+\.\d', self.wersja):
             raise ValueError('Wersja projektu ma postać X.Y, np. 1.0.')
+        self._sprawdz_wyposazenie()
+        self._sprawdz_wierny()
+
+    def _sprawdz_wyposazenie(self):
+        from .wyposazenie import ETYKIETY
+        for pole, ile in (('serwo_wlasne', 6), ('odbiornik_wlasny', 4), ('akumulator_wlasny', 4), ('silnik_wlasny', 9)):
+            v = tuple(getattr(self, pole))
+            if len(v) != ile or any(not math.isfinite(x) or x <= 0 for x in v):
+                raise ValueError('Wymiary własnego wyposażenia muszą być dodatnie: ' + pole)
+            object.__setattr__(self, pole, v)
+        for pole in ('serwo', 'odbiornik', 'akumulator'):
+            if getattr(self, pole) not in ETYKIETY[pole]:
+                raise ValueError('Nieznany podzespół: ' + pole)
+        if not math.isfinite(self.kolo_mm) or self.kolo_mm < 0:
+            raise ValueError('Średnica koła nie może być ujemna.')
+
+    def _sprawdz_wierny(self):
+        """Model wierny ma proporcje oryginału: szerokość i wysokość wynikają z długości."""
+        if self.model not in WIERNE:
+            return
+        karta = WIERNE[self.model]
+        skala = karta.wymiary[0] / self.wymiary_mm[0]
+        object.__setattr__(self, 'wymiary_mm', tuple(round(x / skala, 2) for x in karta.wymiary))
+        if self.funkcjonalny and not karta.toczny:
+            raise ValueError(f'{self.model} jest modelem wystawowym: nie ma odmiany jeżdżącej.')
+
+    @property
+    def wierny(self):
+        return self.model in WIERNE
+
+    @property
+    def skala(self):
+        """Mianownik skali modelu wiernego; 0 dla modeli ogólnych."""
+        return WIERNE[self.model].wymiary[0] / self.wymiary_modelu()[0] if self.wierny else 0.0
+
+    def komplet(self):
+        """Podzespoły RC wybrane dla tego projektu."""
+        from . import wyposazenie as wyp
+        wlasny = wyp.WLASNE
+        return wyp.Komplet(
+            self.naped,
+            wyp.serwo_wlasne(self.serwo_wlasne) if self.serwo == wlasny else wyp.SERWA[self.serwo],
+            wyp.element_wlasny('Odbiornik', self.odbiornik_wlasny) if self.odbiornik == wlasny
+            else wyp.ODBIORNIKI[self.odbiornik],
+            wyp.element_wlasny('Akumulator', self.akumulator_wlasny) if self.akumulator == wlasny
+            else wyp.AKUMULATORY.get(self.akumulator),
+            wyp.naped_wlasny(self.silnik_wlasny) if self.naped == wlasny else None)
 
     def json(self):
         return json.dumps(asdict(self), ensure_ascii=False, indent=2, allow_nan=False)
@@ -94,7 +151,8 @@ class Projekt:
             dane['schemat'] = SCHEMAT
             if MODELE.get(dane.get('model'), ('',))[0] == 'Samoloty':
                 dane['funkcjonalny'] = False    # kieszeń RC w samolocie zastąpiła odmiana latająca
-        if dane.get("schemat") in (3, 4, 5):
+        # Schemat 7 (wersja 3.0) dodał wybór wyposażenia i koła kolejowego; starsze pliki dostają domyślne.
+        if dane.get("schemat") in (3, 4, 5, 6):
             dane["schemat"] = SCHEMAT
         return cls(**dane)
 
@@ -114,15 +172,21 @@ class Projekt:
             from .szkolny import zbuduj
             return zbuduj(self)
         from .ciecie import podziel_zestaw
-        from .modele import zbuduj
-        zestaw = zbuduj(MODELE[self.model][1], *self.wymiary_modelu(), self.os_mm, self.luz_mm,
-                        self.funkcjonalny, self.szczegoly, self.latajacy, self.naped, self.konstrukcja, self.poszycie_g_m2, self.podwozie,
-                        (self.material_kadluba, self.material_skrzydel, self.material_ogona, self.material_mocowan), self.skora_mm, self.natarcie_procent)
+        from .modele import zbuduj, zbuduj_wierny
+        if self.wierny:
+            zestaw = zbuduj_wierny(MODELE[self.model][1], self.wymiary_modelu()[0], self.luz_mm,
+                                   self.funkcjonalny, self.kolo_mm, self.os_mm)
+            zestaw.karta = self.model
+        else:
+            zestaw = zbuduj(MODELE[self.model][1], *self.wymiary_modelu(), self.os_mm, self.luz_mm,
+                            self.funkcjonalny, self.szczegoly, self.latajacy, self.naped, self.konstrukcja, self.poszycie_g_m2, self.podwozie,
+                            (self.material_kadluba, self.material_skrzydel, self.material_ogona, self.material_mocowan), self.skora_mm, self.natarcie_procent,
+                            self.komplet())
         if self.podzial:
             zestaw = podziel_zestaw(zestaw, self.pole_mm, self.kolki, 5.0, self.luz_mm)
         if self.latajacy and self.podzial:
             from .latajacy import odswiez_obliczenia
-            odswiez_obliczenia(zestaw, MODELE[self.model][1], *self.wymiary_modelu(), self.luz_mm, self.natarcie_procent)
+            odswiez_obliczenia(zestaw, MODELE[self.model][1], *self.wymiary_modelu(), self.luz_mm, self.natarcie_procent, self.komplet())
         for c in zestaw.czesci:
             if c.ksztalt.isNull() or not c.ksztalt.isValid() or not c.ksztalt.Solids:
                 raise ValueError(f'Niepoprawna geometria części „{c.nazwa}”. Zmień nieznacznie wymiary modelu.')

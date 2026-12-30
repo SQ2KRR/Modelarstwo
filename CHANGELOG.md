@@ -1,5 +1,41 @@
 # Zmiany
 
+## 3.1 — 30.12.2026
+
+Numer po kropce: nowe modele, obsługa i pliki projektów bez zmian (schemat 7).
+
+### Nowe
+- Parowóz Ol49 z tendrem 25D49 (`wierne/ol49.py`), model wystawowy w skalach H0, 0 i I.
+- Polski Fiat 126p (`wierne/fiat126.py`) i motocykl WFM M06 (`wierne/wfm.py`).
+- Karta modelu ma pole `toczny`: opcję „Na tory” dostają tylko modele, które mają odmianę na kupionych zestawach kołowych.
+
+### Naprawione
+- Sokół 600 z wersji 3.0 zapisywał lewe i prawe widełki oraz ramiona widelca jako jeden plik „×2”, choć są lustrzanym odbiciem: druga sztuka miałaby wypustkę dystansową po złej stronie. Teraz każda strona ma własny plik, a test sprawdza, że części zapisywane jednym plikiem dają się na siebie nałożyć.
+
+### Zmienione
+- Części wspólne samochodów wydzielone do `wierne/auto.py`, a motocykli do `wierne/jednoslad.py`. Syrena i Sokół budują się z nich; bryły Syreny w skali 1:24 mają te same objętości co w 3.0.
+
+## 3.0 — 29.12.2026
+
+Numer główny wzrósł, bo doszły modele konkretnych konstrukcji i inna obsługa modeli latających, a wersja 2.5 nie otworzy nowych projektów (schemat 7). Projekty z 2.x, 1.0 i 0.4 otwierają się w 3.0.
+
+### Nowe
+- Modele wierne w skali: lokomotywy SM42 i EU07, Syrena 105, motocykl Sokół 600. Wymiary z kart oryginału w `wierne/karty.py`, ze źródłami i listą uproszczeń; w panelu lista skal.
+- Lokomotywy na tory w skalach N, TT i H0: wózki z łożyskami stożkowymi na kupione zestawy kołowe NEM 314, wybór średnicy koła, zalecane dociążenie. Bez napędu.
+- Katalog części RC (serwa, odbiorniki, akumulatory, zestaw BL2215 950KV) i wymiary własne, także silnika. Okno „Wyposażenie RC”.
+- Ocena łatwości lotu (`latwosc.py`) w panelu, oknie obliczeń i instrukcji.
+- Dobór wielkości do wyposażenia (`dobor.py`): najmniejsza rozpiętość spełniająca progi modelu szkolnego, z materiałem i wyważeniem.
+- Instrukcja modelu wiernego ma rozdział „Oryginał i skala”.
+
+### Zmienione
+- Generatory latające biorą wymiary z `Komplet`, a nie ze stałych modułu; szyny serw szkolnego wynikają z wymiarów serwa.
+- Środek masy części skorupowych liczony z powierzchni ścianek i objętości wypełnienia. Akumulator w modelach domyślnych przesunął się o kilkadziesiąt milimetrów do tyłu.
+- Kontrolki z podpowiedzią przeniesione do `gui/kontrolki.py`, żeby okna pomocnicze używały tych samych.
+
+### Naprawione
+- Modele latające pocięte na segmenty zgłaszały 8–13 g ciężarka w ogonie (test `test_druk_bez_podpor` nie przechodził w 2.5).
+- Dokument zapamiętuje, że model jest wierny, więc instrukcja zapisana z otwartego pliku ma rozdział o oryginale.
+
 ## 2.5 — 29.12.2026
 
 Poprawiono początkowy rozmiar panelu ustawień. Geometria modeli i format danych bez zmian.

@@ -1,8 +1,10 @@
 """Katalog modeli, drukarek i wymiarów koncepcyjnych.
 
-Wszystkie wymiary w milimetrach. Wartości są koncepcyjne –
-nie stanowią dokumentacji żadnego konkretnego producenta ani typu.
+Wszystkie wymiary w milimetrach. Modele ogólne mają wymiary koncepcyjne – nie są
+dokumentacją żadnego producenta ani typu. Modele wierne (WIERNE) odtwarzają konkretną
+konstrukcję: ich wymiary wynikają z karty oryginału i skali.
 """
+from .wierne.karty import KARTY as WIERNE, wymiary_w_skali
 
 # Klucz: nazwa wyświetlana
 # Wartość: (kategoria, typ_generatora, dlugosc, szerokosc, wysokosc)
@@ -34,6 +36,9 @@ MODELE = {
     'Ładowarka':             ('Budownictwo', 'ladowarka', 200, 85, 95),
 }
 
+# Modele wierne stoją w katalogu w swojej skali domyślnej; proporcji nie da się zmienić.
+MODELE.update({n: (k.kategoria, k.typ, *wymiary_w_skali(n, k.skala)) for n, k in WIERNE.items()})
+
 KATEGORIE = sorted({k[0] for k in MODELE.values()})
 
 # Modele z gniazdami, osiami i kolejnością montażu sprawdzoną cyfrowo.
@@ -42,6 +47,7 @@ OPRACOWANE = (
     'Samolot górnopłat', 'Samolot dolnopłat', 'Samolot akrobacyjny', 'Szybowiec',
     'Dwupłat', 'Samolot dwusilnikowy', 'Delta',
     'Samochód klasyczny', 'Samochód terenowy', 'Samochód sportowy', 'Ciężarówka',
+    *WIERNE,
 )
 
 # Modele z odmianą do lotu i jej domyślna rozpiętość w mm. Dwupłat i samolot
@@ -81,6 +87,8 @@ OPISY = {
     'Ciągnik rolniczy': 'Szkic: kabina i maska, koła jeszcze jednakowe z przodu i z tyłu.',
     'Ładowarka': 'Szkic kabiny i silnika, bez wysięgnika i łyżki.',
 }
+
+OPISY.update({n: f'{k.opis} {k.producent}, {k.lata}.' for n, k in WIERNE.items()})
 
 # Pola robocze drukarek – wartości nominalne, do weryfikacji z własnym urządzeniem.
 DRUKARKI = {

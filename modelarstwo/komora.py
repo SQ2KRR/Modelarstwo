@@ -114,13 +114,13 @@ class Komora:
         ile = int((self.x1 - self.x0) / KROK)
         return [m for m in (self.miejsce(self.x0 + i * KROK, wymiary) for i in range(ile)) if m]
 
-    def rozmiesc(self, masy, naped, x_docelowe):
+    def rozmiesc(self, masy, naped, x_docelowe, odbiornik=ODBIORNIK):
         """(odchyłka środka masy, (akumulator, regulator, odbiornik)) dla najlepszego ustawienia; None = brak miejsca.
 
         masy: [(masa, x)] wszystkiego poza tymi trzema podzespołami.
         """
         aku, esc = naped.akumulator, naped.regulator
-        dla_esc, dla_odbiornika = self._mozliwe(esc.wymiary), self._mozliwe(ODBIORNIK.wymiary)
+        dla_esc, dla_odbiornika = self._mozliwe(esc.wymiary), self._mozliwe(odbiornik.wymiary)
         najlepszy = None
         for a in self._mozliwe(aku.wymiary):
             # Regulator jak najbliżej silnika, odbiornik jak najdalej z tyłu, przy serwach.
@@ -128,7 +128,7 @@ class Komora:
             o = next((m for m in reversed(dla_odbiornika) if _osobno(m, a) and e and _osobno(m, e)), None)
             if o is None:
                 continue
-            _, x = fizyka.srodek_masy([*masy, (aku.masa_g, a.x), (esc.masa_g, e.x), (ODBIORNIK.masa_g, o.x)])
+            _, x = fizyka.srodek_masy([*masy, (aku.masa_g, a.x), (esc.masa_g, e.x), (odbiornik.masa_g, o.x)])
             if najlepszy is None or abs(x - x_docelowe) < najlepszy[0]:
                 najlepszy = abs(x - x_docelowe), (a, e, o)
         return najlepszy

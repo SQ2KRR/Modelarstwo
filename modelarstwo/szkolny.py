@@ -12,7 +12,7 @@ from .granice import wymiary
 from .raport import klucz_materialu
 from .samolot import KOLORY
 from .uklad_szkolny import UkladSzkolny, WZNIOS_STOPNIE
-from .wyposazenie import NAPEDY, ODBIORNIK, SERWO
+from .wyposazenie import Komplet
 from .zestaw import Zestaw, Kupne
 
 SCIANKA_POD = .9
@@ -63,7 +63,7 @@ def _face(p,x,y,z):
     punkty=[V(x+a,y,z+b) for a,b in p]
     return Part.Face(Part.makePolygon(punkty+[punkty[0]]))
 
-def _wing(w,z,podzial,pole,g,luz,druk,mocny=None,lotki=False):
+def _wing(w,z,podzial,pole,g,luz,druk,mocny=None,lotki=False,serwo=None):
     outer,inner=_profil(w),_profil(w,g)
     zg=w.z_pod-min(t[1] for t in outer)+.3
     xs=w.xw+.31*w.c
@@ -108,7 +108,7 @@ def _wing(w,z,podzial,pole,g,luz,druk,mocny=None,lotki=False):
                 bryla=bryla.fuse(cap).removeSplitter()
             if lotki and abs(b-w.b/2)<.01:
                 from .szkolne_lotki import dodaj
-                bryla,dane=dodaj(w,z,znak,strona,a,b,zg,pelny,bryla,outer,inner,_face,druk,mocny)
+                bryla,dane=dodaj(w,z,znak,strona,a,b,zg,pelny,bryla,outer,inner,_face,druk,mocny,serwo)
                 dane_lotek.append(dane)
             imiona.append(_dodaj(z,f'Skrzydło {strona} {i}',bryla,druk,1,(0,znak*(25+10*i),10)))
         a,b=2.,w.b/2-2.
@@ -258,7 +258,7 @@ def _ogon(w,z,koniec_belki,podzial,pole,druk,mocny):
     z.krok(stery,'Sklej obie połówki steru wysokości spodnim łącznikiem. Przyklej taśmę zawiasową na obu sterach, pozostawiając szczelinę 0,5 mm. Przeprowadź próbę siły i swobody ruchu.')
     return zaw,zaw_v
 
-def _wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny=False):
+def _wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny=False,komplet=None):
     # Elementy na dnie kadłuba, serwa w jego środkowej części zamiast przy ogonie.
     W=w.szerokosc_kadluba; H=w.z_pod
     e=naped.silnik
@@ -267,13 +267,19 @@ def _wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny=False):
     z.kupne.append(Kupne(naped.smiglo+' z piastą',1,'dobierz zgodne śmigło, sprawdź prąd i prześwit',masa_g=naped.masa_smigla_g,x_masy=-e.wymiary[2]-10))
     # Prawy i lewy serwomechanizm na wspólnych szynach. Pomiar obudowy wymagany.
     sx=w.xw+30
+    komplet=komplet or Komplet()
+    serwo=komplet.serwo
+    a,b,h=serwo.wymiary
+    # Szyny stoją pod uszami serwa: dla SG90 wychodzi dawne ±14 mm i odstęp 10,5 mm od osi.
+    rozstaw=serwo.uszy/2-2.25; bok=b/2+4.4
+    if 2*bok+b>W-2*SCIANKA_POD:
+        raise ValueError('Dwa serwa tej grubości nie mieszczą się obok siebie w kadłubie szkolnego; wybierz węższe serwo.')
     for i,sg in enumerate((-1,1),1):
-        sy=sg*10.5; sz=SCIANKA_POD+1.2
-        a,b,h=SERWO.wymiary
+        sy=sg*bok; sz=SCIANKA_POD+1.2
         bryla=pudlo(sx-a/2,sy-b/2,sz,a,b,h)
-        z.kupne.append(Kupne(SERWO.nazwa,1,'ster kierunku/wysokości',bryla,(0,0,25),'Kadłub',SERWO.masa_g))
-        for k,dx in enumerate((-14,14),1):
-            s=pudlo(sx+dx-2.5,sy-7.5,SCIANKA_POD,5,15,16).cut(walec(.9,5,sx+dx,sy,SCIANKA_POD+12,(0,0,1)))
+        z.kupne.append(Kupne(serwo.nazwa,1,'ster kierunku/wysokości',bryla,(0,0,25),'Kadłub',serwo.masa_g))
+        for k,dx in enumerate((-rozstaw,rozstaw),1):
+            s=pudlo(sx+dx-2.5,sy-b/2-1.4,SCIANKA_POD,5,b+2.8,serwo.pod_uszami).cut(walec(.9,5,sx+dx,sy,SCIANKA_POD+serwo.pod_uszami-4,(0,0,1)))
             _dodaj(z,f'Szyna serwa {i}/{k}',s,mocny,2,(0,0,10))
         # Popychacz prowadzony osłoniętym przewodem na zewnątrz belki;
         # punkt końcowy jest docelowym miejscem dźwigni, bez pozorowania kinematyki.
@@ -282,7 +288,7 @@ def _wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny=False):
         z.kupne.append(Kupne(f'Popychacz Bowdena, ok. {dl+30:.0f} mm',1,'przymocuj osłonę do belki; dobierz dźwignie i sprawdź wychylenia',masa_g=.023*(dl+30),x_masy=(sx+xkon)/2))
     # ESC i odbiornik przed serwami, w oddzielnych zatokach. Bateria może się
     # przesuwać w wolnej przestrzeni przed nimi; uwzględniamy rzeczywiste gabaryty.
-    reg,rx=naped.regulator,ODBIORNIK
+    reg,rx=naped.regulator,komplet.odbiornik
     xrx=sx-20-rx.wymiary[0]/2
     xreg=xrx-rx.wymiary[0]/2-5-reg.wymiary[0]/2
     for el,cx in ((reg,xreg),(rx,xrx)):
@@ -304,7 +310,8 @@ def _wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny=False):
 def zbuduj(p):
     l,b,h=p.wymiary_modelu()
     klucz='mt2204_3s' if p.naped=='auto' else p.naped
-    naped=NAPEDY[klucz]
+    komplet=p.komplet()
+    naped=komplet.naped_o_kluczu(klucz)
     szer=max(50.,naped.akumulator.wymiary[1]+9,naped.regulator.wymiary[1]+9)
     pelny=p.konstrukcja=="szkolny_pelny"
     limit=max(p.pole_mm[:2])-2 if pelny and p.podzial else float("inf")
@@ -312,7 +319,7 @@ def zbuduj(p):
     z=Zestaw()
     druk_k=klucz_materialu('jawny',p.material_kadluba); druk_s=klucz_materialu('jawny',p.material_skrzydel)
     druk_o=klucz_materialu('jawny',p.material_ogona); mocny=klucz_materialu('jawny_mocny',p.material_mocowan)
-    outer,zg,skrzydla,dane_lotek=_wing(w,z,p.podzial,p.pole_mm,p.skora_mm,p.luz_mm,druk_s,mocny,pelny)
+    outer,zg,skrzydla,dane_lotek=_wing(w,z,p.podzial,p.pole_mm,p.skora_mm,p.luz_mm,druk_s,mocny,pelny,komplet.serwo)
     _pod(w,z,naped,p.podzial,p.pole_mm,p.luz_mm,druk_k,mocny)
     _siodlo(w,z,outer,zg,mocny)
     koniec=_belka(w,z,p.podzial,p.pole_mm,p.luz_mm,druk_k,mocny)
@@ -321,10 +328,10 @@ def zbuduj(p):
     if pelny and p.podwozie:
         from .szkolny_podwozie import dodaj
         dane_podwozia=dodaj(w,z,naped,koniec,mocny)
-    bx=_wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny)
+    bx=_wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny,komplet)
     z.krok(skrzydla,'Połącz płat z kadłubem na gumach, sprawdź kąt wzniosu 6° na każdej stronie, symetrię i położenie środka ciężkości.')
     k=SimpleNamespace(x_lica=0.,x0=8.)
-    z.lot=analiza.policz(w,k,z,naped,RURA_WEGLOWA,SimpleNamespace(x=bx))
+    z.lot=analiza.policz(w,k,z,naped,RURA_WEGLOWA,SimpleNamespace(x=bx),WZNIOS_STOPNIE,True)
     z.lot.update({'wariant':'szkolny','wznios_stopnie':WZNIOS_STOPNIE,'naped_klucz':klucz,'rura':RURA_WEGLOWA,
                   'stery':[('Ster wysokości',15,(w.l-zaw)*math.sin(math.radians(15))),('Ster kierunku',20,(w.l-zaw_v)*math.sin(math.radians(20)))]})
     if pelny:

@@ -1,17 +1,18 @@
-"""Okna pomocnicze: masa i czas druku, obliczenia lotu, obliczenia RC."""
+"""Okna pomocnicze: masa i czas druku, obliczenia lotu, wyposażenie RC, obliczenia RC."""
 import FreeCAD as App
 from PySide import QtCore, QtWidgets
 
-from .. import bezpieczenstwo, dokument, katalog, mechanika, raport
+from .. import bezpieczenstwo, dokument, katalog, latwosc, mechanika, raport, wyposazenie
 from ..analiza import wyniki
 from ..instrukcja_lotu import OSTRZEZENIE, opis_zakresu, wartosc
 from ..modele import wymiary_kieszeni
 from ..podzespoly import Podzespol
 from ..zestaw import liczba
 from . import styl
+from .kontrolki import Liczba, Lista, przycisk
 from .podpowiedzi import PODPOWIEDZI
 
-__all__ = ['OknoObliczen', 'OknoLotu', 'raport_dokumentu']
+__all__ = ['OknoObliczen', 'OknoLotu', 'OknoWyposazenia', 'raport_dokumentu']
 
 
 def _czesci(doc):
@@ -52,6 +53,121 @@ def raport_dokumentu(rodzic):
     return okno
 
 
+# Grupa → (pole projektu z kluczem, pole projektu z liczbami, katalog, [(klucz podpowiedzi, etykieta, jednostka)]).
+_MM, _G = ' mm', ' g'
+GRUPY_WYPOSAZENIA = (
+    ('Serwo', 'serwo', 'serwo_wlasne', wyposazenie.SERWA, (
+        ('serwo_dlugosc', 'Długość korpusu', _MM), ('serwo_grubosc', 'Grubość', _MM),
+        ('serwo_wysokosc', 'Wysokość korpusu', _MM), ('serwo_uszy', 'Długość z uszami', _MM),
+        ('serwo_pod_uszami', 'Od dna do uszu', _MM), ('serwo_masa', 'Masa', _G))),
+    ('Odbiornik', 'odbiornik', 'odbiornik_wlasny', wyposazenie.ODBIORNIKI, (
+        ('odbiornik_dlugosc', 'Długość', _MM), ('odbiornik_szerokosc', 'Szerokość', _MM),
+        ('odbiornik_wysokosc', 'Wysokość', _MM), ('odbiornik_masa', 'Masa', _G))),
+    ('Akumulator', 'akumulator', 'akumulator_wlasny', wyposazenie.AKUMULATORY, (
+        ('akumulator_dlugosc', 'Długość', _MM), ('akumulator_szerokosc', 'Szerokość', _MM),
+        ('akumulator_wysokosc', 'Wysokość', _MM), ('akumulator_masa', 'Masa', _G))),
+)
+# Podpowiedzi list wyboru; klucze wypisane w całości, żeby test spójności widział ich użycie.
+KLUCZE_LIST = {'serwo': 'wyp_serwo', 'odbiornik': 'wyp_odbiornik', 'akumulator': 'wyp_akumulator'}
+POLA_SILNIKA = (
+    ('silnik_srednica', 'Średnica silnika', _MM), ('silnik_dlugosc', 'Długość silnika', _MM), ('silnik_masa', 'Masa', _G),
+    ('silnik_rozstaw_1', 'Rozstaw otworów 1', _MM), ('silnik_rozstaw_2', 'Rozstaw otworów 2', _MM),
+    ('silnik_sruba', 'Średnica śruby', _MM), ('silnik_smiglo', 'Średnica śmigła', _MM),
+    ('silnik_ciag', 'Ciąg statyczny', _G), ('silnik_moc', 'Moc elektryczna', ' W'))
+
+
+def _liczby_z_katalogu(element):
+    """Liczby w kolejności pól okna dla części katalogowej."""
+    if isinstance(element, wyposazenie.Serwo):
+        return (*element.wymiary, element.uszy, element.pod_uszami, element.masa_g)
+    return (*element.wymiary, element.masa_g)
+
+
+class OknoWyposazenia(QtWidgets.QDialog):
+    """Wybór serw, odbiornika i akumulatora z katalogu albo wpisanie własnych wymiarów."""
+
+    def __init__(self, rodzic, wybor):
+        super().__init__(rodzic)
+        self.setObjectName('ModelarstwoPanel')
+        self.setStyleSheet(styl.arkusz(styl.kolory()))
+        self.setWindowTitle('Wyposażenie RC')
+        self._wybor = dict(wybor)
+        self._listy, self._liczby = {}, {}
+        uklad = QtWidgets.QVBoxLayout(self)
+        wstep = QtWidgets.QLabel('Kieszenie, komora i wyważenie modelu dopasują się do tych wymiarów. Części z katalogu '
+                                 'mają wymiary z kart sprzedawców; własne zmierz suwmiarką i zważ.')
+        wstep.setWordWrap(True)
+        uklad.addWidget(wstep)
+        siatka = QtWidgets.QGridLayout()
+        uklad.addLayout(siatka)
+        for kolumna, (tytul, pole, pole_liczb, katalog_czesci, opisy) in enumerate(GRUPY_WYPOSAZENIA):
+            self._grupa(siatka, kolumna, tytul, pole, pole_liczb, opisy)
+        self._silnik(siatka, len(GRUPY_WYPOSAZENIA))
+        zrodla = QtWidgets.QLabel('Źródła wymiarów: ' + '; '.join(wyposazenie.ZRODLA_CZESCI) + '.')
+        zrodla.setWordWrap(True)
+        zrodla.setProperty('rola', 'podpis')
+        uklad.addWidget(zrodla)
+        przyciski = QtWidgets.QHBoxLayout()
+        przyciski.addWidget(przycisk('wyposazenie_zatwierdz', 'Zastosuj', self.accept))
+        przyciski.addWidget(przycisk('wyposazenie_anuluj', 'Anuluj', self.reject))
+        uklad.addLayout(przyciski)
+        for pole in self._listy:
+            self._pokaz_wymiary(pole)
+
+    def _kolumna(self, siatka, kolumna, tytul):
+        ramka = QtWidgets.QGroupBox(tytul)
+        formularz = QtWidgets.QFormLayout(ramka)
+        siatka.addWidget(ramka, 0, kolumna)
+        return formularz
+
+    def _grupa(self, siatka, kolumna, tytul, pole, pole_liczb, opisy):
+        formularz = self._kolumna(siatka, kolumna, tytul)
+        etykiety = wyposazenie.ETYKIETY[pole]
+        lista = Lista(KLUCZE_LIST[pole], list(etykiety.values()))
+        lista.setCurrentIndex(list(etykiety).index(self._wybor[pole]))
+        formularz.addRow(lista)
+        self._listy[pole] = lista
+        self._liczby[pole_liczb] = [Liczba(klucz, 0.1, 2000, v, jednostka, 1, 0.5)
+                                    for (klucz, _, jednostka), v in zip(opisy, self._wybor[pole_liczb])]
+        for (_, etykieta, _), kontrolka in zip(opisy, self._liczby[pole_liczb]):
+            formularz.addRow(etykieta, kontrolka)
+        lista.currentIndexChanged.connect(lambda *_: self._pokaz_wymiary(pole))
+
+    def _silnik(self, siatka, kolumna):
+        formularz = self._kolumna(siatka, kolumna, 'Własny silnik')
+        uwaga = QtWidgets.QLabel('Używany, gdy w panelu wybierzesz napęd „Własny silnik”.')
+        uwaga.setWordWrap(True)
+        formularz.addRow(uwaga)
+        self._liczby['silnik_wlasny'] = [Liczba(klucz, 0.1, 5000, v, jednostka, 1, 0.5)
+                                         for (klucz, _, jednostka), v in zip(POLA_SILNIKA, self._wybor['silnik_wlasny'])]
+        for (_, etykieta, _), kontrolka in zip(POLA_SILNIKA, self._liczby['silnik_wlasny']):
+            formularz.addRow(etykieta, kontrolka)
+
+    def _klucz(self, pole):
+        return list(wyposazenie.ETYKIETY[pole])[self._listy[pole].currentIndex()]
+
+    def _pokaz_wymiary(self, pole):
+        """Część z katalogu pokazuje swoje wymiary bez możliwości zmiany; własną wpisuje użytkownik."""
+        _, _, pole_liczb, czesci, _ = next(g for g in GRUPY_WYPOSAZENIA if g[1] == pole)
+        klucz = self._klucz(pole)
+        wlasne = klucz == wyposazenie.WLASNE
+        liczby = self._wybor[pole_liczb] if wlasne or klucz not in czesci else _liczby_z_katalogu(czesci[klucz])
+        for kontrolka, v in zip(self._liczby[pole_liczb], liczby):
+            # Akumulator „z zestawu napędowego” zależy od napędu, więc tu nie ma czego pokazać.
+            kontrolka.setEnabled(wlasne)
+            kontrolka.setValue(v)
+
+    def wybor(self):
+        """Pola projektu po zatwierdzeniu okna."""
+        wynik = dict(self._wybor)
+        for _, pole, pole_liczb, _, _ in GRUPY_WYPOSAZENIA:
+            wynik[pole] = self._klucz(pole)
+            if wynik[pole] == wyposazenie.WLASNE:
+                wynik[pole_liczb] = tuple(k.value() for k in self._liczby[pole_liczb])
+        wynik['silnik_wlasny'] = tuple(k.value() for k in self._liczby['silnik_wlasny'])
+        return wynik
+
+
 class OknoLotu(QtWidgets.QDialog):
     """Obliczenia zapisane przy budowie modelu, razem ze wzorami i źródłami."""
 
@@ -68,6 +184,9 @@ class OknoLotu(QtWidgets.QDialog):
             f'Środek ciężkości: {lot["srodek_od_natarcia_mm"]:.0f} mm za przednią krawędzią skrzydła, przy kadłubie. '
             f'Środek akumulatora: {lot["akumulator_mm"]:.0f} mm za płytą silnika.'))
         uklad.addWidget(self._tabela(wyniki(lot)))
+        if lot.get('latwosc'):
+            uklad.addWidget(self._akapit(latwosc.podsumowanie(lot['latwosc']) + ' Oceny cząstkowe: ' + '; '.join(
+                f'{k["nazwa"].lower()} {("trudno", "średnio", "łatwo")[k["punkty"]]}' for k in lot['latwosc']['kryteria']) + '.'))
         for uwaga in lot['uwagi']:
             uklad.addWidget(self._akapit(uwaga))
         uklad.addWidget(self._akapit(OSTRZEZENIE))

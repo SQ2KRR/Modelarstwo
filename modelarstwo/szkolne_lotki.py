@@ -4,6 +4,9 @@ import Part
 from .bryly import V,pudlo,walec,scal
 from .zestaw import Kupne
 from .wyposazenie import SERWO
+
+# Siodło z kanałami na opaski ma stałe wymiary; większe serwo nie oprze się na nim całe.
+NAJWIEKSZE_SERWO = (24.0, 13.0)
 from . import profile
 
 UDZIAL_CIEC_V = .73
@@ -16,7 +19,7 @@ def _linia(a,b,r):
 def _profil_w(w,t):
     return profile.przeswit(profile.z_gruboscia_splywu(profile.naca4('2415',50),1.2/w.c),t)
 
-def dodaj(w,z,znak,strona,a,b,zg,pelny,bryla,outer,inner,wykonaj_face,druk,mocny):
+def dodaj(w,z,znak,strona,a,b,zg,pelny,bryla,outer,inner,wykonaj_face,druk,mocny,serwo=None):
     """Wycięcie lotki końcowego segmentu. Zawias taśmowy przy górnym poszyciu."""
     xh=w.xw+UDZIAL_CIEC_V*w.c
     start=max(a+4,b-.37*w.b/2); stop=b-7.
@@ -75,9 +78,12 @@ def dodaj(w,z,znak,strona,a,b,zg,pelny,bryla,outer,inner,wykonaj_face,druk,mocny
     n='Siodło serwa lotki '+strona
     z.dodaj(n,pod,druk=mocny,pion=2,rozsun=(0,0,-20))
     # Gabaryt serwa SG90 w pozycji leżącej (wysokość 12,2 mm), uszy na przedłużeniu osi y.
-    a1,b1,h1=SERWO.wymiary
+    serwo=serwo or SERWO
+    a1,b1,h1=serwo.wymiary
+    if a1>NAJWIEKSZE_SERWO[0] or b1>NAJWIEKSZE_SERWO[1]:
+        raise ValueError('Siodło lotki szkolnego mieści serwo klasy 9 g (do 24×13 mm). Wybierz mniejsze serwo.')
     servo=pudlo(xc-h1/2,yc-a1/2,zbase-b1,h1,a1,b1)
-    z.kupne.append(Kupne(SERWO.nazwa,1,'lotka, położenie leżące; mocowanie dwiema opaskami',servo,(0,0,-18),n,SERWO.masa_g))
+    z.kupne.append(Kupne(serwo.nazwa,1,'lotka, położenie leżące; mocowanie dwiema opaskami',servo,(0,0,-18),n,serwo.masa_g))
     # Własna dźwignia z podstawą dopasowaną do rzeczywistej powierzchni lotki.
     stopa=pudlo(xhorn-4,yc-4,zz-2,8,8,4).cut(s)
     zebro=pudlo(xhorn-3,yc-.9,zz-12,6,1.8,11)
