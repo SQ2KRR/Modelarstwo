@@ -4,6 +4,7 @@ import Part
 from .bryly import V, pudlo, walec, scal
 from .zestaw import Kupne
 from .granice import wymiary
+from .jezyk import T
 
 def _pret(a,b,r):
     a,b=V(*a),V(*b)
@@ -30,17 +31,17 @@ def dodaj(w,z,naped,koniec_belki,druk):
     podst=podst.cut([row,*otw]); pok=pok.cut([row,*otw])
     names=[]
     for n,s in [('Siodło podwozia szkolnego',podst),('Nakładka podwozia szkolnego',pok)]:
-        if not s.isValid() or len(s.Solids)!=1: raise ValueError('Niepoprawne podwozie.')
+        if not s.isValid() or len(s.Solids)!=1: raise ValueError(T('Niepoprawne podwozie.'))
         z.dodaj(n,s,druk=druk,pion=2,rozsun=(0,0,-18));names.append(n)
     pts=[(x,-yk-9,z_osi),(x,-yk+8,z_osi),(x,-szer/2-3,rowek_z),
          (x,szer/2+3,rowek_z),(x,yk-8,z_osi),(x,yk+9,z_osi)]
     s,dl,m=_drut(pts,r)
-    z.kupne.append(Kupne(f'Drut sprężynowy Ø3 × {ceil(dl)} mm',1,'wygiąć według rzutu czołowego; zachować promienie gięcia',s,(0,0,-22),names[0],m))
+    z.kupne.append(Kupne(f'Drut sprężynowy Ø3 × {ceil(dl)} mm',1,T('wygiąć według rzutu czołowego; zachować promienie gięcia'),s,(0,0,-22),names[0],m))
     for znak in (-1,1):
         a=znak*yk-6
         k=walec(rk,12,x,a,z_osi).cut(walec(1.65,14,x,a-1,z_osi))
-        z.kupne.append(Kupne('Koło piankowe Ø50×12 mm, otwór Ø3',1,'zabezpieczyć pierścieniem',k,(0,znak*20,0),names[0],12.))
-    z.kupne.append(Kupne('Śruba M3 do podwozia z nakrętką',2,'nakrętki w gniazdach siodła przed przyklejeniem',masa_g=2.,x_masy=x))
+        z.kupne.append(Kupne('Koło piankowe Ø50×12 mm, otwór Ø3',1,T('zabezpieczyć pierścieniem'),k,(0,znak*20,0),names[0],12.))
+    z.kupne.append(Kupne('Śruba M3 do podwozia z nakrętką',2,T('nakrętki w gniazdach siodła przed przyklejeniem'),masa_g=2.,x_masy=x))
     # Gniazda nakrętek otwarte od strony dna; przed montażem wkleić nakrętki.
     for c in z.czesci:
         if c.nazwa==names[0]:
@@ -63,16 +64,16 @@ def dodaj(w,z,naped,koniec_belki,druk):
     a=a.fuse(stop).removeSplitter()
     a=a.cut(walec(1.15,7,xt,0,zb-rt-7,(0,0,1)))
     n='Obejma kółka ogonowego'
-    if not a.isValid() or len(a.Solids)!=1: raise ValueError('Niepoprawna obejma kółka ogonowego.')
+    if not a.isValid() or len(a.Solids)!=1: raise ValueError(T('Niepoprawna obejma kółka ogonowego.'))
     z.dodaj(n,a,druk=druk,pion=0,rozsun=(0,0,-16));names.append(n)
     pts=[(xt,0,zb-rt-1.2),(xt,0,zt_osi),(xt,9,zt_osi)]
     s,dl,m=_drut(pts,1.)
-    z.kupne.append(Kupne(f'Drut sprężynowy Ø2 × {ceil(dl)} mm',1,'wklej w obejmę; koło zabezpiecz pierścieniem',s,(0,0,-18),n,m))
+    z.kupne.append(Kupne(f'Drut sprężynowy Ø2 × {ceil(dl)} mm',1,T('wklej w obejmę; koło zabezpiecz pierścieniem'),s,(0,0,-18),n,m))
     k=walec(rkt,6,xt,2,zt_osi).cut(walec(1.15,8,xt,1,zt_osi))
-    z.kupne.append(Kupne('Koło ogonowe Ø25×6 mm',1,'otwór Ø2 mm; kółko stałe, niekierowane',k,(0,15,0),n,3.))
+    z.kupne.append(Kupne('Koło ogonowe Ø25×6 mm',1,T('otwór Ø2 mm; kółko stałe, niekierowane'),k,(0,15,0),n,3.))
     z.kupne.append(Kupne('Pierścień zatrzymujący koło',3,'2× Ø3 i 1× Ø2 mm',masa_g=1.,x_masy=x))
-    z.krok(names,'Wklej nakrętki w siodło i przyklej je do płaskiego dna. Włóż sprężynowy drut w rowek i przykręć nakładkę. Przyklej dolne siodło do belki przed zamocowaniem usterzenia. Załóż koła, sprawdź prześwit śmigła pod obciążeniem i mocowanie przy próbie naziemnej.')
-    z.uwagi.append('Podwozie wymienne: główne koła piankowe, stałe kółko ogonowe oraz drut sprężynowy. Nie potwierdzono wytrzymałości mocowań ani ugięcia przy lądowaniu.')
+    z.krok(names,T('Wklej nakrętki w siodło i przyklej je do płaskiego dna. Włóż sprężynowy drut w rowek i przykręć nakładkę. Przyklej dolne siodło do belki przed zamocowaniem usterzenia. Załóż koła, sprawdź prześwit śmigła pod obciążeniem i mocowanie przy próbie naziemnej.'))
+    z.uwagi.append(T('Podwozie wymienne: główne koła piankowe, stałe kółko ogonowe oraz drut sprężynowy. Nie potwierdzono wytrzymałości mocowań ani ugięcia przy lądowaniu.'))
     return {'przeswit_smigla_mm':w.z_pod/2-naped.smiglo_mm/2-z_ziemi,
             'rozstaw_kol_mm':2*yk,'x_osi_glownej_mm':x,
             'kat_postojowy_stopnie':degrees(atan2(zt_osi-rkt-z_ziemi,xt-x))}

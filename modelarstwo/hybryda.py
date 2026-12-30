@@ -1,5 +1,6 @@
 """Otwarta konstrukcja żebrowa z ciągłą częścią przednią i tylną."""
 from .bryly import pudlo
+from .jezyk import T
 
 ROZSTAW_ZEBER = 36.0
 GRUBOSC_ZEBRA = 2.4
@@ -28,8 +29,8 @@ def odchudz_skrzydlo(w, bryla, dzwigar, kieszen, znak, ya, yb, gramatura):
         pole += powierzchnia
         moment += powierzchnia * (x0+x1)/2
     if not wyciecia:
-        raise ValueError('Skrzydło za małe na pola żebrowe. Powiększ model lub wybierz skorupę.')
+        raise ValueError(T('Skrzydło za małe na pola żebrowe. Powiększ model lub wybierz skorupę.'))
     wynik = bryla.cut(wyciecia)
     if not wynik.isValid() or len(wynik.Solids) != 1 or wynik.Volume >= bryla.Volume:
-        raise ValueError('Nie udało się utworzyć jednej poprawnej bryły skrzydła hybrydowego.')
+        raise ValueError(T('Nie udało się utworzyć jednej poprawnej bryły skrzydła hybrydowego.'))
     return wynik, pole * gramatura, pole, moment / pole

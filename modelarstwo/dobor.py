@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from . import fizyka, latwosc
 from .katalog import LATAJACE, MODELE, wymiary_domyslne
 from .raport import gestosc_materialu
+from .jezyk import T, jezyk
 
 __all__ = ['Wzorzec', 'Przewidywanie', 'WZORCE', 'SZKOLNE', 'MATERIALY', 'wzorzec', 'przewiduj', 'dobierz', 'opisz']
 
@@ -96,7 +97,7 @@ def wzorzec(model, konstrukcja='skorupa'):
     """Wzorzec konstrukcji; odmiany skrzydła skorupowego (kanały, hybryda) liczymy jak skorupę."""
     klucz = (model, konstrukcja if konstrukcja in SZKOLNE else 'skorupa')
     if klucz not in WZORCE:
-        raise ValueError(f'{model} nie ma odmiany latającej, więc nie da się dobrać jego wielkości.')
+        raise ValueError(T("{0} nie ma odmiany latającej, więc nie da się dobrać jego wielkości.").format(model))
     return WZORCE[klucz]
 
 
@@ -208,18 +209,17 @@ def dobierz(model, konstrukcja, komplet, materialy=MATERIALY):
             return pelne
         sprawdzone += [pelne] if pelne.miesci_sie else []
     if not sprawdzone:
-        raise ValueError('To wyposażenie nie mieści się w kadłubie tego modelu w żadnej rozsądnej wielkości.')
+        raise ValueError(T('To wyposażenie nie mieści się w kadłubie tego modelu w żadnej rozsądnej wielkości.'))
     return min(sprawdzone, key=ocena)
 
 
 def opisz(p):
     """Zdanie dla użytkownika o wyniku doboru."""
-    dane = (f'rozpiętość {p.rozpietosc:.0f} mm, przewidywana masa około {p.masa_g:.0f} g, '
-            f'{p.wcl:.1f} kg/m³, prędkość minimalna {p.v_kmh:.0f} km/h, ciąg {p.ciag:.2f} ciężaru').replace('.', ',')
+    dane = (T("rozpiętość {0:.0f} mm, przewidywana masa około {1:.0f} g, {2:.1f} kg/m³, prędkość minimalna {3:.0f} km/h, ciąg {4:.2f} ciężaru").format(p.rozpietosc, p.masa_g, p.wcl, p.v_kmh, p.ciag))
+    dane = dane if jezyk() == 'en' else dane.replace('.', ',')
     if abs(p.ciezarek_g) >= 1:
-        gdzie = 'w nosie – cięższy akumulator zrobi to samo i wydłuży lot' if p.ciezarek_g > 0 else 'w ogonie'
-        dane += f', w tym około {abs(p.ciezarek_g):.0f} g ciężarka {gdzie}'
+        gdzie = T('w nosie – cięższy akumulator zrobi to samo i wydłuży lot') if p.ciezarek_g > 0 else T('w ogonie')
+        dane += T(", w tym około {0:.0f} g ciężarka {1}").format(abs(p.ciezarek_g), gdzie)
     if p.latwy:
-        return f'Najmniejszy model, który z tym wyposażeniem lata jak szkolny: {dane}.'
-    return (f'Z tym wyposażeniem model nie osiąga progów modelu szkolnego w żadnej sprawdzonej wielkości. Najbliżej jest: '
-            f'{dane}. Wybierz lżejszy akumulator, mocniejszy napęd albo lżejszy materiał.')
+        return T("Najmniejszy model, który z tym wyposażeniem lata jak szkolny: {0}.").format(dane)
+    return (T("Z tym wyposażeniem model nie osiąga progów modelu szkolnego w żadnej sprawdzonej wielkości. Najbliżej jest: {0}. Wybierz lżejszy akumulator, mocniejszy napęd albo lżejszy materiał.").format(dane))

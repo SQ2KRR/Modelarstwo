@@ -12,6 +12,7 @@ from .ciecie import dodaj_kolki
 from .laczenie import polacz_kolkami
 from .uklad import PRETY
 from .zestaw import Kupne, Zestaw, liczba
+from .jezyk import T
 
 __all__ = ['TYPY', 'zbuduj']
 
@@ -44,7 +45,7 @@ def _statek(l, b, h, os_, luz):
     kadlub, nadbudowka, nazwy = _sklej_na_kolki(zestaw, kadlub, nadbudowka, poklad, luz, (0, 0, 0.25 * h))
     zestaw.dodaj('Kadłub', kadlub, kolor=CZERWONY)
     zestaw.dodaj('Nadbudówka', nadbudowka, kolor=JASNY, rozsun=(0, 0, 0.5 * h))
-    zestaw.krok(('Kadłub', *nazwy, 'Nadbudówka'), 'Włóż kołki w pokład i przyklej na nie nadbudówkę.')
+    zestaw.krok(('Kadłub', *nazwy, 'Nadbudówka'), T('Włóż kołki w pokład i przyklej na nie nadbudówkę.'))
     return zestaw
 
 
@@ -108,11 +109,11 @@ def _jednoslad(l, b, h, os_, luz, silnik):
         rozsun = (znak * 0.25 * l, 0, -0.3 * h)
         kolo = _kolo(r, szer, (0.3 if silnik else 0.16) * r, d, luz, 8, x)
         zestaw.dodaj(f'Koło {nr}', kolo, rodzaj='Koło', kolor=CIEMNY, rozsun=rozsun)
-        zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(d)} mm, odcinek {dlugosc} mm', 1, 'oś koła',
+        zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(d)} mm, odcinek {dlugosc} mm', 1, T('oś koła'),
                                   walec(d / 2, dlugosc, x, -dlugosc / 2, r), rozsun, 'Koło'))
-    zestaw.krok(('Rama', 'Koło 1', 'Koło 2'), 'Wsuń koła między widełki i przełóż przez nie osie. '
-                                              'Klej daj tylko na końce osi, w widełkach.')
-    zestaw.uwagi.append('Rama jest przestrzenna i wymaga podpór przy druku.')
+    zestaw.krok(('Rama', 'Koło 1', 'Koło 2'), T('Wsuń koła między widełki i przełóż przez nie osie. '
+                                              'Klej daj tylko na końce osi, w widełkach.'))
+    zestaw.uwagi.append(T('Rama jest przestrzenna i wymaga podpór przy druku.'))
     return zestaw
 
 
@@ -137,7 +138,7 @@ def _rakieta(l, b, h, os_, luz):
     korpus, oslona, nazwy = _sklej_na_kolki(zestaw, scal(korpus), oslona, z, luz, (0, 0, 0.1 * l))
     zestaw.dodaj('Korpus', korpus, kolor=JASNY, strefy={2: [(-1, 0.24 * l)]})
     zestaw.dodaj('Osłona ładunku', oslona, kolor=CZERWONY, rozsun=(0, 0, 0.25 * l))
-    zestaw.krok(('Korpus', *nazwy, 'Osłona ładunku'), 'Włóż kołki w korpus i przyklej osłonę ładunku.')
+    zestaw.krok(('Korpus', *nazwy, 'Osłona ładunku'), T('Włóż kołki w korpus i przyklej osłonę ładunku.'))
     return zestaw
 
 
@@ -157,7 +158,7 @@ def _satelita(l, b, h, os_, luz):
         korpus = korpus.cut(pudlo(x0 - luz, rog, h / 2 - g / 2 - luz, x1 - x0 + 2 * luz, abs(znak * h - od + znak * luz), g + 2 * luz))
         zestaw.dodaj(nazwa, panel, kolor=NIEBIESKI, rozsun=(0, znak * 0.2 * b, 0))
     zestaw.dodaj('Korpus', korpus, kolor=SZARY)
-    zestaw.krok(('Korpus', 'Panel lewy', 'Panel prawy'), 'Wklej panele w szczeliny po bokach korpusu.')
+    zestaw.krok(('Korpus', 'Panel lewy', 'Panel prawy'), T('Wklej panele w szczeliny po bokach korpusu.'))
     return zestaw
 
 

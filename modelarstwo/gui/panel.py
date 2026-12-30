@@ -15,7 +15,7 @@ from ..instrukcja_lotu import wartosc
 from ..kolizje import sprawdz_kolizje, sprawdz_przeciecia_brylowe
 from ..probnik import opis_probnika, probnik_luzu
 from ..projekt import Projekt
-from ..zestaw import liczba
+from ..zestaw import liczba_j
 from ..wyposazenie import ETYKIETY_NAPEDOW
 from ..wierne import karty
 from ..raport import MATERIALY_LEKKIE, MATERIALY_MOCOWAN
@@ -23,12 +23,13 @@ from ..uklad_szkolny import WYMIARY_SZKOLNE, WYMIARY_SZKOLNE_DLUGI_PLAT
 from . import styl
 from .uklad_okna import pokaz_czytelnie
 from .kontrolki import Liczba as _Liczba, Lista as _Lista, opisz as _opisz, pole_wyboru as _pole_wyboru, przycisk as _przycisk
+from ..jezyk import T, Tn
 
 __all__ = ['Panel', 'pokaz', 'ukryj']
 
 PODGLAD = Path(__file__).resolve().parent.parent / 'zasoby' / 'podglad'
 WLASNA = 'Własna'
-WYSTAWOWY, LATAJACY = 'Wystawowy', 'Latający RC (prototyp)'
+WYSTAWOWY, LATAJACY = T('Wystawowy'), T('Latający RC (prototyp)')
 # Zakres suwaka długości w mm: (wystawowy, latający).
 ZAKRES_SUWAKA = ((60, 600), (400, 1200))
 # Modele wierne bywają małe: Syrena w skali 1:87 ma 46 mm.
@@ -88,8 +89,8 @@ class Panel(QtWidgets.QDockWidget):
         tytul.setObjectName('tytul')
         wersja = QtWidgets.QLabel(__version__)
         wersja.setObjectName('wersja')
-        self.prosty = _przycisk('tryb_prosty', 'Prosty', lambda: self.ustaw_tryb(False), True)
-        self.zaawansowany = _przycisk('tryb_zaawansowany', 'Zaawansowany', lambda: self.ustaw_tryb(True), True)
+        self.prosty = _przycisk('tryb_prosty', T('Prosty'), lambda: self.ustaw_tryb(False), True)
+        self.zaawansowany = _przycisk('tryb_zaawansowany', T('Zaawansowany'), lambda: self.ustaw_tryb(True), True)
         self.dymki = _przycisk('dymki', '?', self._zapamietaj_dymki, True)
         for w in (tytul, wersja):
             wiersz.addWidget(w)
@@ -123,20 +124,20 @@ class Panel(QtWidgets.QDockWidget):
         self._dolacz(t, tryb)
 
     def _sekcja_modelu(self):
-        self._tytul_sekcji('1. Model')
+        self._tytul_sekcji(T('1. Model'))
         self.kategoria = _Lista('kategoria', [])
-        self._wiersz('Kategoria', self.kategoria)
+        self._wiersz(T('Kategoria'), self.kategoria)
         self.model = _Lista('model', [])
-        self._wiersz('Model', self.model)
+        self._wiersz(T('Model'), self.model)
         self.przeznaczenie = _Lista('przeznaczenie', [WYSTAWOWY, LATAJACY])
-        self.wiersz_przeznaczenia = self._wiersz('Przeznaczenie', self.przeznaczenie)
+        self.wiersz_przeznaczenia = self._wiersz(T('Przeznaczenie'), self.przeznaczenie)
         self.skala = _Lista('skala', [])
-        self.wiersz_skali = self._wiersz('Skala', self.skala)
-        self.na_tory = _pole_wyboru('na_tory', 'Na tory: kupione zestawy kołowe', False)
+        self.wiersz_skali = self._wiersz(T('Skala'), self.skala)
+        self.na_tory = _pole_wyboru('na_tory', T('Na tory: kupione zestawy kołowe'), False)
         self.wiersz_torow = self._wiersz('', self.na_tory)
         self.kolo = _Liczba('kolo', 0, 40, 0, ' mm', 1, 0.5)
-        self.kolo.setSpecialValueText('najbliższe skali')
-        self.wiersz_kola = self._wiersz('Średnica koła', self.kolo)
+        self.kolo.setSpecialValueText(T('najbliższe skali'))
+        self.wiersz_kola = self._wiersz(T('Średnica koła'), self.kolo)
         self.podglad = QtWidgets.QLabel()
         self.podglad.setObjectName('podglad')
         self.podglad.setFixedHeight(150)
@@ -148,99 +149,99 @@ class Panel(QtWidgets.QDockWidget):
         self.wiersze.addWidget(self.opis)
 
     def _sekcja_wielkosci(self):
-        self._tytul_sekcji('2. Wielkość i wygląd')
+        self._tytul_sekcji(T('2. Wielkość i wygląd'))
         self.dlugosc_prosta = _Liczba('dlugosc_prosta', 60, 1500, 220, krok=10)
-        self._wiersz('Długość modelu', self.dlugosc_prosta, False)
+        self._wiersz(T('Długość modelu'), self.dlugosc_prosta, False)
         self.suwak = _opisz(QtWidgets.QSlider(QtCore.Qt.Horizontal), 'suwak_dlugosci')
         self.suwak.setRange(*ZAKRES_SUWAKA[0])
         self._wiersz('', self.suwak, False)
         self.wymiary = [_Liczba('dlugosc', 10, 5000, 220), _Liczba('szerokosc', 10, 5000, 320),
                         _Liczba('wysokosc', 10, 5000, 65)]
-        for etykieta, w in zip(('Długość', 'Szerokość', 'Wysokość'), self.wymiary):
+        for etykieta, w in zip((T('Długość'), T('Szerokość'), T('Wysokość')), self.wymiary):
             self._wiersz(etykieta, w, True)
         self.mnoznik = _Liczba('mnoznik', 0.1, 10, 1, '×', 2, 0.1)
-        self._wiersz('Mnożnik', self.mnoznik, True)
+        self._wiersz(T('Mnożnik'), self.mnoznik, True)
         self.gabaryt = QtWidgets.QLabel()
         self.gabaryt.setProperty('rola', 'podpis')
         self.wiersze.addWidget(self.gabaryt)
-        self.szczegoly = _pole_wyboru('szczegoly', 'Okna, światła i linie podziału', True)
+        self.szczegoly = _pole_wyboru('szczegoly', T('Okna, światła i linie podziału'), True)
         self.wiersz_szczegolow = self._wiersz('', self.szczegoly)
-        self.lot = _przycisk('obliczenia_lotu', 'Obliczenia lotu', self.pokaz_lot)
+        self.lot = _przycisk('obliczenia_lotu', T('Obliczenia lotu'), self.pokaz_lot)
         self.wiersz_lotu = self._wiersz('', self.lot)
         self.naped = _Lista('naped', list(ETYKIETY_NAPEDOW.values()))
-        self.wiersz_napedu = self._wiersz('Napęd', self.naped)
-        self.wiersz_wyposazenia = self._wiersz('', _przycisk('wyposazenie', 'Serwa, odbiornik, akumulator…',
+        self.wiersz_napedu = self._wiersz(T('Napęd'), self.naped)
+        self.wiersz_wyposazenia = self._wiersz('', _przycisk('wyposazenie', T('Serwa, odbiornik, akumulator…'),
                                                              self.pokaz_wyposazenie))
-        self.wiersz_doboru = self._wiersz('', _przycisk('dobierz_wielkosc', 'Dobierz wielkość do wyposażenia',
+        self.wiersz_doboru = self._wiersz('', _przycisk('dobierz_wielkosc', T('Dobierz wielkość do wyposażenia'),
                                                         self.dobierz_wielkosc))
-        self.hybryda = _Lista('hybryda', ['Skorupa (slicer)', 'Kanały i żebra CAD (próby)', 'Żebra i papier (próby)', 'Lekki szkolny 3 kanały (próby)', 'Szkolny pełny 4 funkcje (próby)'])
-        self.wiersz_hybrydy = self._wiersz('Konstrukcja', self.hybryda)
-        self.wiersz_szkolny = self._wiersz('', _przycisk('ustaw_szkolny', 'Szkolny PLA – MT2204', self._ustaw_szkolny))
-        self.wiersz_szkolny_dlugi = self._wiersz('', _przycisk('ustaw_szkolny_dlugi', 'Szkolny PLA – większy płat', self._ustaw_szkolny_dlugi))
+        self.hybryda = _Lista('hybryda', [T('Skorupa (slicer)'), T('Kanały i żebra CAD (próby)'), T('Żebra i papier (próby)'), T('Lekki szkolny 3 kanały (próby)'), T('Szkolny pełny 4 funkcje (próby)')])
+        self.wiersz_hybrydy = self._wiersz(T('Konstrukcja'), self.hybryda)
+        self.wiersz_szkolny = self._wiersz('', _przycisk('ustaw_szkolny', T('Szkolny PLA – MT2204'), self._ustaw_szkolny))
+        self.wiersz_szkolny_dlugi = self._wiersz('', _przycisk('ustaw_szkolny_dlugi', T('Szkolny PLA – większy płat'), self._ustaw_szkolny_dlugi))
         self.skora = _Liczba('skora_mm', .45, 1.2, .55, ' mm', 2, .05)
-        self.wiersz_skory = self._wiersz('Poszycie CAD', self.skora)
+        self.wiersz_skory = self._wiersz(T('Poszycie CAD'), self.skora)
         self.natarcie = _Liczba('natarcie_procent', 25, 34, 27.5, ' %', 1, .5)
-        self.wiersz_natarcia = self._wiersz('Natarcie od nosa', self.natarcie)
+        self.wiersz_natarcia = self._wiersz(T('Natarcie od nosa'), self.natarcie)
         self.materialy = []
         self.wiersze_materialow = []
         for klucz, etykieta, opcje in (
-                ('material_kadluba', 'Kadłub', MATERIALY_LEKKIE),
-                ('material_skrzydel', 'Skrzydła', MATERIALY_LEKKIE),
-                ('material_ogona', 'Usterzenie', MATERIALY_LEKKIE),
-                ('material_mocowan', 'Mocowania', MATERIALY_MOCOWAN)):
+                ('material_kadluba', T('Kadłub'), MATERIALY_LEKKIE),
+                ('material_skrzydel', T('Skrzydła'), MATERIALY_LEKKIE),
+                ('material_ogona', T('Usterzenie'), MATERIALY_LEKKIE),
+                ('material_mocowan', T('Mocowania'), MATERIALY_MOCOWAN)):
             kontrolka = _Lista(klucz, list(opcje))
             self.materialy.append(kontrolka)
             self.wiersze_materialow.append(self._wiersz(etykieta, kontrolka))
-        self.wiersz_pla = self._wiersz('', _przycisk('ustaw_pla', 'Ustaw zwykłe PLA dla płatowca', self._ustaw_pla))
-        self.podwozie = _pole_wyboru('podwozie_rc', 'Podwozie z drutu (próby)', False)
+        self.wiersz_pla = self._wiersz('', _przycisk('ustaw_pla', T('Ustaw zwykłe PLA dla płatowca'), self._ustaw_pla))
+        self.podwozie = _pole_wyboru('podwozie_rc', T('Podwozie z drutu (próby)'), False)
         self.wiersz_podwozia = self._wiersz('', self.podwozie)
         self.gramatura = _Liczba('gramatura', 5, 150, 25, ' g/m²', 1)
-        self.wiersz_gramatury = self._wiersz('Poszycie', self.gramatura)
+        self.wiersz_gramatury = self._wiersz(T('Poszycie'), self.gramatura)
 
     def _sekcja_drukarki(self):
-        self._tytul_sekcji('3. Drukarka')
+        self._tytul_sekcji(T('3. Drukarka'))
         self.drukarka = _Lista('drukarka', list(katalog.DRUKARKI))
-        self._wiersz('Drukarka', self.drukarka)
+        self._wiersz(T('Drukarka'), self.drukarka)
         self.pole = [_Liczba(f'pole_{o}', 30, 1500, 180, miejsca=0) for o in 'xyz']
         for os_, w in zip('XYZ', self.pole):
-            self._wiersz(f'Pole {os_}', w, True)
+            self._wiersz(T("Pole {0}").format(os_), w, True)
         self.margines = _Liczba('margines', 0, 20, katalog.MARGINES_DOMYSLNY)
-        self._wiersz('Margines', self.margines, True)
+        self._wiersz(T('Margines'), self.margines, True)
 
     def _sekcja_montazu(self):
-        self._tytul_sekcji('4. Montaż', True)
+        self._tytul_sekcji(T('4. Montaż'), True)
         self.os = _Liczba('os', 0.5, 20, 3, krok=0.5)
-        self._wiersz('Średnica pręta', self.os, True)
+        self._wiersz(T('Średnica pręta'), self.os, True)
         self.luz = _Liczba('luz', 0, 1, katalog.LUZ_PROMIENIOWY_DOMYSLNY, miejsca=2, krok=0.05)
-        self._wiersz('Luz na stronę', self.luz, True)
-        self.podzial = _pole_wyboru('podzial', 'Dziel części większe od drukarki', True)
-        self.kolki = _pole_wyboru('kolki', 'Kołki ustalające na stykach', True)
-        self.rc = _pole_wyboru('rc', 'Kieszeń na wyposażenie RC (szkic)', False)
+        self._wiersz(T('Luz na stronę'), self.luz, True)
+        self.podzial = _pole_wyboru('podzial', T('Dziel części większe od drukarki'), True)
+        self.kolki = _pole_wyboru('kolki', T('Kołki ustalające na stykach'), True)
+        self.rc = _pole_wyboru('rc', T('Kieszeń na wyposażenie RC (szkic)'), False)
         for w in (self.podzial, self.kolki, self.rc):
             self._wiersz('', w, True)
 
     def _sekcja_plikow(self):
-        self._tytul_sekcji('5. Pliki', True)
+        self._tytul_sekcji(T('5. Pliki'), True)
         self.format = _Lista('format', [f.upper() for f in FORMATY])
-        self._wiersz('Format', self.format, True)
+        self._wiersz(T('Format'), self.format, True)
         self.wersja_projektu = _Liczba('wersja_projektu', 0.1, 99.9, 1.0, '', 1, 0.1)
-        self._wiersz('Wersja projektu', self.wersja_projektu, True)
-        self.wczytaj = _przycisk('wczytaj', 'Wczytaj z otwartego modelu', self.wczytaj_projekt)
+        self._wiersz(T('Wersja projektu'), self.wersja_projektu, True)
+        self.wczytaj = _przycisk('wczytaj', T('Wczytaj z otwartego modelu'), self.wczytaj_projekt)
         self._wiersz('', self.wczytaj, True)
 
     def _sekcja_narzedzi(self):
-        self._tytul_sekcji('Własna konstrukcja', True)
+        self._tytul_sekcji(T('Własna konstrukcja'), True)
         siatka = QtWidgets.QWidget()
         uklad = QtWidgets.QGridLayout(siatka)
         uklad.setContentsMargins(0, 2, 0, 2)
         for i, (klucz, (etykieta, _)) in enumerate(PODZESPOLY.items()):
-            uklad.addWidget(_przycisk(f'dodaj_{klucz}', etykieta, lambda *_, k=klucz: self._dodaj_podzespol(k)),
+            uklad.addWidget(_przycisk(f'dodaj_{klucz}', T(etykieta), lambda *_, k=klucz: self._dodaj_podzespol(k)),
                             i // 2, i % 2)
         self._dolacz(siatka, True)
-        self._tytul_sekcji('Narzędzia', True)
-        self._wiersz('', _przycisk('probnik', 'Próbnik luzu', self.dodaj_probnik), True)
-        self._wiersz('', _przycisk('raport', 'Masa i czas druku', self.pokaz_raport), True)
-        self._wiersz('', _przycisk('obliczenia', 'Obliczenia RC', self.pokaz_obliczenia), True)
+        self._tytul_sekcji(T('Narzędzia'), True)
+        self._wiersz('', _przycisk('probnik', T('Próbnik luzu'), self.dodaj_probnik), True)
+        self._wiersz('', _przycisk('raport', T('Masa i czas druku'), self.pokaz_raport), True)
+        self._wiersz('', _przycisk('obliczenia', T('Obliczenia RC'), self.pokaz_obliczenia), True)
 
     def _stopka(self, uklad):
         """Główne przyciski zawsze na wierzchu, niezależnie od przewinięcia."""
@@ -249,17 +250,17 @@ class Panel(QtWidgets.QDockWidget):
         self.stan.setWordWrap(True)
         self.stan.setTextInteractionFlags(QtCore.Qt.TextSelectableByMouse)
         uklad.addWidget(self.stan)
-        self.zbuduj = _przycisk('zbuduj', 'Zbuduj model', self.zbuduj_nowy)
-        self.zmien = _przycisk('zmien', 'Zmień otwarty model', self.zmien_otwarty)
-        self.rozloz = _przycisk('rozloz', 'Rozłóż na części', self.przelacz_rozlozenie, True)
-        self.zapisz = _przycisk('zapisz', 'Zapisz pliki do druku…', self.zapisz_pliki)
+        self.zbuduj = _przycisk('zbuduj', T('Zbuduj model'), self.zbuduj_nowy)
+        self.zmien = _przycisk('zmien', T('Zmień otwarty model'), self.zmien_otwarty)
+        self.rozloz = _przycisk('rozloz', T('Rozłóż na części'), self.przelacz_rozlozenie, True)
+        self.zapisz = _przycisk('zapisz', T('Zapisz pliki do druku…'), self.zapisz_pliki)
         uklad.addWidget(self.zbuduj)
         para = QtWidgets.QHBoxLayout()
         para.addWidget(self.zmien)
         para.addWidget(self.rozloz)
         uklad.addLayout(para)
         uklad.addWidget(self.zapisz)
-        self.dokumentacja = _przycisk('dokumentacja', 'Dokumentacja montażu…', self.zapisz_dokumentacje)
+        self.dokumentacja = _przycisk('dokumentacja', T('Dokumentacja montażu…'), self.zapisz_dokumentacje)
         uklad.addWidget(self.dokumentacja)
 
     # --- reakcje na zmiany --------------------------------------------------
@@ -467,7 +468,7 @@ class Panel(QtWidgets.QDockWidget):
     def _pokaz_podglad(self):
         if self._szkolny():
             self.podglad.hide()
-            self.opis.setText('Oddzielny lekki płatowiec: wznios 2×6°, belka ogonowa i jawne poszycie. Pełny wariant zawiera lotki, opcjonalne podwozie. Prototyp do prób naziemnych.')
+            self.opis.setText(T('Oddzielny lekki płatowiec: wznios 2×6°, belka ogonowa i jawne poszycie. Pełny wariant zawiera lotki, opcjonalne podwozie. Prototyp do prób naziemnych.'))
             return
         self.podglad.show()
         self.opis.setText(katalog.OPIS_LATAJACY if self._lata() else self._opis_modelu())
@@ -483,7 +484,7 @@ class Panel(QtWidgets.QDockWidget):
         if not karta:
             return opis
         l, b, h = karta.wymiary
-        return f'{opis} Oryginał: {l} × {b} × {h} mm. {karta.uproszczenia}'
+        return T("{0} Oryginał: {1} × {2} × {3} mm. {4}").format(opis, l, b, h, karta.uproszczenia)
 
     def _skaluj(self, dlugosc):
         """Tryb prosty: jedna długość, reszta wymiarów w proporcji katalogowej."""
@@ -505,14 +506,13 @@ class Panel(QtWidgets.QDockWidget):
         self.dlugosc_prosta.setValue(l)
         self.suwak.setValue(int(l))
         self._synchronizuje = False
-        szer = 'rozpiętość' if self._kategoria_modelu() == 'Samoloty' else 'szerokość'
-        tekst = f'Gotowy model: długość {l:.0f}, {szer} {b:.0f}, wysokość {h:.0f} mm'
+        szer = T('rozpiętość') if self._kategoria_modelu() == 'Samoloty' else T('szerokość')
+        tekst = T("Gotowy model: długość {0:.0f}, {1} {2:.0f}, wysokość {3:.0f} mm").format(l, szer, b, h)
         if self._karta():
             # Proporcje oryginału są stałe: szerokość i wysokość wynikają z długości.
             l0, b0, h0 = self._karta().wymiary
             skala = l0 / l
-            tekst = (f'Gotowy model: {l:.0f} × {b0 / skala:.0f} × {h0 / skala:.0f} mm, '
-                     f'skala {karty.opis_skali(skala)}')
+            tekst = (T("Gotowy model: {0:.0f} × {1:.0f} × {2:.0f} mm, skala {3}").format(l, b0 / skala, h0 / skala, karty.opis_skali(skala)))
         self.gabaryt.setText(tekst)
 
     def _kategoria_modelu(self):
@@ -553,9 +553,9 @@ class Panel(QtWidgets.QDockWidget):
         self.lot.setEnabled(pelny and dokument.dane_lotu(doc) is not None)
         rozlozony = pelny and dokument.czy_rozlozony(doc)
         self.rozloz.setChecked(rozlozony)
-        self.rozloz.setText('Złóż model' if rozlozony else 'Rozłóż na części')
+        self.rozloz.setText(T('Złóż model') if rozlozony else T('Rozłóż na części'))
         if not self.stan.text():
-            self.pokaz_stan('Wybierz model i naciśnij „Zbuduj model”.')
+            self.pokaz_stan(T('Wybierz model i naciśnij „Zbuduj model”.'))
 
     def _wykonaj(self, zadanie, *argumenty):
         """Uruchamia zadanie z zajętym kursorem; błąd pokazuje w panelu, nie w okienku."""
@@ -563,8 +563,8 @@ class Panel(QtWidgets.QDockWidget):
         try:
             return zadanie(*argumenty)
         except Exception as e:   # błędy jądra CAD mają różne typy zależnie od wersji
-            App.Console.PrintError(f'Modelarstwo: {e}\n')
-            self.pokaz_stan(f'Nie udało się: {e}', 'blad')
+            App.Console.PrintError(T("Modelarstwo: {0}\n").format(e))
+            self.pokaz_stan(T("Nie udało się: {0}").format(e), 'blad')
             return None
         finally:
             QtWidgets.QApplication.restoreOverrideCursor()
@@ -574,11 +574,11 @@ class Panel(QtWidgets.QDockWidget):
 
     def aktualny_projekt(self):
         if not self.model.currentText():
-            raise ValueError('Wybierz model z listy.')
+            raise ValueError(T('Wybierz model z listy.'))
         self._zapamietaj_ustawienia()
         pole = tuple(w.value() - 2 * self.margines.value() for w in self.pole)
         if min(pole) <= 0:
-            raise ValueError('Margines zajmuje całe pole drukarki. Zmniejsz margines albo popraw wymiary pola.')
+            raise ValueError(T('Margines zajmuje całe pole drukarki. Zmniejsz margines albo popraw wymiary pola.'))
         return Projekt(self.model.currentText(), tuple(w.value() for w in self.wymiary), self.mnoznik.value(),
                        self.os.value(), self.luz.value(), pole,
                        self._funkcjonalny(), self.podzial.isChecked(),
@@ -608,14 +608,14 @@ class Panel(QtWidgets.QDockWidget):
         okno = OknoWyposazenia(self, self._wyposazenie)
         if okno.exec():
             self._wyposazenie = okno.wybor()
-            self.pokaz_stan('Zapamiętano wyposażenie. Kieszenie i wyważenie dopasują się przy budowie modelu.', 'ok')
+            self.pokaz_stan(T('Zapamiętano wyposażenie. Kieszenie i wyważenie dopasują się przy budowie modelu.'), 'ok')
 
     def dobierz_wielkosc(self):
         self._wykonaj(self._dobierz_wielkosc)
 
     def _dobierz_wielkosc(self):
         projekt = self.aktualny_projekt()
-        self.pokaz_stan('Szukam najmniejszej wielkości, w której model z tym wyposażeniem lata łatwo…')
+        self.pokaz_stan(T('Szukam najmniejszej wielkości, w której model z tym wyposażeniem lata łatwo…'))
         wynik = dobor.dobierz(projekt.model, projekt.konstrukcja, projekt.komplet(),
                               (projekt.material_kadluba, projekt.material_skrzydel, projekt.material_ogona,
                                projekt.material_mocowan))
@@ -625,14 +625,14 @@ class Panel(QtWidgets.QDockWidget):
         self.mnoznik.setValue(1)
         self._synchronizuje = False
         self._pokaz_gabaryt()
-        self.pokaz_stan(dobor.opisz(wynik) + ' To przewidywanie z mas wzorcowych; dokładne liczby poda budowa modelu.',
+        self.pokaz_stan(dobor.opisz(wynik) + T(' To przewidywanie z mas wzorcowych; dokładne liczby poda budowa modelu.'),
                         'ok' if wynik.latwy else 'uwaga')
 
     def _przygotuj(self):
         projekt = self.aktualny_projekt()
-        self.pokaz_stan(f'Buduję: {projekt.model}. To potrwa {"około minuty" if projekt.latajacy else "kilkanaście sekund"}…')
+        self.pokaz_stan(T("Buduję: {0}. To potrwa {1}…").format(projekt.model, T("około minuty") if projekt.latajacy else T("kilkanaście sekund")))
         zestaw = projekt.zbuduj()
-        self.pokaz_stan('Sprawdzam, czy części się nie przenikają…')
+        self.pokaz_stan(T('Sprawdzam, czy części się nie przenikają…'))
         kontrola = sprawdz_przeciecia_brylowe if projekt.konstrukcja in ('szkolny', 'szkolny_pelny') else sprawdz_kolizje
         kolizje = kontrola(zestaw.pary() + [(k.nazwa, k.ksztalt) for k in zestaw.kupne if k.ksztalt])
         return projekt, zestaw, kolizje
@@ -657,30 +657,29 @@ class Panel(QtWidgets.QDockWidget):
     def _zmien_otwarty(self):
         doc = App.ActiveDocument
         projekt, zestaw, kolizje = self._przygotuj()
-        doc.openTransaction('Zmiana modelu')
+        doc.openTransaction(T('Zmiana modelu'))
         zostawione = dokument.zapisz(doc, projekt, zestaw)
         if not doc.Label.startswith(projekt.model):
             doc.Label = projekt.model
         doc.commitTransaction()
         self._podsumuj(zestaw, kolizje)
         if zostawione:
-            self.pokaz_stan(self.stan.text() + '\nPoza nowym układem zostały części z Twoimi przeróbkami: '
+            self.pokaz_stan(self.stan.text() + T('\nPoza nowym układem zostały części z Twoimi przeróbkami: ')
                             + ', '.join(zostawione) + '.', 'uwaga')
 
     def _podsumuj(self, zestaw, kolizje):
-        tekst = f'Gotowe. Części do druku: {len(zestaw.czesci)}, elementy kupowane: {sum(k.ilosc for k in zestaw.kupne)}.'
+        tekst = T("Gotowe. Części do druku: {0}, elementy kupowane: {1}.").format(len(zestaw.czesci), sum(k.ilosc for k in zestaw.kupne))
         if kolizje:
-            tekst += '\nPrzenikają się: ' + '; '.join(f'{a} i {b}' for a, b, _ in kolizje[:4]) + '. Nie drukuj, zmień wymiary.'
+            tekst += T('\nPrzenikają się: ') + '; '.join(f'{Tn(a)} / {Tn(b)}' for a, b, _ in kolizje[:4]) + T('. Nie drukuj, zmień wymiary.')
         else:
-            tekst += ' Nie wykryto przecięć bryłowych.' if zestaw.lot and zestaw.lot.get('wariant') == 'szkolny' else ' Części się nie przenikają.'
+            tekst += T(' Nie wykryto przecięć bryłowych.') if zestaw.lot and zestaw.lot.get('wariant') == 'szkolny' else T(' Części się nie przenikają.')
         if zestaw.lot:
             q = {w.nazwa: wartosc(w) for w in wyniki(zestaw.lot)}
-            tekst += (f"\nDo lotu około {q['Masa do lotu']}, {q['Obciążenie powierzchni']}, prędkość minimalna "
-                      f"{q['Prędkość minimalna']}. Prototyp nieoblatany.")
+            tekst += (T("\nDo lotu około {0}, {1}, prędkość minimalna {2}. Prototyp nieoblatany.").format(q['Masa do lotu'], q['Obciążenie powierzchni'], q['Prędkość minimalna']))
             if zestaw.lot.get('latwosc'):
                 tekst += '\n' + latwosc.podsumowanie(zestaw.lot['latwosc'])
         if zestaw.karta:
-            tekst += f'\nSkala {karty.opis_skali(karty.skala_modelu(zestaw.karta, self.wymiary[0].value() * self.mnoznik.value()))}.'
+            tekst += T("\nSkala {0}.").format(karty.opis_skali(karty.skala_modelu(zestaw.karta, self.wymiary[0].value() * self.mnoznik.value())))
         for u in zestaw.uwagi:
             tekst += '\n' + u
         self.pokaz_stan(tekst, 'blad' if kolizje else 'uwaga' if zestaw.uwagi else 'ok')
@@ -725,15 +724,15 @@ class Panel(QtWidgets.QDockWidget):
             w.setChecked(v)
         self._pokaz_gabaryt()
         if zestaw is None:
-            self.pokaz_stan('Wczytano ustawienia z modelu wersji 0.4. Naciśnij „Zbuduj model”, żeby dostać '
-                            'zestaw z gniazdami; stary dokument zostanie bez zmian.', 'uwaga')
+            self.pokaz_stan(T('Wczytano ustawienia z modelu wersji 0.4. Naciśnij „Zbuduj model”, żeby dostać '
+                            'zestaw z gniazdami; stary dokument zostanie bez zmian.'), 'uwaga')
         else:
-            self.pokaz_stan('Wczytano ustawienia otwartego modelu.', 'ok')
+            self.pokaz_stan(T('Wczytano ustawienia otwartego modelu.'), 'ok')
 
     # --- pliki --------------------------------------------------------------
 
     def zapisz_dokumentacje(self):
-        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, 'Zapisz instrukcję montażu',
+        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, T('Zapisz instrukcję montażu'),
                                                        str(Path.home() / 'instrukcja.html'), 'HTML (*.html)')
         if plik:
             self._wykonaj(self._zapisz_dokumentacje, plik)
@@ -747,40 +746,40 @@ class Panel(QtWidgets.QDockWidget):
                    for n, c in zestaw.rodzaje().items()]
         Path(plik).write_text(instrukcja_html(projekt, zestaw, wydruki, opis_probnika(projekt.os_mm),
                                              samodzielna=True), encoding='utf-8')
-        self.pokaz_stan(f'Zapisano instrukcję w {plik}.', 'ok')
+        self.pokaz_stan(T("Zapisano instrukcję w {0}.").format(plik), 'ok')
 
     def zapisz_pliki(self):
         start = _pamiec().GetString('Katalog', str(Path.home()))
-        folder = QtWidgets.QFileDialog.getExistingDirectory(self, 'Gdzie zapisać zestaw do druku', start)
+        folder = QtWidgets.QFileDialog.getExistingDirectory(self, T('Gdzie zapisać zestaw do druku'), start)
         if folder:
             _pamiec().SetString('Katalog', folder)
             self._wykonaj(self._zapisz_pliki, folder)
 
     def _zapisz_pliki(self, folder):
-        self.pokaz_stan('Zapisuję pliki do druku i instrukcję…')
+        self.pokaz_stan(T('Zapisuję pliki do druku i instrukcję…'))
         projekt, zestaw = dokument.odczytaj(App.ActiveDocument)
         cel, zapisany = eksportuj(zestaw, projekt, folder, self.format.currentText().lower())
-        tekst = f'Zapisano w {cel}. Zacznij od pliku instrukcja-{zapisany.wersja}.html.'
+        tekst = T("Zapisano w {0}. Zacznij od pliku instrukcja-{1}.html.").format(cel, zapisany.wersja)
         if zapisany.wersja != projekt.wersja:
-            tekst += f' Wersja {projekt.wersja} już istniała, więc zestaw dostał numer {zapisany.wersja}.'
+            tekst += T(" Wersja {0} już istniała, więc zestaw dostał numer {1}.").format(projekt.wersja, zapisany.wersja)
         self.pokaz_stan(tekst, 'ok')
 
     # --- narzędzia ----------------------------------------------------------
 
     def _dodaj_podzespol(self, klucz):
         def wstaw():
-            obiekt = dodaj(App.ActiveDocument or App.newDocument('Konstrukcja'), klucz)
+            obiekt = dodaj(App.ActiveDocument or App.newDocument(T('Konstrukcja')), klucz)
             Gui.Selection.clearSelection()
             Gui.Selection.addSelection(obiekt)
             Gui.activeDocument().activeView().fitAll()
-            self.pokaz_stan(f'Dodano: {obiekt.Label}. Wymiary zmienisz w panelu właściwości, grupa Modelarstwo.', 'ok')
+            self.pokaz_stan(T("Dodano: {0}. Wymiary zmienisz w panelu właściwości, grupa Modelarstwo.").format(obiekt.Label), 'ok')
         self._wykonaj(wstaw)
 
     def dodaj_probnik(self):
         def wstaw():
             doc = App.newDocument('Probnik')
             obiekt = doc.addObject('Part::Feature', 'ProbnikLuzu')
-            obiekt.Label = f'Próbnik luzu na pręt Ø{liczba(self.os.value())}'
+            obiekt.Label = T("Próbnik luzu na pręt Ø{0}").format(liczba_j(self.os.value()))
             obiekt.Shape = probnik_luzu(self.os.value())
             doc.recompute()
             Gui.activeDocument().activeView().viewAxonometric()

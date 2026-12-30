@@ -7,6 +7,7 @@ import Part
 from .bryly import V, plyta, pudlo, scal, walec
 from .samolot import KOLORY
 from .zestaw import Kupne, liczba
+from .jezyk import T
 
 __all__ = ['Punkt', 'uklad_serwa', 'dodaj_serwo', 'dodaj_dzwignie', 'dodaj_popychacz', 'otwor_dzwigni']
 
@@ -85,5 +86,5 @@ def dodaj_popychacz(zestaw, od, do, srednica, opis, rozsun, przy):
     dlugosc = 5 * round(os_.Length / 5)
     # Drut Ø1,5 mm waży 14 g/m, rurka węglowa 4/2 mm około 15 g/m, a w jej końcach tkwi drut.
     masa = (0.014 if srednica < 2 else 0.018) * os_.Length
-    zestaw.kupne.append(Kupne(f'Popychacz {opis}, około {liczba(dlugosc)} mm', 1, 'od serwa do dźwigni steru',
+    zestaw.kupne.append(Kupne(f'Popychacz {opis}, około {liczba(dlugosc)} mm', 1, T('od serwa do dźwigni steru'),
                               Part.makeCylinder(srednica / 2, os_.Length, od, os_), rozsun, przy, masa))

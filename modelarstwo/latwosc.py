@@ -5,18 +5,19 @@ czy poradzi sobie z nim ktoś, kto dopiero się uczy. O tym decyduje przede wszy
 masa w stosunku do wielkości, a dopiero potem stateczność i zapas ciągu.
 """
 from dataclasses import asdict, dataclass
+from .jezyk import T
 
 __all__ = ['Kryterium', 'POZIOMY', 'ZRODLA', 'obciazenie_szescienne', 'ocen', 'kryteria', 'podsumowanie',
            'WCL_SZKOLNY', 'WCL_SPORTOWY', 'V_LATWA', 'V_SREDNIA', 'CIAG_Z_REKI']
 
-POZIOMY = ('trudny', 'średni', 'łatwy')         # indeks = najsłabsza ocena cząstkowa
+POZIOMY = ('trudny', T('średni'), T('łatwy'))         # indeks = najsłabsza ocena cząstkowa
 
 ZRODLA = {
-    'WCL': 'Fly RC, Wing Load Calculator: obciążenie sześcienne do 7 – modele szkolne i parkowe, '
-           '7–10 – sportowe, powyżej 10 – szybkie i makiety (wartości w oz/ft³ są liczbowo równe kg/m³)',
-    'predkosc': 'progi przyjęte: przy starcie z ręki model trzeba rozpędzić ponad prędkość minimalną',
-    'statecznosc': 'MIT 16.01 Unified Engineering, Lab 11: zapas stateczności 5–15% cięciwy',
-    'wznios': 'praktyka modelarska: modele szkolne mają 3–6° wzniosu na stronę',
+    'WCL': T('Fly RC, Wing Load Calculator: obciążenie sześcienne do 7 – modele szkolne i parkowe, '
+           '7–10 – sportowe, powyżej 10 – szybkie i makiety (wartości w oz/ft³ są liczbowo równe kg/m³)'),
+    'predkosc': T('progi przyjęte: przy starcie z ręki model trzeba rozpędzić ponad prędkość minimalną'),
+    'statecznosc': T('MIT 16.01 Unified Engineering, Lab 11: zapas stateczności 5–15% cięciwy'),
+    'wznios': T('praktyka modelarska: modele szkolne mają 3–6° wzniosu na stronę'),
 }
 
 WCL_SZKOLNY, WCL_SPORTOWY = 7.0, 10.0           # kg/m³
@@ -65,20 +66,20 @@ def kryteria(masa_g, pole_mm2, v_kmh, zapas_procent, ciag_do_ciezaru, vh, vv, wz
     """Lista ocen cząstkowych, od najważniejszej."""
     wcl = obciazenie_szescienne(masa_g, pole_mm2)
     return [
-        Kryterium('Masa do wielkości (obciążenie sześcienne)', wcl, 'kg/m³', _stopien(wcl, WCL_SZKOLNY, WCL_SPORTOWY),
-                  'powiększ model albo wybierz lżejszy akumulator i napęd', ZRODLA['WCL']),
-        Kryterium('Prędkość minimalna', v_kmh, 'km/h', _stopien(v_kmh, V_LATWA, V_SREDNIA),
-                  'powiększ model: większe skrzydło niesie tę samą masę wolniej', ZRODLA['predkosc']),
-        Kryterium('Zapas stateczności', zapas_procent, '% cięciwy', _stabilnosc(zapas_procent),
-                  'wyważ model w zaznaczonym miejscu; zapas poniżej 8% daje model nerwowy, powyżej 15% ospały',
+        Kryterium(T('Masa do wielkości (obciążenie sześcienne)'), wcl, 'kg/m³', _stopien(wcl, WCL_SZKOLNY, WCL_SPORTOWY),
+                  T('powiększ model albo wybierz lżejszy akumulator i napęd'), ZRODLA['WCL']),
+        Kryterium(T('Prędkość minimalna'), v_kmh, 'km/h', _stopien(v_kmh, V_LATWA, V_SREDNIA),
+                  T('powiększ model: większe skrzydło niesie tę samą masę wolniej'), ZRODLA['predkosc']),
+        Kryterium(T('Zapas stateczności'), zapas_procent, T('% cięciwy'), _stabilnosc(zapas_procent),
+                  T('wyważ model w zaznaczonym miejscu; zapas poniżej 8% daje model nerwowy, powyżej 15% ospały'),
                   ZRODLA['statecznosc']),
-        Kryterium('Ciąg do ciężaru', ciag_do_ciezaru, '', _stopien(ciag_do_ciezaru, CIAG_Z_REKI, 0.45, False),
-                  'wybierz mocniejszy napęd albo odchudź model', 'karty silników; praktyka modelarska'),
-        Kryterium('Usterzenie', vh, 'Vh', _usterzenie(vh, vv),
-                  'układ bez statecznika poziomego wymaga dokładnego wyważenia i małych wychyleń',
+        Kryterium(T('Ciąg do ciężaru'), ciag_do_ciezaru, '', _stopien(ciag_do_ciezaru, CIAG_Z_REKI, 0.45, False),
+                  T('wybierz mocniejszy napęd albo odchudź model'), T('karty silników; praktyka modelarska')),
+        Kryterium(T('Usterzenie'), vh, 'Vh', _usterzenie(vh, vv),
+                  T('układ bez statecznika poziomego wymaga dokładnego wyważenia i małych wychyleń'),
                   ZRODLA['statecznosc']),
-        Kryterium('Wznios skrzydeł', wznios_stopnie, '°', _wznios(wznios_stopnie, gornoplat),
-                  'bez wzniosu model nie wraca sam do poziomu; do nauki wybierz konstrukcję szkolną',
+        Kryterium(T('Wznios skrzydeł'), wznios_stopnie, '°', _wznios(wznios_stopnie, gornoplat),
+                  T('bez wzniosu model nie wraca sam do poziomu; do nauki wybierz konstrukcję szkolną'),
                   ZRODLA['wznios']),
     ]
 
@@ -94,7 +95,6 @@ def podsumowanie(latwosc):
     """Jedno zdanie do paska stanu: poziom i to, co go obniża."""
     slabe = [k for k in latwosc['kryteria'] if k['punkty'] < 2]
     if not slabe:
-        return 'Łatwość lotu: łatwy – masa, prędkość i stateczność jak w modelu szkolnym.'
+        return T('Łatwość lotu: łatwy – masa, prędkość i stateczność jak w modelu szkolnym.')
     najgorsze = min(slabe, key=lambda k: k['punkty'])
-    return (f'Łatwość lotu: {latwosc["poziom"]}. Najsłabszy punkt: {najgorsze["nazwa"].lower()} – '
-            f'{najgorsze["rada"]}.')
+    return (T("Łatwość lotu: {0}. Najsłabszy punkt: {1} – {2}.").format(latwosc["poziom"], najgorsze["nazwa"].lower(), najgorsze["rada"]))

@@ -5,6 +5,7 @@ Każdy wzór ma źródło w ZRODLA; to metody wstępnego projektu, a nie pomiar.
 """
 from dataclasses import dataclass
 import math
+from .jezyk import T
 
 __all__ = ['Powierzchnia', 'Wynik', 'ZRODLA', 'RURY', 'nachylenie_sily', 'punkt_neutralny',
            'objetosc_usterzenia', 'predkosc_minimalna', 'liczba_reynoldsa',
@@ -13,12 +14,12 @@ __all__ = ['Powierzchnia', 'Wynik', 'ZRODLA', 'RURY', 'nachylenie_sily', 'punkt_
 ZRODLA = {
     'MIT': 'MIT 16.01 Unified Engineering, Lab 11: Basic Aircraft Design Rules (2009)',
     'Scholz': 'D. Scholz, Empennage sizing with the tail volume, INCAS Bulletin 13/3 (2021)',
-    'Helmbold': 'Wzór Helmbolda na nachylenie siły nośnej skrzydła o skończonym wydłużeniu',
-    'Munk': 'M. Munk, NACA Report 184: moment kadłuba jako smukłej bryły',
-    'NACA': 'Definicja współczynnika siły nośnej; Cz max = 1,0 przyjęte ostrożnie dla Re około 100 tys.',
-    'belka': 'Zginanie belki; obciążenie eliptyczne, środek siły w 4/(3π) półrozpiętości',
-    'Easy': 'Easy Composites, karta rur węglowych: wytrzymałość 400–500 MPa',
-    'waty': 'Reguła modelarska 88–132 W/kg dla lotu sportowego (MotoCalc, S. Vorkoetter)',
+    'Helmbold': T('Wzór Helmbolda na nachylenie siły nośnej skrzydła o skończonym wydłużeniu'),
+    'Munk': T('M. Munk, NACA Report 184: moment kadłuba jako smukłej bryły'),
+    'NACA': T('Definicja współczynnika siły nośnej; Cz max = 1,0 przyjęte ostrożnie dla Re około 100 tys.'),
+    'belka': T('Zginanie belki; obciążenie eliptyczne, środek siły w 4/(3π) półrozpiętości'),
+    'Easy': T('Easy Composites, karta rur węglowych: wytrzymałość 400–500 MPa'),
+    'waty': T('Reguła modelarska 88–132 W/kg dla lotu sportowego (MotoCalc, S. Vorkoetter)'),
 }
 
 RHO = 1.225                 # kg/m³, poziom morza
@@ -144,14 +145,14 @@ def dobierz_rure(masa_g, rozpietosc_mm, platy=1):
     for rura in RURY:
         if naprezenie_rury(masa_g, rozpietosc_mm, rura, platy) * ZAPAS <= WYTRZYMALOSC:
             return rura
-    raise ValueError('Model jest za ciężki na typową rurę węglową do Ø12 mm.')
+    raise ValueError(T('Model jest za ciężki na typową rurę węglową do Ø12 mm.'))
 
 
 def srodek_masy(masy):
     """masy: [(masa, x), …]; zwraca (masa razem, x)."""
     razem = sum(m for m, _ in masy)
     if razem <= 0:
-        raise ValueError('Suma mas musi być dodatnia.')
+        raise ValueError(T('Suma mas musi być dodatnia.'))
     return razem, sum(m * x for m, x in masy) / razem
 
 
@@ -159,5 +160,5 @@ def balast(masa, x, x_docelowe, x_balastu):
     """Masa ciężarka w x_balastu, która przesuwa środek masy z x do x_docelowe."""
     wynik = masa * (x - x_docelowe) / (x_docelowe - x_balastu)
     if wynik < 0:
-        raise ValueError('Ciężarek musi leżeć po przeciwnej stronie docelowego środka masy.')
+        raise ValueError(T('Ciężarek musi leżeć po przeciwnej stronie docelowego środka masy.'))
     return wynik

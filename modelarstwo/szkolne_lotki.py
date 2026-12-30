@@ -4,6 +4,7 @@ import Part
 from .bryly import V,pudlo,walec,scal
 from .zestaw import Kupne
 from .wyposazenie import SERWO
+from .jezyk import T
 
 # Siodło z kanałami na opaski ma stałe wymiary; większe serwo nie oprze się na nim całe.
 NAJWIEKSZE_SERWO = (24.0, 13.0)
@@ -23,7 +24,7 @@ def dodaj(w,z,znak,strona,a,b,zg,pelny,bryla,outer,inner,wykonaj_face,druk,mocny
     """Wycięcie lotki końcowego segmentu. Zawias taśmowy przy górnym poszyciu."""
     xh=w.xw+UDZIAL_CIEC_V*w.c
     start=max(a+4,b-.37*w.b/2); stop=b-7.
-    if stop-start<45: raise ValueError('Za krótki segment na lotkę. Zwiększ pole lub rozpiętość.')
+    if stop-start<45: raise ValueError(T('Za krótki segment na lotkę. Zwiększ pole lub rozpiętość.'))
     dl=stop-start
     y0=znak*start; y1=znak*stop
     # Zachowane oba końce segmentu; szczeliny boczne 0,7 mm na stronę.
@@ -50,7 +51,7 @@ def dodaj(w,z,znak,strona,a,b,zg,pelny,bryla,outer,inner,wykonaj_face,druk,mocny
     # Lokalna podkładka nad spodem poszycia umożliwia montaż dźwigni.
     wzm=s.common(pudlo(xhorn-4,yc-4,zz-1,8,8,3.8))
     lotka=s.cut(wn).fuse(wzm).removeSplitter()
-    if not lotka.isValid() or len(lotka.Solids)!=1: raise ValueError('Niepoprawna lotka '+strona)
+    if not lotka.isValid() or len(lotka.Solids)!=1: raise ValueError(T('Niepoprawna lotka ')+strona)
     naz='Lotka '+strona
     z.dodaj(naz,lotka,druk=druk,pion=1,rozsun=(15,znak*15,12),kolor=(.15,.42,.67))
     # Próba przegubu geometryczna: oś w szczelinie, wzdłuż wzniosu.
@@ -61,7 +62,7 @@ def dodaj(w,z,znak,strona,a,b,zg,pelny,bryla,outer,inner,wykonaj_face,druk,mocny
         wsp=tmp.common(przed)
         dopuszczalne.append(not wsp.Solids or wsp.Volume<.05)
     if not all(dopuszczalne):
-        z.uwagi.append(f'Lotka {strona}: nie potwierdzono swobodnego ruchu ±15° w CAD. Sprawdź szczelinę i fazę przed drukiem.')
+        z.uwagi.append(T("Lotka {0}: nie potwierdzono swobodnego ruchu ±15° w CAD. Sprawdź szczelinę i fazę przed drukiem.").format(strona))
     # Zewnętrzny, wymienny adapter serwa: zachowuje skorupę i dźwigar,
     # niewielkie wystawanie pod skrzydłem w zamian za łatwe serwisowanie.
     xc=w.xw+.48*w.c
@@ -74,30 +75,30 @@ def dodaj(w,z,znak,strona,a,b,zg,pelny,bryla,outer,inner,wykonaj_face,druk,mocny
     pod=pod.common(pudlo(xc-16,yc-20,zbase,32,40,8.5)).removeSplitter()
     # Dwa przelotowe kanały na opaski 2,5 mm, dostępne po przyklejeniu siodła.
     pod=pod.cut([pudlo(xc-17,yc+dy-1.6,zbase+.5,34,3.2,1.25) for dy in (-7,7)]).removeSplitter()
-    if not pod.isValid() or len(pod.Solids)!=1: raise ValueError('Niepoprawne siodło serwa lotki.')
+    if not pod.isValid() or len(pod.Solids)!=1: raise ValueError(T('Niepoprawne siodło serwa lotki.'))
     n='Siodło serwa lotki '+strona
     z.dodaj(n,pod,druk=mocny,pion=2,rozsun=(0,0,-20))
     # Gabaryt serwa SG90 w pozycji leżącej (wysokość 12,2 mm), uszy na przedłużeniu osi y.
     serwo=serwo or SERWO
     a1,b1,h1=serwo.wymiary
     if a1>NAJWIEKSZE_SERWO[0] or b1>NAJWIEKSZE_SERWO[1]:
-        raise ValueError('Siodło lotki szkolnego mieści serwo klasy 9 g (do 24×13 mm). Wybierz mniejsze serwo.')
+        raise ValueError(T('Siodło lotki szkolnego mieści serwo klasy 9 g (do 24×13 mm). Wybierz mniejsze serwo.'))
     servo=pudlo(xc-h1/2,yc-a1/2,zbase-b1,h1,a1,b1)
-    z.kupne.append(Kupne(serwo.nazwa,1,'lotka, położenie leżące; mocowanie dwiema opaskami',servo,(0,0,-18),n,serwo.masa_g))
+    z.kupne.append(Kupne(serwo.nazwa,1,T('lotka, położenie leżące; mocowanie dwiema opaskami'),servo,(0,0,-18),n,serwo.masa_g))
     # Własna dźwignia z podstawą dopasowaną do rzeczywistej powierzchni lotki.
     stopa=pudlo(xhorn-4,yc-4,zz-2,8,8,4).cut(s)
     zebro=pudlo(xhorn-3,yc-.9,zz-12,6,1.8,11)
     horn=stopa.fuse(zebro).cut(walec(.8,3,xhorn,yc-1.5,zz-9)).removeSplitter()
     hn='Dźwignia lotki '+strona
-    if not horn.isValid() or len(horn.Solids)!=1: raise ValueError('Niepoprawna dźwignia lotki.')
+    if not horn.isValid() or len(horn.Solids)!=1: raise ValueError(T('Niepoprawna dźwignia lotki.'))
     z.dodaj(hn,horn,druk=mocny,pion=1,rozsun=(0,0,-12))
     pa=(xc+h1/2+2,yc-2.6,zbase-b1+3)
     pb=(xhorn,yc-2.6,zz-9); pc=(xhorn,yc+1.5,zz-9)
     dlrod=(V(*pb)-V(*pa)).Length+(V(*pc)-V(*pb)).Length
     rod=scal([_linia(pa,pb,.6),_linia(pb,pc,.6),Part.makeSphere(.6,V(*pb))])
     z.kupne.append(Kupne(f'Popychacz lotki Ø1,2 mm, ok. {math.ceil(dlrod+20)} mm',1,
-        'pozycja nominalna; dopasuj końcówki do dźwigni i orczyka',rod,(0,0,-10),hn,2.))
-    z.kupne.append(Kupne('Opaska zaciskowa 2,5 mm',2,'przełóż przez kanał siodła i wokół serwa',masa_g=.4,x_masy=xc))
-    z.kupne.append(Kupne('Przewód przedłużający serwo lotki',1,'poprowadź pod płatem, przymocuj taśmą; złącze przy nasadzie',masa_g=4.,x_masy=xc))
-    z.krok((naz,n,hn),'Przyklej adapter od spodu płata. Osadź serwo na leżąco i zamocuj dwiema opaskami przez kanały. Wklej taśmowy zawias wzdłuż górnej krawędzi. Przyklej dźwignię na wzmocnieniu, dopasuj popychacz do orczyka; sprawdź swobodny ruch i neutralność.')
+        T('pozycja nominalna; dopasuj końcówki do dźwigni i orczyka'),rod,(0,0,-10),hn,2.))
+    z.kupne.append(Kupne('Opaska zaciskowa 2,5 mm',2,T('przełóż przez kanał siodła i wokół serwa'),masa_g=.4,x_masy=xc))
+    z.kupne.append(Kupne('Przewód przedłużający serwo lotki',1,T('poprowadź pod płatem, przymocuj taśmą; złącze przy nasadzie'),masa_g=4.,x_masy=xc))
+    z.krok((naz,n,hn),T('Przyklej adapter od spodu płata. Osadź serwo na leżąco i zamocuj dwiema opaskami przez kanały. Wklej taśmowy zawias wzdłuż górnej krawędzi. Przyklej dźwignię na wzmocnieniu, dopasuj popychacz do orczyka; sprawdź swobodny ruch i neutralność.'))
     return przed,{'strona':strona,'rozpietosc_mm':dl,'cieciwa_mm':w.c*(1-UDZIAL_CIEC_V)-SZCZELINA,'proba_15_stopni':all(dopuszczalne)}

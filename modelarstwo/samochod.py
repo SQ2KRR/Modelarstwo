@@ -12,7 +12,8 @@ from .bryly import V, klin, plyta, pudlo, scal, walec, zaokraglij
 from .ciecie import dodaj_kolki
 from .laczenie import polacz_kolkami
 from .uklad import PRETY
-from .zestaw import Kupne, Zestaw, liczba
+from .zestaw import Kupne, Zestaw, liczba, liczba_j
+from .jezyk import T
 
 __all__ = ['TYPY', 'zbuduj', 'WKRET', 'wymiary_kieszeni']
 
@@ -286,7 +287,7 @@ def _wkrety(w, podwozie, nadwozie, zestaw):
             nadwozie = nadwozie.cut(walec(WKRET.otwor / 2, glebokosc, x, y, w.podzial, (0, 0, 1)))
             trzpien = scal([walec(WKRET.otwor / 2, WKRET.dlugosc, x, y, w.podzial - zostaje, (0, 0, 1)),
                             walec(1.9, 1.4, x, y, w.podzial - zostaje - 1.4, (0, 0, 1))])
-            zestaw.kupne.append(Kupne(WKRET.nazwa, 1, 'łączy podwozie z nadwoziem', trzpien,
+            zestaw.kupne.append(Kupne(WKRET.nazwa, 1, T('łączy podwozie z nadwoziem'), trzpien,
                                       (0, 0, -0.75 * w.h), 'Nadwozie'))
         strefy.append((x - 3.5, x + 3.5))
     return podwozie, nadwozie, strefy
@@ -301,15 +302,13 @@ def _polozenie_wkreta(w, x):
 def _polacz(w, podwozie, nadwozie, zestaw):
     wynik = _wkrety(w, podwozie, nadwozie, zestaw)
     if wynik:
-        zestaw.krok(('Podwozie', 'Nadwozie'), 'Postaw nadwozie dachem na miękkiej podkładce, przyłóż podwozie płaską '
-                    f'stroną i wkręć od spodu cztery wkręty Ø2×10 mm. Otwory {liczba(WKRET.otwor)} mm w nadwoziu '
-                    'są celowo ciasne: dokręcaj powoli i przestań, gdy łeb usiądzie.')
+        zestaw.krok(('Podwozie', 'Nadwozie'), T("Postaw nadwozie dachem na miękkiej podkładce, przyłóż podwozie płaską stroną i wkręć od spodu cztery wkręty Ø2×10 mm. Otwory {0} mm w nadwoziu są celowo ciasne: dokręcaj powoli i przestań, gdy łeb usiądzie.").format(liczba_j(WKRET.otwor)))
         return wynik
-    zestaw.uwagi.append('Model jest za mały na wkręty Ø2×10 mm, nadwozie łączy się na kołki i klej.')
+    zestaw.uwagi.append(T('Model jest za mały na wkręty Ø2×10 mm, nadwozie łączy się na kołki i klej.'))
     podwozie, nadwozie, kolki, srednica = polacz_kolkami(podwozie, nadwozie, 2, w.podzial, 4.0, w.luz)
     nazwy = dodaj_kolki(zestaw, [(k, srednica) for k in kolki], (0, 0, -0.2 * w.h))
-    zestaw.krok(('Podwozie', *nazwy, 'Nadwozie'), 'Włóż kołki w podwozie i przyklej na nie nadwozie. '
-                                          'Klej nakładaj z dala od osi.')
+    zestaw.krok(('Podwozie', *nazwy, 'Nadwozie'), T('Włóż kołki w podwozie i przyklej na nie nadwozie. '
+                                          'Klej nakładaj z dala od osi.'))
     return podwozie, nadwozie, []
 
 
@@ -320,7 +319,7 @@ def zbuduj(nazwa_typu, l, b, h, os_srednica=3.0, luz=0.15, funkcjonalny=False, s
     w = _Wymiary(TYPY[nazwa_typu], l, b, h, d, luz, szczegoly)
     zestaw = Zestaw()
     if d < os_srednica - 1e-6:
-        zestaw.uwagi.append(f'Oś Ø{liczba(os_srednica)} mm jest za gruba do tych kół, użyto Ø{liczba(d)} mm.')
+        zestaw.uwagi.append(T("Oś Ø{0} mm jest za gruba do tych kół, użyto Ø{1} mm.").format(liczba_j(os_srednica), liczba_j(d)))
     podwozie, nadwozie = _podwozie(w), _nadwozie(w)
     if funkcjonalny:
         nadwozie = _kieszen(w, nadwozie)
@@ -328,9 +327,7 @@ def zbuduj(nazwa_typu, l, b, h, os_srednica=3.0, luz=0.15, funkcjonalny=False, s
     x1, x2 = w.osie_x()
     dlugosc = int(w.b - 3)
     zestaw.krok(('Podwozie', 'Koło 1', 'Koło 2', 'Koło 3', 'Koło 4'),
-                f'Wklej koło na koniec każdej osi Ø{liczba(d)}×{dlugosc} mm, płaską stroną do środka. Przełóż osie przez '
-                'podwozie i wklej drugie koła, zostawiając pół milimetra luzu. Osie mają się obracać w podwoziu, '
-                'więc nie wpuść tam kleju.')
+                T("Wklej koło na koniec każdej osi Ø{0}×{1} mm, płaską stroną do środka. Przełóż osie przez podwozie i wklej drugie koła, zostawiając pół milimetra luzu. Osie mają się obracać w podwoziu, więc nie wpuść tam kleju.").format(liczba_j(d), dlugosc))
     podwozie, nadwozie, strefy = _polacz(w, podwozie, nadwozie, zestaw)
     zakazane = {0: strefy + [(x - w.r - 2, x + w.r + 2) for x in (x1, x2)]}
     zestaw.dodaj('Podwozie', podwozie, kolor=KOLORY['podwozie'], rozsun=(0, 0, -0.45 * h), strefy=zakazane)
@@ -341,7 +338,7 @@ def zbuduj(nazwa_typu, l, b, h, os_srednica=3.0, luz=0.15, funkcjonalny=False, s
             nr += 1
             zestaw.dodaj(f'Koło {nr}', _kolo(w, x, strona), rodzaj='Koło', kolor=KOLORY['kolo'],
                          rozsun=(0, strona * 0.35 * b, -0.45 * h))
-        zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(d)} mm, odcinek {dlugosc} mm', 1, 'oś kół',
+        zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(d)} mm, odcinek {dlugosc} mm', 1, T('oś kół'),
                                   walec(d / 2, dlugosc, x, -dlugosc / 2, w.r), (0, 0, -0.45 * h), 'Koło'))
     return zestaw
 

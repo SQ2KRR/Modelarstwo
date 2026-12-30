@@ -10,6 +10,7 @@ import FreeCAD as App
 import Part
 
 from .granice import odcinki
+from .jezyk import T
 
 __all__ = ['polacz_kolkami', 'SREDNICE_KOLKOW', 'FILAMENT']
 
@@ -108,9 +109,9 @@ def polacz_kolkami(a, b, os, styk, srednica=4.0, luz=0.15):
     płaski styk nadal da się skleić.
     """
     if os not in (0, 1, 2) or not math.isfinite(styk) or srednica <= 0 or luz < 0:
-        raise ValueError('Niepoprawne parametry kołka.')
+        raise ValueError(T('Niepoprawne parametry kołka.'))
     if (abs(odcinki(a)[os][1] - styk) > 0.05) and (abs(odcinki(b)[os][0] - styk) > 0.05):
-        raise ValueError('Części nie mają wspólnej płaszczyzny styku.')
+        raise ValueError(T('Części nie mają wspólnej płaszczyzny styku.'))
     przekroj = _przekroj_wspolny(a, b, os, styk)
     if przekroj is None:
         return a, b, [], 0.0

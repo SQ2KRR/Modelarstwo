@@ -21,6 +21,7 @@ from ..zestaw import Kupne, Zestaw, liczba
 from . import tabor
 from .jednoslad import rura
 from .tabor import KOLORY, Lok, Miara, Podwozie
+from ..jezyk import T
 
 __all__ = ['zbuduj', 'DLUGOSC']
 
@@ -216,7 +217,7 @@ def _dodaj_os(zestaw, m, p, x, nazwy, rodzaj, bryla_kola):
         kolo.translate(V(m(x), 0, p.r))
         zestaw.dodaj(nazwa, kolo, rodzaj=rodzaj, kolor=KOLORY['kolo'], rozsun=(0, strona * m(900), 0))
     dlugosc = int(2 * (p.tor / 2 + p.bieznia))
-    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(p.os)} mm, odcinek {dlugosc} mm', 1, 'oś kół parowozu',
+    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(p.os)} mm, odcinek {dlugosc} mm', 1, T('oś kół parowozu'),
                               walec(p.os / 2, dlugosc, m(x), -dlugosc / 2, p.r), (0, 0, -m(1500)), nazwy[0]))
 
 
@@ -229,7 +230,7 @@ def _dodaj_parowoz(zestaw, m, os):
         zderzaki.append(f'Zderzak {i + 1}')
         zestaw.dodaj(zderzaki[-1], tabor.zderzak(m, P, m(P.zderzak), s * m(P.rozstaw_zderzakow) / 2, -1), rodzaj='Zderzak',
                      kolor=KOLORY['ostoja'], rozsun=(-1.5 * m(P.zderzak), 0, 0))
-    zestaw.krok(['Ostoja parowozu', *zderzaki], 'Wklej dwa zderzaki trzonami w otwory czołownicy parowozu.')
+    zestaw.krok(['Ostoja parowozu', *zderzaki], T('Wklej dwa zderzaki trzonami w otwory czołownicy parowozu.'))
     kola = []
     for i, x in enumerate(OSIE_WIAZANE):
         nazwy = [f'Koło wiązane {2 * i + 1}', f'Koło wiązane {2 * i + 2}']
@@ -241,17 +242,17 @@ def _dodaj_parowoz(zestaw, m, os):
         _dodaj_os(zestaw, m, pt, x, nazwy, 'Koło toczne', lambda m_, p, strona: tabor.kolo(p, m_.luz, strona))
         kola += nazwy
     zestaw.krok(['Ostoja parowozu', *kola],
-                'Przełóż pręty osi przez ostoję i wklej koła na ich końce, obrzeżami do ostoi. Wszystkie koła wiązane '
-                'ustaw czopem korbowym w dół; mniejsze koła toczne idą na pierwszą i ostatnią oś.')
+                T('Przełóż pręty osi przez ostoję i wklej koła na ich końce, obrzeżami do ostoi. Wszystkie koła wiązane '
+                'ustaw czopem korbowym w dół; mniejsze koła toczne idą na pierwszą i ostatnią oś.'))
     nazwy_kolkow = dodaj_kolki(zestaw, [(k, srednica) for k in kolki], (0, 0, 0.5 * m(WYSOKOSC)))
     zestaw.dodaj('Kocioł', kociol, kolor=KOLOR_KOTLA, rozsun=(0, 0, m(WYSOKOSC)))
-    zestaw.krok(('Ostoja parowozu', *nazwy_kolkow, 'Kocioł'), 'Wklej kołki w pomost i posadź na nich kocioł z budką, dymnicą nad cylindrami.')
+    zestaw.krok(('Ostoja parowozu', *nazwy_kolkow, 'Kocioł'), T('Wklej kołki w pomost i posadź na nich kocioł z budką, dymnicą nad cylindrami.'))
     for strona, bok in ((-1, 'lewy'), (1, 'prawy')):
         # Płaska część o stałej grubości: lewa i prawa różnią się tylko położeniem.
         zestaw.dodaj(f'Wiązar {bok}', _wiazar(m, pn, strona), rodzaj='Wiązar', kolor=KOLOR_WIAZARA, rozsun=(0, strona * m(1500), 0))
     zestaw.krok((*kola[:6], 'Wiązar lewy', 'Wiązar prawy'),
-                'Nałóż wiązary na czopy korbowe trzech kół po każdej stronie, prowadnicą przy cylindrze, i przyklej. '
-                'Od tej chwili koła wiązane się nie obracają.')
+                T('Nałóż wiązary na czopy korbowe trzech kół po każdej stronie, prowadnicą przy cylindrze, i przyklej. '
+                'Od tej chwili koła wiązane się nie obracają.'))
 
 
 # --- tender ---------------------------------------------------------------------------
@@ -294,19 +295,19 @@ def _dodaj_tender(zestaw, m, os_mm, os_sworznia):
         zderzaki.append(f'Zderzak {i + 3}')
         zestaw.dodaj(zderzaki[-1], tabor.zderzak(m, t, m(DLUGOSC - t.zderzak), s * m(t.rozstaw_zderzakow) / 2, 1), rodzaj='Zderzak',
                      kolor=KOLORY['ostoja'], rozsun=(1.5 * m(t.zderzak), 0, 0))
-    zestaw.krok(['Ostoja tendra', *zderzaki], 'Wklej dwa zderzaki w tylną czołownicę tendra. Otwory w przedniej zostają puste.')
+    zestaw.krok(['Ostoja tendra', *zderzaki], T('Wklej dwa zderzaki w tylną czołownicę tendra. Otwory w przedniej zostają puste.'))
     zestaw.dodaj('Skrzynia tendra', skrzynia, kolor=KOLOR_KOTLA, rozsun=(0, 0, 0.8 * m(t.pomost)))
-    zestaw.krok(('Ostoja tendra', 'Skrzynia tendra'), 'Postaw skrzynię na ostoi tendra. Jeszcze jej nie klej: przykręcą ją wkręty wózków.')
+    zestaw.krok(('Ostoja tendra', 'Skrzynia tendra'), T('Postaw skrzynię na ostoi tendra. Jeszcze jej nie klej: przykręcą ją wkręty wózków.'))
     p = tabor._podwozie(m, t, False, 0.0, os_mm)
     wozki = []
     for nr, x in enumerate(t.czopy):
         nazwy = tabor._dodaj_wozek(zestaw, m, t, p, nr, m(PAROWOZ + x))
         tabor._opisz_wozek(zestaw, nazwy, p)
         wozki.append(nazwy[0])
-    zestaw.kupne += [Kupne(WKRET.nazwa, 2, 'czop wózka tendra; łapie też skrzynię'),
-                     Kupne('Podkładka Ø5–6 mm z otworem 2 mm', 2, 'pod łeb wkrętu, trzyma wózek na tulei')]
-    zestaw.krok(['Ostoja tendra', *wozki], 'Nałóż wózki na tuleje pod ostoją tendra i wkręć od spodu wkręty z podkładkami. '
-                                           'Wózek ma się obracać, a wkręt trzyma zarazem skrzynię.')
+    zestaw.kupne += [Kupne(WKRET.nazwa, 2, T('czop wózka tendra; łapie też skrzynię')),
+                     Kupne('Podkładka Ø5–6 mm z otworem 2 mm', 2, T('pod łeb wkrętu, trzyma wózek na tulei'))]
+    zestaw.krok(['Ostoja tendra', *wozki], T('Nałóż wózki na tuleje pod ostoją tendra i wkręć od spodu wkręty z podkładkami. '
+                                           'Wózek ma się obracać, a wkręt trzyma zarazem skrzynię.'))
 
 
 def zbuduj(l, luz=0.15, os_mm=2.0):
@@ -317,8 +318,8 @@ def zbuduj(l, luz=0.15, os_mm=2.0):
     _dodaj_parowoz(zestaw, m, os)
     _dodaj_tender(zestaw, m, os_mm, os)
     dlugosc = int(m(DYSZEL[1] + DYSZEL[2] + 250 - 760))
-    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(os)} mm, odcinek {dlugosc} mm', 1, 'sworzeń łączący tender z parowozem',
+    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(os)} mm, odcinek {dlugosc} mm', 1, T('sworzeń łączący tender z parowozem'),
                               walec(os / 2, dlugosc, m(SWORZEN), 0, m(760), (0, 0, 1)), (0, 0, -m(1500)), 'Ostoja tendra'))
-    zestaw.krok(('Ostoja parowozu', 'Ostoja tendra'), 'Wsuń dyszel tendra w szczelinę z tyłu ostoi parowozu i przełóż od spodu '
-                                                    'pręt sworznia. Wklej go tylko w ostoję parowozu, żeby tender mógł się obracać.')
+    zestaw.krok(('Ostoja parowozu', 'Ostoja tendra'), T('Wsuń dyszel tendra w szczelinę z tyłu ostoi parowozu i przełóż od spodu '
+                                                    'pręt sworznia. Wklej go tylko w ostoję parowozu, żeby tender mógł się obracać.'))
     return zestaw

@@ -5,6 +5,7 @@ dokumentacją żadnego producenta ani typu. Modele wierne (WIERNE) odtwarzają k
 konstrukcję: ich wymiary wynikają z karty oryginału i skali.
 """
 from .wierne.karty import KARTY as WIERNE, wymiary_w_skali
+from .jezyk import T
 
 # Klucz: nazwa wyświetlana
 # Wartość: (kategoria, typ_generatora, dlugosc, szerokosc, wysokosc)
@@ -54,8 +55,8 @@ OPRACOWANE = (
 # dwusilnikowy są tylko wystawowe: ich dźwigarów i okablowania nikt jeszcze nie opracował.
 LATAJACE = {'Samolot górnopłat': 960, 'Samolot dolnopłat': 960, 'Samolot akrobacyjny': 900,
             'Szybowiec': 1600, 'Delta': 800}
-OPIS_LATAJACY = ('Odmiana do lotu: ruchome stery, dźwigar z rury węglowej, miejsce na silnik, serwa i akumulator. '
-                 'Startuje z ręki i ląduje na brzuchu.')
+OPIS_LATAJACY = (T('Odmiana do lotu: ruchome stery, dźwigar z rury węglowej, miejsce na silnik, serwa i akumulator. '
+                 'Startuje z ręki i ląduje na brzuchu.'))
 
 
 def wymiary_domyslne(model, latajacy=False):
@@ -66,26 +67,26 @@ def wymiary_domyslne(model, latajacy=False):
 
 
 OPISY = {
-    'Samolot górnopłat': 'Lekki samolot z zamkniętą kabiną, stałym podwoziem i obracającym się śmigłem.',
-    'Samolot dolnopłat': 'Dwumiejscowy samolot sportowy z osłoną kabiny do druku z przezroczystego filamentu.',
-    'Samolot akrobacyjny': 'Krótki samolot ze skrzydłem o symetrycznym profilu pośrodku kadłuba.',
-    'Szybowiec': 'Smukły szybowiec na podstawce, z długimi skrzydłami na wspólnym pręcie.',
-    'Dwupłat': 'Dwa płaty na czterech wspornikach, otwarta kabina i podwozie z tylnym podparciem.',
-    'Samolot dwusilnikowy': 'Górnopłat z dwiema gondolami nasuwanymi na skrzydła i dwoma obracającymi się śmigłami.',
-    'Delta': 'Bezogonowiec o trójkątnym skrzydle z prostą krawędzią spływu.',
-    'Motolotnia': 'Szkic: na razie pożycza układ górnopłata, prawdziwa motolotnia dopiero powstanie.',
-    'Samochód klasyczny': 'Sedan z lat osiemdziesiątych: skręcane nadwozie, obracające się koła na metalowych osiach.',
-    'Samochód terenowy': 'Wysoki samochód terenowy z dużymi kołami.',
-    'Samochód sportowy': 'Niskie coupé ze ściętym tyłem.',
-    'Ciężarówka': 'Kabina i skrzynia ładunkowa na wspólnej ramie.',
-    'Wagon dwuosiowy': 'Szkic wagonu osobowego na dwóch osiach, bez obrzeży kół i sprzęgów.',
-    'Holownik': 'Szkic kadłuba z płaskim pokładem i nadbudówką na kołki.',
-    'Motocykl klasyczny': 'Szkic ramy z silnikiem i kołami na osiach.',
-    'Rower klasyczny': 'Szkic ramy z rur i kół ze szprychami.',
-    'Rakieta wystawowa': 'Szkic korpusu ze statecznikami i osłoną ładunku.',
-    'Satelita modułowy': 'Szkic korpusu z antenami i panelami wsuwanymi w szczeliny.',
-    'Ciągnik rolniczy': 'Szkic: kabina i maska, koła jeszcze jednakowe z przodu i z tyłu.',
-    'Ładowarka': 'Szkic kabiny i silnika, bez wysięgnika i łyżki.',
+    'Samolot górnopłat': T('Lekki samolot z zamkniętą kabiną, stałym podwoziem i obracającym się śmigłem.'),
+    'Samolot dolnopłat': T('Dwumiejscowy samolot sportowy z osłoną kabiny do druku z przezroczystego filamentu.'),
+    'Samolot akrobacyjny': T('Krótki samolot ze skrzydłem o symetrycznym profilu pośrodku kadłuba.'),
+    'Szybowiec': T('Smukły szybowiec na podstawce, z długimi skrzydłami na wspólnym pręcie.'),
+    'Dwupłat': T('Dwa płaty na czterech wspornikach, otwarta kabina i podwozie z tylnym podparciem.'),
+    'Samolot dwusilnikowy': T('Górnopłat z dwiema gondolami nasuwanymi na skrzydła i dwoma obracającymi się śmigłami.'),
+    'Delta': T('Bezogonowiec o trójkątnym skrzydle z prostą krawędzią spływu.'),
+    'Motolotnia': T('Szkic: na razie pożycza układ górnopłata, prawdziwa motolotnia dopiero powstanie.'),
+    'Samochód klasyczny': T('Sedan z lat osiemdziesiątych: skręcane nadwozie, obracające się koła na metalowych osiach.'),
+    'Samochód terenowy': T('Wysoki samochód terenowy z dużymi kołami.'),
+    'Samochód sportowy': T('Niskie coupé ze ściętym tyłem.'),
+    'Ciężarówka': T('Kabina i skrzynia ładunkowa na wspólnej ramie.'),
+    'Wagon dwuosiowy': T('Szkic wagonu osobowego na dwóch osiach, bez obrzeży kół i sprzęgów.'),
+    'Holownik': T('Szkic kadłuba z płaskim pokładem i nadbudówką na kołki.'),
+    'Motocykl klasyczny': T('Szkic ramy z silnikiem i kołami na osiach.'),
+    'Rower klasyczny': T('Szkic ramy z rur i kół ze szprychami.'),
+    'Rakieta wystawowa': T('Szkic korpusu ze statecznikami i osłoną ładunku.'),
+    'Satelita modułowy': T('Szkic korpusu z antenami i panelami wsuwanymi w szczeliny.'),
+    'Ciągnik rolniczy': T('Szkic: kabina i maska, koła jeszcze jednakowe z przodu i z tyłu.'),
+    'Ładowarka': T('Szkic kabiny i silnika, bez wysięgnika i łyżki.'),
 }
 
 OPISY.update({n: f'{k.opis} {k.producent}, {k.lata}.' for n, k in WIERNE.items()})

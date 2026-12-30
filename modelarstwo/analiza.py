@@ -9,6 +9,7 @@ from . import fizyka, latwosc
 from .fizyka import Wynik, ZRODLA
 from .granice import objetosc
 from .raport import masa_czesci, udzial_scianek
+from .jezyk import T, przecinek
 
 __all__ = ['masy_zestawu', 'policz', 'wyniki', 'dopuszczalna_odchylka', 'ZAPAS_KLEJU']
 
@@ -48,13 +49,13 @@ def _wlasnosci(w, masa, x, rura, naped):
     S, c = w.pole_platow, w.cieciwa_srednia
     v = fizyka.predkosc_minimalna(masa, S)
     lista = [
-        Wynik('Masa do lotu', masa, 'g', (None, None), 'suma części, wyposażenia i 6% na klej', 'szacunek', 0),
-        Wynik('Obciążenie powierzchni', masa / (S / 1e4), 'g/dm²', (None, 65), 'm / S', 'praktyka modelarska', 0),
+        Wynik('Masa do lotu', masa, 'g', (None, None), T('suma części, wyposażenia i 6% na klej'), T('szacunek'), 0),
+        Wynik('Obciążenie powierzchni', masa / (S / 1e4), 'g/dm²', (None, 65), 'm / S', T('praktyka modelarska'), 0),
         Wynik('Prędkość minimalna', 3.6 * v, 'km/h', (None, 40), 'v = √(2·m·g / (ρ·S·Cz max))', ZRODLA['NACA'], 0),
-        Wynik('Liczba Reynoldsa przy v min', fizyka.liczba_reynoldsa(v, c) / 1000, 'tys.', (60, None), 'Re = v·c / ν',
-              'poniżej około 60 tys. zwykłe profile tracą nośność', 0),
-        Wynik('Zapas stateczności', 100 * (w.x_neutralny - x) / c, '% cięciwy', (5, 15),
-              '(punkt neutralny − środek masy) / cięciwa', ZRODLA['MIT'], 0)]
+        Wynik('Liczba Reynoldsa przy v min', fizyka.liczba_reynoldsa(v, c) / 1000, T('tys.'), (60, None), 'Re = v·c / ν',
+              T('poniżej około 60 tys. zwykłe profile tracą nośność'), 0),
+        Wynik('Zapas stateczności', 100 * (w.x_neutralny - x) / c, T('% cięciwy'), (5, 15),
+              T('(punkt neutralny − środek masy) / cięciwa'), ZRODLA['MIT'], 0)]
     if w.poziomy:
         lista.append(Wynik('Objętość statecznika poziomego', w.vh, '', (0.30, 0.60), 'Vh = Sh·lh / (S·c)', ZRODLA['MIT'], 2))
     lista += [
@@ -62,7 +63,7 @@ def _wlasnosci(w, masa, x, rura, naped):
               ZRODLA['MIT'], 3),
         Wynik('Naprężenie rury przy 5 g', fizyka.naprezenie_rury(masa, w.b, rura), 'MPa',
               (None, fizyka.WYTRZYMALOSC / fizyka.ZAPAS), 'σ = 32·M·D / (π·(D⁴ − d⁴)), M = n·m·g·b / (3π)', ZRODLA['belka'], 0),
-        Wynik('Ciąg do ciężaru', naped.ciag_g / masa, '', (0.5, None), 'ciąg statyczny / masa', 'karty silników; praktyka modelarska', 2),
+        Wynik('Ciąg do ciężaru', naped.ciag_g / masa, '', (0.5, None), T('ciąg statyczny / masa'), T('karty silników; praktyka modelarska'), 2),
         Wynik('Moc na masę', naped.moc_w / (masa / 1000), 'W/kg', (88, None), 'P / m', ZRODLA['waty'], 0)]
     return lista
 
@@ -92,14 +93,14 @@ def policz(w, k, zestaw, naped, rura, akumulator, wznios_stopnie=0.0, gornoplat=
     ocena = latwosc.ocen(masa, w.pole_platow, q['Prędkość minimalna'], q['Zapas stateczności'], q['Ciąg do ciężaru'],
                          q.get('Objętość statecznika poziomego', 0.0), q['Objętość statecznika pionowego'],
                          wznios_stopnie=wznios_stopnie, gornoplat=gornoplat)
-    uwagi = [f'{q.nazwa}: {q.wartosc:.{q.miejsca}f} {q.jednostka} – poza zalecanym zakresem.'.replace('.', ',', 1)
-             if q.miejsca else f'{q.nazwa}: {q.wartosc:.0f} {q.jednostka} – poza zalecanym zakresem.'
+    uwagi = [T('{0}: {1} {2} – poza zalecanym zakresem.').format(T(q.nazwa), przecinek(f'{q.wartosc:.{q.miejsca}f}'), q.jednostka)
+             if q.miejsca else T("{0}: {1:.0f} {2} – poza zalecanym zakresem.").format(T(q.nazwa), q.wartosc, q.jednostka)
              for q in lista if not q.w_normie]
     if any(not q.w_normie for q in lista):
-        uwagi.append('Model nie spełnia wszystkich wstępnych kryteriów obliczeniowych. Nie przystępuj do oblotu; zmniejsz masę, dobierz napęd lub popraw geometrię i ponownie zweryfikuj konstrukcję.')
+        uwagi.append(T('Model nie spełnia wszystkich wstępnych kryteriów obliczeniowych. Nie przystępuj do oblotu; zmniejsz masę, dobierz napęd lub popraw geometrię i ponownie zweryfikuj konstrukcję.'))
     if ciezarek:
-        gdzie = 'w nosie' if x_ciezarka < w.x_docelowy else 'w ogonie'
-        uwagi.append(f'Samo przesuwanie akumulatora nie wystarczy: dodaj około {ciezarek:.0f} g ciężarka {gdzie}.')
+        gdzie = T('w nosie') if x_ciezarka < w.x_docelowy else T('w ogonie')
+        uwagi.append(T("Samo przesuwanie akumulatora nie wystarczy: dodaj około {0:.0f} g ciężarka {1}.").format(ciezarek, gdzie))
     return {
         'wyniki': [asdict(q) for q in lista],
         'srodek_mm': w.x_docelowy, 'srodek_od_natarcia_mm': w.x_docelowy - w.plat.natarcie(w.polszerokosc + 25),

@@ -7,6 +7,7 @@ import math
 import Part
 from .bryly import V, pudlo, walec, scal
 from .zestaw import Kupne
+from .jezyk import T
 
 
 def _pret(a, b, r):
@@ -20,7 +21,7 @@ def dodaj(w, k, bryla, kadlub, zestaw, naped):
     dol = min(w.zakres_z((x+dx)/w.l)[0] for dx in (-15, 15))
     szer = min(32., w.polszerokosc * 0.85)
     if szer < 20:
-        raise ValueError('Kadłub za wąski na siodło podwozia.')
+        raise ValueError(T('Kadłub za wąski na siodło podwozia.'))
     z_gorny = dol + 10
     z_rowka = dol - 5
     r_kola = 22.5
@@ -39,7 +40,7 @@ def dodaj(w, k, bryla, kadlub, zestaw, naped):
     # Od wewnątrz podkładka rozkłada docisk na większy obszar; dopasuj długość śrub po wydruku.
     wzmocnienie = pudlo(x-13, -szer/2, dol+3, 26, szer, 3).common(bryla).cut(kadlub).cut(otwory)
     if any(not s.isValid() or len(s.Solids) != 1 for s in (siodlo, nakladka, wzmocnienie)):
-        raise ValueError('Nie można dopasować siodła podwozia do tego kadłuba.')
+        raise ValueError(T('Nie można dopasować siodła podwozia do tego kadłuba.'))
     kadlub = kadlub.cut(otwory)
     for n, s in (('Siodło podwozia', siodlo), ('Nakładka podwozia', nakladka), ('Wzmocnienie podwozia', wzmocnienie)):
         zestaw.dodaj(n,s,druk='mocny',kolor=(.22,.25,.28),rozsun=(0,0,-0.16*w.h))
@@ -52,11 +53,11 @@ def dodaj(w, k, bryla, kadlub, zestaw, naped):
     drut = scal(odcinki)
     dl = sum((V(*a)-V(*b)).Length for a,b in zip(punkty,punkty[1:]))
     zestaw.kupne.append(Kupne(f'Drut stalowy sprężynowy Ø3 mm, ok. {math.ceil(dl)} mm',1,
-                               'wygnij goleń według widoku od przodu',drut,(0,0,-25),'Siodło podwozia',dl*math.pi*r*r*0.00785))
+                               T('wygnij goleń według widoku od przodu'),drut,(0,0,-25),'Siodło podwozia',dl*math.pi*r*r*0.00785))
     for znak in (-1,1):
         a = znak*y_kola-6
         kolo = walec(r_kola,12,x,a,z_osi).cut(walec(1.65,14,x,a-1,z_osi))
-        zestaw.kupne.append(Kupne('Koło lekkie Ø45×12 mm, otwór Ø3 mm',1,'zabezpiecz pierścieniem na osi',
+        zestaw.kupne.append(Kupne('Koło lekkie Ø45×12 mm, otwór Ø3 mm',1,T('zabezpiecz pierścieniem na osi'),
                                    kolo,(0,znak*25,0),'Siodło podwozia',11.))
     # Płoza jest stalowym drutem wklejonym w spód ogona; kończy się wyżej niż
     # główne koła, aby model stał pod kątem.
@@ -66,12 +67,12 @@ def dodaj(w, k, bryla, kadlub, zestaw, naped):
     a, b = (xt,0,zt+4), (xt+16,0,zt2)
     ploza = _pret(a,b,1.0)
     kadlub = kadlub.cut(_pret(a,b,1.15))
-    zestaw.kupne.append(Kupne('Płoza z drutu Ø2 mm',1,'wklej w otwór ogona',ploza,(0,0,-20),'Kadłub',
+    zestaw.kupne.append(Kupne('Płoza z drutu Ø2 mm',1,T('wklej w otwór ogona'),ploza,(0,0,-20),'Kadłub',
                                (V(*a)-V(*b)).Length*math.pi*.00785))
-    zestaw.kupne.append(Kupne('Śruba M3 z nakrętką i podkładką',2,'dobierz długość po pomiarze siodła'))
+    zestaw.kupne.append(Kupne('Śruba M3 z nakrętką i podkładką',2,T('dobierz długość po pomiarze siodła')))
     zestaw.krok(('Wzmocnienie podwozia','Kadłub','Siodło podwozia','Nakładka podwozia'),
-                'Wklej wewnętrzne wzmocnienie przed sklejeniem kadłuba. Ułóż drut w rowku siodła i zamknij nakładką. '
+                T('Wklej wewnętrzne wzmocnienie przed sklejeniem kadłuba. Ułóż drut w rowku siodła i zamknij nakładką. '
                 'Skręć całość dwiema śrubami M3. Załóż koła i zabezpiecz ich osie. Wklej płozę; sprawdź prześwit śmigła i '
-                'wytrzymałość połączeń w próbie naziemnej. Podwozie nie jest zweryfikowane obciążeniowo.')
-    zestaw.uwagi.append('Podwozie próbne: geometria montażowa, nie sprawdzono ugięcia drutu ani obciążeń przy lądowaniu.')
+                'wytrzymałość połączeń w próbie naziemnej. Podwozie nie jest zweryfikowane obciążeniowo.'))
+    zestaw.uwagi.append(T('Podwozie próbne: geometria montażowa, nie sprawdzono ugięcia drutu ani obciążeń przy lądowaniu.'))
     return kadlub, (x-16,x+16), (xt-5,xt+20)

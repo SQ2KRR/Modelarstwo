@@ -4,12 +4,19 @@ Moduł przechowuje dane, więc nie zależy od FreeCAD – bryły są tu tylko go
 """
 from dataclasses import dataclass, field
 
-__all__ = ['Czesc', 'Kupne', 'Krok', 'Zestaw', 'liczba']
+from .jezyk import przecinek
+
+__all__ = ['Czesc', 'Kupne', 'Krok', 'Zestaw', 'liczba', 'liczba_j']
 
 
 def liczba(x):
     """Zapis po polsku: przecinek i bez zbędnych zer."""
     return f'{x:.2f}'.rstrip('0').rstrip('.').replace('.', ',')
+
+
+def liczba_j(x):
+    """Liczba w zdaniu, ze znakiem dziesiętnym bieżącego języka. Nazwy części biorą `liczba`, bo są danymi."""
+    return przecinek(liczba(x).replace(',', '.'))
 
 
 @dataclass

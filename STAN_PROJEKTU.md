@@ -1,4 +1,8 @@
-# Stan projektu 3.2
+# Stan projektu 3.3
+
+## Wersja 3.3 (30.12.2026)
+
+Interfejs w trzech językach; bryły i pliki projektów bez zmian (schemat 7). Sprawdzono w FreeCAD 26.3 na Linuksie: testy projektu po polsku oraz panel, raport i instrukcję eksportu po angielsku i rosyjsku. Nie sprawdzono wydruku, Windows ani FreeCAD 1.1 w tej wersji.
 
 ## Wersja 3.1 (30.12.2026)
 

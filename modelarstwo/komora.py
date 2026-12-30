@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from . import fizyka
 from .wyposazenie import ODBIORNIK
+from .jezyk import T
 
 __all__ = ['Komora', 'Miejsce', 'SKORA', 'PLYTA', 'CZOLO', 'RAMKA', 'POLKA']
 
@@ -50,7 +51,7 @@ class Komora:
             y, dol, gora, _ = self.w.przekroj(i / 1000)
             if min(y, (gora - dol) / 2) >= NOS_MIN:
                 return i / 1000 * self.w.l
-        raise ValueError('Nos jest za wąski na silnik. Powiększ model latający.')
+        raise ValueError(T('Nos jest za wąski na silnik. Powiększ model latający.'))
 
     def _pokrywa(self):
         """(x od, x do, z) pokrywy; dzieli kadłub płaszczyzną poziomą na wysokości z."""

@@ -13,6 +13,7 @@ from ..uklad import PRETY
 from ..zestaw import Kupne, Zestaw, liczba
 from .jednoslad import Jednoslad, dodaj_kolo, luk, plyta_boczna, polowy, poprzeczka, rura
 from .tabor import Miara
+from ..jezyk import T
 
 __all__ = ['zbuduj', 'DLUGOSC']
 
@@ -154,23 +155,23 @@ def zbuduj(l, luz=0.15, os_mm=2.0):
         zestaw.dodaj(f'Wahacz {bok}', _wahacz(m, strona, rt, os), kolor=KOLORY['plyta'],
                      rozsun=(0, strona * m(700), 0))
     dodaj_kolo(m, J, zestaw, 'Koło tylne', XT, os, ('Korpus lewy', 'Korpus prawy', 'Wahacz lewy', 'Wahacz prawy'),
-               'Przyłóż ramiona wahacza do czopów ramy z obu stron, włóż między nie tylne koło i przesuń przez wszystko '
-               'pręt osi. Wahacz przyklej do czopów, a koło zostaw luźne.', KOLORY['kolo'])
+               T('Przyłóż ramiona wahacza do czopów ramy z obu stron, włóż między nie tylne koło i przesuń przez wszystko '
+               'pręt osi. Wahacz przyklej do czopów, a koło zostaw luźne.'), KOLORY['kolo'])
     for strona, bok in ((-1, 'lewa'), (1, 'prawa')):
         zestaw.dodaj(f'Goleń widelca {bok}', _golen(m, strona, os), kolor=KOLORY['plyta'],
                      rozsun=(-m(300), strona * m(700), 0))
     dlugosc = int(2 * m(PLYTA[1]) + 1)
-    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(os)} mm, odcinek {dlugosc} mm', 1, 'łączy widelec z główką ramy',
+    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(os)} mm, odcinek {dlugosc} mm', 1, T('łączy widelec z główką ramy'),
                               walec(os / 2, dlugosc, m(LACZNIK[0]), -dlugosc / 2, m(LACZNIK[1])), (-m(300), 0, 0), 'Goleń widelca'))
     dodaj_kolo(m, J, zestaw, 'Koło przednie', XP, os, ('Korpus lewy', 'Goleń widelca lewa', 'Goleń widelca prawa'),
-               'Przełóż pręt przez ucho w główce ramy i nasuń na niego obie golenie widelca. Włóż między nie przednie koło '
-               'i przesuń pręt osi.', KOLORY['kolo'])
+               T('Przełóż pręt przez ucho w główce ramy i nasuń na niego obie golenie widelca. Włóż między nie przednie koło '
+               'i przesuń pręt osi.'), KOLORY['kolo'])
     zestaw.dodaj('Błotnik przedni', luk(m, J, XP, R + 36, R + 58, PLYTA[0], 35, 150), kolor=KOLORY['rama'],
                  rozsun=(-m(350), 0, m(350)))
     zestaw.dodaj('Kierownica', _kierownica(m), kolor=KOLORY['rama'], rozsun=(-m(200), 0, m(450)))
     zestaw.krok(('Goleń widelca lewa', 'Goleń widelca prawa', 'Błotnik przedni', 'Kierownica'),
-                'Wklej między golenie przedni błotnik, a u góry półkę z kierownicą i reflektorem. Ustaw widelec równolegle '
-                'do główki ramy i sklej go z uchem.')
+                T('Wklej między golenie przedni błotnik, a u góry półkę z kierownicą i reflektorem. Ustaw widelec równolegle '
+                'do główki ramy i sklej go z uchem.'))
     zestaw.dodaj('Wydech', _wydech(m), kolor=KOLORY['chrom'], rozsun=(0, m(600), -m(150)))
-    zestaw.krok(('Korpus prawy', 'Wydech'), 'Przyklej kolano wydechu do prawego boku cylindra, tłumikiem do tyłu.')
+    zestaw.krok(('Korpus prawy', 'Wydech'), T('Przyklej kolano wydechu do prawego boku cylindra, tłumikiem do tyłu.'))
     return zestaw

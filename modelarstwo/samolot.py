@@ -16,7 +16,8 @@ from .bryly import V, elementy_profilu, plyta, pudlo, scal, superelipsa, walec
 from .ciecie import dodaj_kolki
 from .laczenie import polacz_kolkami
 from .uklad import PRETY, TYPY, Uklad
-from .zestaw import Czesc, Kupne, Zestaw, liczba
+from .zestaw import Czesc, Kupne, Zestaw, liczba, liczba_j
+from .jezyk import T
 
 __all__ = ['TYPY', 'KOLORY', 'strefy_kadluba', 'zbuduj', 'bryla_kadluba', 'skrzydlo', 'gniazdo_plata', 'usterzenie',
            'ciecie_kadluba', 'kopula', 'slad_kopuly', 'bryla_smigla']
@@ -121,11 +122,10 @@ def _skrzydla(w, kadlub, pret, zestaw):
         zestaw.dodaj(nazwa, s, kolor=KOLORY['plat'], rozsun=(0, znak * 0.22 * w.b, 0))
     kadlub = kadlub.cut(walec(d / 2 + w.luz, 2 * w.polszerokosc, x, -w.polszerokosc, z))
     dlugosc = int(2 * zasieg - 1)
-    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(d)} mm, odcinek {dlugosc} mm', 1, 'łączy skrzydła przez kadłub',
+    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(d)} mm, odcinek {dlugosc} mm', 1, T('łączy skrzydła przez kadłub'),
                               walec(d / 2, dlugosc, x, -dlugosc / 2, z), (0, 0, 0.45 * w.h), 'Skrzydło'))
     zestaw.krok(('Kadłub', 'Skrzydło lewe', 'Skrzydło prawe'),
-                f'Przełóż pręt Ø{liczba(d)}×{dlugosc} mm przez kadłub tak, by wystawał po równo z obu stron. '
-                'Nasuń skrzydła na pręt i wciśnij ich końce w gniazda. Sprawdź na sucho, potem wklej.')
+                T("Przełóż pręt Ø{0}×{1} mm przez kadłub tak, by wystawał po równo z obu stron. Nasuń skrzydła na pręt i wciśnij ich końce w gniazda. Sprawdź na sucho, potem wklej.").format(liczba_j(d), dlugosc))
     return kadlub
 
 
@@ -199,14 +199,13 @@ def _polacz_polowki(w, polowki, zestaw):
         zestaw.dodaj(f'Płat górny, połowa {strona}', _linie_plata(p, s, znak) if w.szczegoly else s,
                      kolor=KOLORY['plat'], rozsun=(0, 0, 0.75 * w.h))
     dlugosc = int(2 * zasieg - 1)
-    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(d)} mm, odcinek {dlugosc} mm', 1, 'łączy połowy płata górnego',
+    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(d)} mm, odcinek {dlugosc} mm', 1, T('łączy połowy płata górnego'),
                               walec(d / 2, dlugosc, x, -dlugosc / 2, z), (0, 0, 1.0 * w.h), 'Płat górny'))
     zestaw.krok([f'Wspornik {r} {s}' for r in ('środkowy', 'zewnętrzny') for s in ('lewy', 'prawy')],
-                'Wklej wsporniki: środkowe w grzbiet kadłuba, zewnętrzne w skrzydła. Zanim klej zwiąże, przyłóż '
-                'na sucho płat górny, żeby stanęły pod właściwym kątem.')
+                T('Wklej wsporniki: środkowe w grzbiet kadłuba, zewnętrzne w skrzydła. Zanim klej zwiąże, przyłóż '
+                'na sucho płat górny, żeby stanęły pod właściwym kątem.'))
     zestaw.krok(('Płat górny, połowa lewa', 'Płat górny, połowa prawa'),
-                f'Sklej połowy płata górnego na pręcie Ø{liczba(d)}×{dlugosc} mm. Po związaniu nałóż płat z góry na '
-                'cztery czopy i wklej.')
+                T("Sklej połowy płata górnego na pręcie Ø{0}×{1} mm. Po związaniu nałóż płat z góry na cztery czopy i wklej.").format(liczba_j(d), dlugosc))
 
 
 def _grubosc(p, y, u):
@@ -262,12 +261,12 @@ def _ogon(w, bryla, kadlub, zestaw):
         poziomy, pionowy = _linie_ogona(w, poziomy, pionowy)
     if poziomy:
         zestaw.dodaj('Statecznik poziomy', poziomy, kolor=KOLORY['ogon'], rozsun=(0.26 * w.l, 0, 0))
-        zestaw.krok(('Statecznik poziomy',), 'Wsuń statecznik poziomy od tyłu w poprzeczną szczelinę kadłuba, '
-                                             'aż prostokątny otwór trafi pod szczelinę w grzbiecie.')
+        zestaw.krok(('Statecznik poziomy',), T('Wsuń statecznik poziomy od tyłu w poprzeczną szczelinę kadłuba, '
+                                             'aż prostokątny otwór trafi pod szczelinę w grzbiecie.'))
     zestaw.dodaj('Statecznik pionowy', pionowy, kolor=KOLORY['ogon'], rozsun=(0, 0, 0.60 * w.h))
-    zestaw.krok(('Statecznik pionowy',), 'Włóż statecznik pionowy z góry. Jego wpust przechodzi przez statecznik '
-                                         'poziomy i go blokuje, więc klej wystarczy tutaj.' if poziomy else
-                'Wklej statecznik pionowy z góry w szczelinę grzbietu.')
+    zestaw.krok(('Statecznik pionowy',), T('Włóż statecznik pionowy z góry. Jego wpust przechodzi przez statecznik '
+                                         'poziomy i go blokuje, więc klej wystarczy tutaj.') if poziomy else
+                T('Wklej statecznik pionowy z góry w szczelinę grzbietu.'))
     return kadlub
 
 
@@ -336,11 +335,10 @@ def _podwozie(w, bryla, kadlub, pret, zestaw):
         zestaw.dodaj(nazwa, _kolo(m.r_kola, szer_kola, pret, w.luz, m.x, y, strona), rodzaj='Koło',
                      kolor=KOLORY['kola'], rozsun=(0, strona * 0.10 * w.b, w_dol))
     dlugosc = int(2 * (od + szer_kola) - 1)
-    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(pret)} mm, odcinek {dlugosc} mm', 1, 'oś kół podwozia',
+    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(pret)} mm, odcinek {dlugosc} mm', 1, T('oś kół podwozia'),
                               walec(pret / 2, dlugosc, m.x, -dlugosc / 2, m.r_kola), (0, 0, w_dol), 'Podwozie'))
     zestaw.krok(('Podwozie', 'Koło lewe', 'Koło prawe'),
-                f'Przełóż oś Ø{liczba(pret)}×{dlugosc} mm przez oba oczka podwozia i wklej na jej końce koła, '
-                'gładką stroną do środka. Oś ma się obracać w oczkach. Wklej podwozie we wpust pod kadłubem.')
+                T("Przełóż oś Ø{0}×{1} mm przez oba oczka podwozia i wklej na jej końce koła, gładką stroną do środka. Oś ma się obracać w oczkach. Wklej podwozie we wpust pod kadłubem.").format(liczba_j(pret), dlugosc))
     x0, luz = m.x - m.szer / 2, w.luz
     kadlub = kadlub.cut(pudlo(x0 - luz, -m.a - luz, m.dol - 1, m.szer + 2 * luz, 2 * (m.a + luz), m.wpust + 1.3))
     return kadlub, (x0 - 1.5, x0 + m.szer + 1.5)
@@ -406,11 +404,10 @@ def _smiglo_na(w, bryla, punkt, rn, promien, pret, zestaw, strona=''):
     zestaw.dodaj(nazwy[1], kolpak, rodzaj='Kołpak śmigła', kolor=KOLORY['kadlub'], rozsun=(-0.20 * w.l, bok, 0))
 
     dlugosc = int(w_nosie + grubosc + 0.8 + w_kolpaku - 0.6)
-    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(d)} mm, odcinek {dlugosc} mm', 1, 'oś śmigła',
+    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(d)} mm, odcinek {dlugosc} mm', 1, T('oś śmigła'),
                               walec(d / 2, dlugosc, x + w_nosie - 0.3 - dlugosc, y, z, (1, 0, 0)),
                               (-0.15 * w.l, bok, 0), nazwy[0]))
-    zestaw.krok(nazwy, f'Wklej oś Ø{liczba(d)}×{dlugosc} mm w nos {"gondoli" if strona else "kadłuba"}, nałóż śmigło bez '
-                       'kleju i wklej kołpak na koniec osi. Zostaw śmigłu pół milimetra luzu, żeby się obracało.')
+    zestaw.krok(nazwy, T("Wklej oś Ø{0}×{1} mm w nos {2}, nałóż śmigło bez kleju i wklej kołpak na koniec osi. Zostaw śmigłu pół milimetra luzu, żeby się obracało.").format(liczba_j(d), dlugosc, "gondoli" if strona else T("kadłuba")))
     return bryla.cut(walec(otwor, w_nosie + 1, x - 1, y, z, (1, 0, 0))), (-1, w_nosie + 1.5)
 
 
@@ -428,8 +425,8 @@ def _gondole(w, pret, zestaw):
         gondola.translate(V(x0, srodek, z))
         gondola = gondola.cut(Part.makeLoft([_przekroj(p, srodek + s * (r + 2), luz=w.luz) for s in (-1, 1)], True, True))
         nazwa = f'Gondola {"lewa" if znak < 0 else "prawa"}'
-        zestaw.krok((nazwa,), 'Nasuń gondolę na skrzydło od strony końcówki, aż oprze się na zbieżności. Sprawdź, czy '
-                              'obie są w tej samej odległości od kadłuba, i wklej.')
+        zestaw.krok((nazwa,), T('Nasuń gondolę na skrzydło od strony końcówki, aż oprze się na zbieżności. Sprawdź, czy '
+                              'obie są w tej samej odległości od kadłuba, i wklej.'))
         gondola, _ = _smiglo_na(w, gondola, (x0, srodek, z), 0.62 * r, promien, pret, zestaw, strona)
         zestaw.dodaj(nazwa, gondola, kolor=KOLORY['kadlub'], rozsun=(0, znak * (p.polowa - y + 2 * r), 0))
 
@@ -465,7 +462,7 @@ def _kabina(w, kadlub, zestaw):
     kadlub, oslona, kolki, srednica = polacz_kolkami(kadlub, oslona, 2, z, 3.0, w.luz)
     zestaw.dodaj('Osłona kabiny', oslona, kolor=KOLORY['szyba'], rozsun=(0, 0, 0.45 * w.hk))
     nazwy = dodaj_kolki(zestaw, [(k, srednica) for k in kolki], (0, 0, 0.22 * w.hk))
-    zestaw.krok((*nazwy, 'Osłona kabiny'), 'Pomaluj wnętrze wgłębienia, włóż kołki i wklej osłonę kabiny z góry.')
+    zestaw.krok((*nazwy, 'Osłona kabiny'), T('Pomaluj wnętrze wgłębienia, włóż kołki i wklej osłonę kabiny z góry.'))
     return kadlub, (od * w.l - 1.5, do * w.l + 1.5)
 
 
@@ -484,10 +481,9 @@ def _podstawka(w, kadlub, pret, zestaw):
     stopa = scal([stopa, tuleja]).cut(walec(ro, g + 8, x, 0, spod + 1.2, (0, 0, 1)))
     zestaw.dodaj('Podstawka', stopa, kolor=KOLORY['drobne'], rozsun=(0, 0, -0.6 * w.h))
     dlugosc = int(dol + glebokosc - 0.5 - (spod + 1.2))
-    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(pret)} mm, odcinek {dlugosc} mm', 1, 'słupek podstawki',
+    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(pret)} mm, odcinek {dlugosc} mm', 1, T('słupek podstawki'),
                               walec(pret / 2, dlugosc, x, 0, spod + 1.3, (0, 0, 1)), (0, 0, -0.3 * w.h), 'Podstawka'))
-    zestaw.krok(('Podstawka',), f'Wklej słupek Ø{liczba(pret)}×{dlugosc} mm w podstawkę. Model nakłada się na niego '
-                                'bez kleju otworem w brzuchu.')
+    zestaw.krok(('Podstawka',), T("Wklej słupek Ø{0}×{1} mm w podstawkę. Model nakłada się na niego bez kleju otworem w brzuchu.").format(liczba_j(pret), dlugosc))
     return kadlub, (x - ro - 1.5, x + ro + 1.5)
 
 
@@ -518,7 +514,7 @@ def zbuduj(nazwa_typu, l, b, h, pret=3.0, luz=0.15, szczegoly=True):
     dzwigar = _pret(w, w.plat, 0.18)
     d = dzwigar[0]
     if d < pret - 1e-6:
-        zestaw.uwagi.append(f'Pręt Ø{liczba(pret)} mm jest za gruby do tego skrzydła, użyto Ø{liczba(d)} mm.')
+        zestaw.uwagi.append(T("Pręt Ø{0} mm jest za gruby do tego skrzydła, użyto Ø{1} mm.").format(liczba_j(pret), liczba_j(d)))
     bryla = bryla_kadluba(w)
     kadlub = _okna(w, bryla) if w.typ.okna and szczegoly else bryla
     kadlub = _skrzydla(w, kadlub, dzwigar, zestaw)

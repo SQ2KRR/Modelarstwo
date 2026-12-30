@@ -1,7 +1,8 @@
 """Kontrolki z podpowiedzią, wspólne dla panelu i okien pomocniczych."""
 from PySide import QtCore, QtWidgets
-
 from .podpowiedzi import PODPOWIEDZI
+
+from ..jezyk import jezyk, klasa_listy
 
 __all__ = ['opisz', 'Liczba', 'Lista', 'przycisk', 'pole_wyboru']
 
@@ -19,8 +20,8 @@ class Liczba(QtWidgets.QDoubleSpinBox):
 
     def __init__(self, klucz, od, do, wartosc, jednostka=' mm', miejsca=1, krok=1.0):
         super().__init__()
-        # Przecinek dziesiętny niezależnie od języka FreeCAD, jak w reszcie panelu.
-        self.setLocale(QtCore.QLocale('pl_PL'))
+        # Znak dziesiętny według języka dodatku, nie FreeCAD, jak w reszcie panelu.
+        self.setLocale(QtCore.QLocale('en_US' if jezyk() == 'en' else 'pl_PL'))
         self.setRange(od, do)
         self.setDecimals(miejsca)
         self.setSingleStep(krok)
@@ -36,7 +37,7 @@ class Liczba(QtWidgets.QDoubleSpinBox):
             zdarzenie.ignore()
 
 
-class Lista(QtWidgets.QComboBox):
+class Lista(klasa_listy()):
     def __init__(self, klucz, pozycje):
         super().__init__()
         self.addItems(pozycje)

@@ -3,6 +3,7 @@ import math
 
 from ..bryly import V, plyta, pudlo, scal, walec, zaokraglij
 from .tabor import Lok, Miara, lampa, wneka, zloz
+from ..jezyk import T
 
 __all__ = ['zbuduj', 'LOK']
 
@@ -133,6 +134,6 @@ def zbuduj(l, luz=0.15, toczny=False, kolo_mm=0.0, os_mm=2.0):
     """Zestaw EU07 o długości l ze zderzakami."""
     m = Miara(l / DLUGOSC, luz)
     dodatki = [(f'Pantograf {i + 1}', _pantograf(m, m(x)), (0, 0, 1.3 * m(LOK.pomost)),
-                'Wklej pantograf kołkiem w otwór w dachu, ślizgaczem w poprzek lokomotywy.')
+                T('Wklej pantograf kołkiem w otwór w dachu, ślizgaczem w poprzek lokomotywy.'))
                for i, x in enumerate(PANTOGRAFY)]
     return zloz(m, LOK, nadwozie(m), dodatki, toczny, kolo_mm, os_mm)

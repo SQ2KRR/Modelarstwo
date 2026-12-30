@@ -6,6 +6,7 @@ fizycznie posiadanego podzespołu.
 """
 from dataclasses import dataclass
 import math
+from .jezyk import T
 
 __all__ = ['Podzespol', 'PRESETY', 'sprawdz_zestaw']
 
@@ -21,18 +22,18 @@ class Podzespol:
 
     def __post_init__(self):
         if not self.nazwa.strip():
-            raise ValueError('Nazwa podzespołu nie może być pusta.')
+            raise ValueError(T('Nazwa podzespołu nie może być pusta.'))
         wymiary = (self.dlugosc, self.szerokosc, self.wysokosc)
         if any((not math.isfinite(v)) or v <= 0 for v in wymiary):
-            raise ValueError(f'Wymiary muszą być dodatnie i skończone: {wymiary}')
+            raise ValueError(T("Wymiary muszą być dodatnie i skończone: {0}").format(wymiary))
         if (not math.isfinite(self.masa_g)) or self.masa_g <= 0:
-            raise ValueError('Masa musi być dodatnia i skończona.')
+            raise ValueError(T('Masa musi być dodatnia i skończona.'))
 
     def miesci_sie(self, przestrzen, luz=0.5):
         if len(przestrzen) != 3:
-            raise ValueError('Przestrzeń musi być trójwymiarowa.')
+            raise ValueError(T('Przestrzeń musi być trójwymiarowa.'))
         if not math.isfinite(luz) or luz < 0 or any(not math.isfinite(v) or v<=0 for v in przestrzen):
-            raise ValueError('Luz musi być nieujemny.')
+            raise ValueError(T('Luz musi być nieujemny.'))
         return all(
             a + 2 * luz <= b
             for a, b in zip((self.dlugosc, self.szerokosc, self.wysokosc), przestrzen)
@@ -69,18 +70,18 @@ def sprawdz_zestaw(zestaw, przestrzen):
     for nazwa, elem in zestaw.items():
         if isinstance(elem, str):
             if elem not in PRESETY:
-                raport.append(f'BRAK: {nazwa} ({elem}) nie ma w PRESETY')
+                raport.append(T("BRAK: {0} ({1}) nie ma w PRESETY").format(nazwa, elem))
                 ok = False
                 continue
             d, s, w, m, kat = PRESETY[elem]
             elem = Podzespol(nazwa, d, s, w, m, kat)
         if nazwa not in przestrzen:
-            raport.append(f'BRAK: {nazwa} (brak przestrzeni)')
+            raport.append(T("BRAK: {0} (brak przestrzeni)").format(nazwa))
             ok = False
             continue
         if elem.miesci_sie(przestrzen[nazwa]):
             raport.append(f'OK: {nazwa} ({elem.dlugosc}×{elem.szerokosc}×{elem.wysokosc})')
         else:
-            raport.append(f'ZA DUŻY: {nazwa} ({elem.dlugosc}×{elem.szerokosc}×{elem.wysokosc}) w {przestrzen[nazwa]}')
+            raport.append(T("ZA DUŻY: {0} ({1}×{2}×{3}) w {4}").format(nazwa, elem.dlugosc, elem.szerokosc, elem.wysokosc, przestrzen[nazwa]))
             ok = False
     return ok, raport

@@ -19,7 +19,8 @@ from .samolot import KOLORY, bryla_kadluba, bryla_smigla, gniazdo_plata, kopula,
 from .stery import OBOK, Punkt, dodaj_dzwignie, dodaj_popychacz, dodaj_serwo, otwor_dzwigni, uklad_serwa
 from .uklad import Uklad
 from .wyposazenie import Komplet, MAGNES, SERWO, SERWO_CIENKIE
-from .zestaw import Czesc, Kupne, Zestaw, liczba
+from .zestaw import Czesc, Kupne, Zestaw, liczba, liczba_j
+from .jezyk import T
 
 __all__ = ['zbuduj', 'osie_sterow']
 
@@ -80,10 +81,10 @@ def _nos(w, k, kadlub, zestaw, naped):
     zestaw.dodaj('Płyta silnika', plyta_, kolor=KOLORY['drobne'], rozsun=(-0.10 * w.l, 0, 0), druk='mocny')
     zestaw.dodaj('Ramka silnika', _ramka(w, k).cut(wspolne), kolor=KOLORY['drobne'], rozsun=(0.05 * w.l, 0, 0), druk='mocny')
     zestaw.krok(('Kadłub', 'Ramka silnika', 'Płyta silnika'),
-                'Wklej ramkę od środka komory na przednią ściankę. Rozkłada ona docisk śrub, bo lekkie PLA samo by się wgniotło. '
+                T('Wklej ramkę od środka komory na przednią ściankę. Rozkłada ona docisk śrub, bo lekkie PLA samo by się wgniotło. '
                 'Dobierz długość czterech śrub M3 do rzeczywistej głębokości gwintu silnika i grubości płyty; nie mogą dotknąć uzwojeń. Przełóż przewody przez dolny otwór i '
                 'skręć płytę, kadłub i ramkę czterema śrubami M3×20. Jeśli w locie model zadziera na gazie, podłóż pod górne '
-                'śruby podkładkę 1 mm.')
+                'śruby podkładkę 1 mm.'))
     return kadlub
 
 
@@ -102,12 +103,12 @@ def _silnik(w, k, naped, zestaw):
     smiglo = bryla_smigla(9.0, naped.smiglo_mm / 2, grubosc, 2.5)
     smiglo.translate(V(k.x_lica - e.wymiary[2] - grubosc - 1, 0, z))
     zestaw.kupne += [
-        Kupne(e.nazwa, 1, 'napęd', walec(e.wymiary[0] / 2, e.wymiary[2], k.x_lica - e.wymiary[2], 0, z, (1, 0, 0)),
+        Kupne(e.nazwa, 1, T('napęd'), walec(e.wymiary[0] / 2, e.wymiary[2], k.x_lica - e.wymiary[2], 0, z, (1, 0, 0)),
               (-0.20 * w.l, 0, 0), 'Płyta silnika', e.masa_g),
-        Kupne(f'{naped.smiglo} z piastą', 1, 'napęd; przy lądowaniu na brzuchu rozważ zgodne śmigło składane',
+        Kupne(f'{naped.smiglo} z piastą', 1, T('napęd; przy lądowaniu na brzuchu rozważ zgodne śmigło składane'),
               smiglo, (-0.30 * w.l, 0, 0), 'Płyta silnika', naped.masa_smigla_g),
-        Kupne('Śruba M3, długość po pomiarze', 4, 'silnik do płyty; sprawdź głębokość gwintu'),
-        Kupne('Śruba M3×20 z nakrętką i podkładką', 4, 'płyta silnika do kadłuba, nakrętki od środka komory')]
+        Kupne('Śruba M3, długość po pomiarze', 4, T('silnik do płyty; sprawdź głębokość gwintu')),
+        Kupne('Śruba M3×20 z nakrętką i podkładką', 4, T('płyta silnika do kadłuba, nakrętki od środka komory'))]
 
 
 # --- komora, pokrywa i magnesy ------------------------------------------------
@@ -173,12 +174,12 @@ def _pokrywa(w, k, bryla, kadlub, zestaw):
         gniazda = [walec(r + 0.1, wys + 0.15, x, y, zz, (0, 0, 1)) for zz in (z - wys - 0.1, z - 0.05)]
         kadlub, pokrywa = kadlub.cut(gniazda[0]), pokrywa.cut(gniazda[1])
         for zz, przy, dz in ((z - wys - 0.05, 'Kadłub', 0), (z + 0.05, 'Pokrywa', 0.35 * w.hk)):
-            zestaw.kupne.append(Kupne(MAGNES.nazwa, 1, 'trzyma pokrywę',
+            zestaw.kupne.append(Kupne(MAGNES.nazwa, 1, T('trzyma pokrywę'),
                                       walec(r, wys, x, y, zz, (0, 0, 1)), (0, 0, dz), przy, MAGNES.masa_g))
     zestaw.dodaj('Pokrywa', pokrywa, kolor=KOLORY['szyba'] if w.typ.kabina else KOLORY['kadlub'],
                  rozsun=(0, 0, 0.35 * w.hk), druk='plaski', pion=2)
-    zestaw.krok(('Pokrywa',), 'Wklej magnesy w kadłub i pokrywę. Zanim klej zwiąże, sprawdź każdą parę: mają się '
-                              'przyciągać. Pokrywę zdejmujesz do góry; na czas lotu zabezpiecz ją paskiem taśmy.')
+    zestaw.krok(('Pokrywa',), T('Wklej magnesy w kadłub i pokrywę. Zanim klej zwiąże, sprawdź każdą parę: mają się '
+                              'przyciągać. Pokrywę zdejmujesz do góry; na czas lotu zabezpiecz ją paskiem taśmy.'))
     return kadlub
 
 
@@ -189,7 +190,7 @@ def _dzwigar(w, masa):
     rura = fizyka.dobierz_rure(masa, w.b)
     d, x, z, zasieg = w.plat.dobierz_pret(rura[0], 0.45 * w.plat.polowa, 0.72 * w.plat.polowa)
     if d < rura[0]:
-        raise ValueError(f'Skrzydło jest za cienkie na rurę Ø{liczba(rura[0])} mm. Powiększ model latający.')
+        raise ValueError(T("Skrzydło jest za cienkie na rurę Ø{0} mm. Powiększ model latający.").format(liczba_j(rura[0])))
     return rura, x, z, zasieg
 
 
@@ -224,7 +225,7 @@ def _kieszen_serwa(w, y, x_pret, r_pret, serwo=SERWO):
             spod, gora = max(n[0] for n in narozniki) + 0.4, min(n[1] for n in narozniki)
             if spod + g + 0.6 + 1.0 <= gora:
                 return _Kieszen(s, x, y, spod, x - strona * (dl / 2 - KANAL - 0.5))
-    raise ValueError('Skrzydło jest za cienkie na serwo. Powiększ model latający.')
+    raise ValueError(T('Skrzydło jest za cienkie na serwo. Powiększ model latający.'))
 
 
 def _wybrania_serwa(p, q, znak):
@@ -292,9 +293,9 @@ def _skrzydlo(w, dzwigar, kieszen, znak, zestaw, konstrukcja="skorupa", poszycie
         skrzydlo_, masa, pole, srodek = odchudz_skrzydlo(w, skrzydlo_, dzwigar, kieszen, znak, ya, yb, poszycie_g_m2)
         druk = 'hybryda'
         zestaw.kupne.append(Kupne(f'Poszycie papierowe {_strona(znak).lower()} ({pole:.3f} m²)',
-                                  1, 'oklej obie strony otworów, zachowując profil', masa_g=masa, x_masy=srodek))
-        zestaw.krok((_strona(znak),), 'Połącz segmenty na rurze, następnie oklej otwarte pola papierem modelarskim po obu stronach. '
-                    'Sprawdź sztywność, masę i odkształcenia; konstrukcja do prób naziemnych.')
+                                  1, T('oklej obie strony otworów, zachowując profil'), masa_g=masa, x_masy=srodek))
+        zestaw.krok((_strona(znak),), T('Połącz segmenty na rurze, następnie oklej otwarte pola papierem modelarskim po obu stronach. '
+                    'Sprawdź sztywność, masę i odkształcenia; konstrukcja do prób naziemnych.'))
     zestaw.dodaj(_strona(znak), skrzydlo_, kolor=KOLORY['plat'], rozsun=(0, znak * 0.22 * w.b, 0), druk=druk, pion=1,
                  strefy={1: [tuple(sorted(zajete))]})
     return cale.common(_forma_lotki(p, ya, yb, znak, SKOS, SZPARA))
@@ -350,16 +351,12 @@ def _opisz_skrzydla(w, dzwigar, zestaw):
     masa = math.pi / 4 * (zew ** 2 - wew ** 2) * dlugosc * 1.55e-3       # g; gęstość laminatu 1,55 g/cm³
     rura = walec(zew / 2, dlugosc, x, -dlugosc / 2, z).cut(walec(wew / 2, dlugosc, x, -dlugosc / 2, z))
     nazwa = f'Rura węglowa Ø{liczba(zew)}/{liczba(wew)} mm, odcinek {dlugosc} mm'
-    zestaw.kupne.append(Kupne(nazwa, 1, 'dźwigar skrzydła', rura, (0, 0, 0.45 * w.hk), 'Skrzydło', masa))
+    zestaw.kupne.append(Kupne(nazwa, 1, T('dźwigar skrzydła'), rura, (0, 0, 0.45 * w.hk), 'Skrzydło', masa))
     lotki, skrzydla = [_nazwa_lotki(w, s) for s in (-1, 1)], [_strona(s) for s in (-1, 1)]
     zestaw.krok(skrzydla + [f'Dźwignia, {n.lower()}' for n in lotki] + lotki,
-                f'Wklej serwa w kieszenie, a przewody wyprowadź kanałem do nasady skrzydła. Wklej dźwignie w stery i przyklej '
-                f'{"lotki" if w.typ.vh else "sterolotki"} taśmą zawiasową wzdłuż całej górnej krawędzi, ze szczeliną '
-                'pół milimetra. Ścięty przód ma być od spodu.')
+                T("Wklej serwa w kieszenie, a przewody wyprowadź kanałem do nasady skrzydła. Wklej dźwignie w stery i przyklej {0} taśmą zawiasową wzdłuż całej górnej krawędzi, ze szczeliną pół milimetra. Ścięty przód ma być od spodu.").format("lotki" if w.typ.vh else "sterolotki"))
     zestaw.krok(['Kadłub'] + skrzydla,
-                f'Przełóż rurę Ø{liczba(zew)}×{dlugosc} mm przez kadłub, tak by wystawała po równo. Wsuń przewody serw przez otwór '
-                'między gniazdami do komory i nasuń skrzydła, aż wejdą w gniazda. Do transportu zostaw je bez kleju, a przed lotem '
-                'oklej styk z kadłubem taśmą dookoła.')
+                T("Przełóż rurę Ø{0}×{1} mm przez kadłub, tak by wystawała po równo. Wsuń przewody serw przez otwór między gniazdami do komory i nasuń skrzydła, aż wejdą w gniazda. Do transportu zostaw je bez kleju, a przed lotem oklej styk z kadłubem taśmą dookoła.").format(liczba_j(zew), dlugosc))
 
 
 # --- usterzenie ---------------------------------------------------------------------
@@ -376,7 +373,7 @@ def _usterzenie(w, bryla, kadlub, zestaw):
     kadlub, poziomy, pionowy = usterzenie(w, bryla, kadlub)
     if poziomy is None:
         zestaw.dodaj('Statecznik pionowy', pionowy, kolor=KOLORY['ogon'], rozsun=(0, 0, 0.6 * w.h), druk='plaski', pion=1)
-        zestaw.krok(('Statecznik pionowy',), 'Wklej statecznik pionowy w szczelinę grzbietu, dokładnie w pionie.')
+        zestaw.krok(('Statecznik pionowy',), T('Wklej statecznik pionowy w szczelinę grzbietu, dokładnie w pionie.'))
         return kadlub
     x = o.zawias
     przed = pudlo(-1, -w.b, 0, x + 1, 2 * w.b, 2 * w.h)
@@ -405,14 +402,14 @@ def _stery_ogona(w, wysokosci, kierunku, zestaw):
 
 def _opisz_usterzenie(zestaw):
     zestaw.krok(('Statecznik poziomy',),
-                'Wsuń statecznik poziomy od tyłu w szczelinę kadłuba i wklej w niego pręt Ø3 mm, od prawej strony. Wklej serwa w '
-                'boki kadłuba, a ich przewody wyprowadź kanałem do komory.')
+                T('Wsuń statecznik poziomy od tyłu w szczelinę kadłuba i wklej w niego pręt Ø3 mm, od prawej strony. Wklej serwa w '
+                'boki kadłuba, a ich przewody wyprowadź kanałem do komory.'))
     zestaw.krok(('Statecznik pionowy',),
-                'Zablokuj całość wpustem statecznika pionowego. Zanim klej zwiąże, spójrz od tyłu: statecznik poziomy ma być '
-                'równoległy do skrzydeł, a pionowy do nich prostopadły.')
+                T('Zablokuj całość wpustem statecznika pionowego. Zanim klej zwiąże, spójrz od tyłu: statecznik poziomy ma być '
+                'równoległy do skrzydeł, a pionowy do nich prostopadły.'))
     zestaw.krok(('Dźwignia, ster wysokości', 'Dźwignia, ster kierunku', 'Ster wysokości', 'Ster kierunku'),
-                'Wklej dźwignie, a w ster wysokości pręt Ø2 mm. Ster wysokości przyklej taśmą zawiasową do górnej krawędzi '
-                'statecznika, a ster kierunku do jego lewej strony. Oba mają się wychylać swobodnie w obie strony.')
+                T('Wklej dźwignie, a w ster wysokości pręt Ø2 mm. Ster wysokości przyklej taśmą zawiasową do górnej krawędzi '
+                'statecznika, a ster kierunku do jego lewej strony. Oba mają się wychylać swobodnie w obie strony.'))
 
 
 def _dzwignie_ogona(w):
@@ -447,7 +444,7 @@ def _prety_ogona(w, poziomy, wysokosci, zestaw):
         dl = int(1.5 * o.polrozpietosc)
         # Otwór otwarty tylko z prawej strony: pręt wsuwa się po sklejeniu segmentów i nie wypada z lewej.
         wynik.append(bryla.cut(walec(d / 2 + 0.15, dl / 2 + o.polrozpietosc + 1, x, -dl / 2 - 0.3, o.z)))
-        zestaw.kupne.append(Kupne(f'Pręt węglowy Ø{liczba(d)} mm, odcinek {dl} mm', 1, 'usztywnia usterzenie',
+        zestaw.kupne.append(Kupne(f'Pręt węglowy Ø{liczba(d)} mm, odcinek {dl} mm', 1, T('usztywnia usterzenie'),
                                   walec(d / 2, dl, x, -dl / 2, o.z), (dx * w.l, 0, 0), nazwa,
                                   math.pi / 4 * d * d * dl * 1.55e-3))
     return wynik
@@ -463,7 +460,7 @@ def _serwa_ogona(w, k, kadlub, zestaw, s):
     for x, znak, ster in ((x1, -1, 'Ster wysokości'), (x2, 1, 'Ster kierunku')):
         bok = min(w.polszerokosc_w((x + dx) / w.l, z + dz) for dx in (-s.uszy / 2, s.uszy / 2) for dz in (-g / 2, g / 2))
         if 2 * bok < s.nad_uszami + 6:
-            raise ValueError('Kadłub za skrzydłem jest za wąski na serwa. Powiększ model latający.')
+            raise ValueError(T('Kadłub za skrzydłem jest za wąski na serwa. Powiększ model latający.'))
         polozenie = uklad_serwa((x, znak * (bok - s.nad_uszami), z), (1, 0, 0), (0, znak, 0))
         kieszen = scal([pudlo(-a / 2 - 0.3, -g / 2 - 0.3, -5, a + 0.6, g + 0.6, 60),
                         pudlo(-s.uszy / 2 - 0.4, -g / 2 - 0.3, s.pod_uszami, s.uszy + 0.8, g + 0.6, 60)])
@@ -516,7 +513,7 @@ def _dobierz_naped(w, k, masy, komplet):
         if wynik:
             proby.append((*wynik, naped, klucz))
     if not proby:
-        raise ValueError('W kadłubie nie ma miejsca na akumulator, regulator i odbiornik. Powiększ model latający.')
+        raise ValueError(T('W kadłubie nie ma miejsca na akumulator, regulator i odbiornik. Powiększ model latający.'))
     dobre = [p for p in proby if p[0] <= analiza.dopuszczalna_odchylka(w)]
     _, miejsca, naped, klucz = dobre[0] if dobre else min(proby, key=lambda p: p[0])
     return naped, miejsca, klucz
@@ -537,10 +534,10 @@ def _wyposazenie(w, k, zestaw, komplet):
 def _drobne(w, zestaw):
     """Rzeczy bez bryły: przedłużacze, taśma, nadajnik."""
     zestaw.kupne += [
-        Kupne('Przedłużacz serwa, co najmniej 30 cm', 4 if w.typ.vh else 2, 'od serwa do odbiornika'),
-        Kupne('Taśma zawiasowa do modeli, około 20 mm szeroka', 1, 'zawiasy sterów i styk skrzydeł z kadłubem'),
-        Kupne('Taśma rzepowa, 20 cm', 1, 'mocuje akumulator i pozwala go przesuwać'),
-        Kupne('Nadajnik i ładowarka do LiPo', 1, 'potrzebne, jeśli jeszcze ich nie masz')]
+        Kupne('Przedłużacz serwa, co najmniej 30 cm', 4 if w.typ.vh else 2, T('od serwa do odbiornika')),
+        Kupne('Taśma zawiasowa do modeli, około 20 mm szeroka', 1, T('zawiasy sterów i styk skrzydeł z kadłubem')),
+        Kupne('Taśma rzepowa, 20 cm', 1, T('mocuje akumulator i pozwala go przesuwać')),
+        Kupne('Nadajnik i ładowarka do LiPo', 1, T('potrzebne, jeśli jeszcze ich nie masz'))]
 
 
 def _gornoplat(w):
@@ -580,7 +577,7 @@ def zbuduj(nazwa_typu, l, b, h, luz=0.2, klucz="auto", konstrukcja="skorupa", po
     """Zestaw części modelu latającego razem z obliczeniami w polu lot."""
     komplet = komplet or Komplet(klucz)
     if nazwa_typu not in {katalog.MODELE[n][1] for n in katalog.LATAJACE}:
-        raise ValueError('Ten model jest tylko wystawowy: jego odmiany latającej jeszcze nie opracowano.')
+        raise ValueError(T('Ten model jest tylko wystawowy: jego odmiany latającej jeszcze nie opracowano.'))
     w = Uklad(nazwa_typu, l, b, h, luz=luz, szczegoly=False, latajacy=True, natarcie_procent=natarcie_procent)
     k, bryla, zestaw = Komora(w), bryla_kadluba(w), Zestaw()
     dzwigar = _dzwigar(w, OBCIAZENIE * w.pole_platow)
@@ -613,9 +610,9 @@ def zbuduj(nazwa_typu, l, b, h, luz=0.2, klucz="auto", konstrukcja="skorupa", po
     if naped.uwaga:
         zestaw.uwagi.append(naped.uwaga)
     if konstrukcja == 'kanaly':
-        zestaw.uwagi.append('Kanały i żebra podłużne w skrzydle są eksperymentalne. Sprawdź podgląd ścieżek, mosty i wytrzymałość połączeń; nie określono wytrzymałości poszycia.')
+        zestaw.uwagi.append(T('Kanały i żebra podłużne w skrzydle są eksperymentalne. Sprawdź podgląd ścieżek, mosty i wytrzymałość połączeń; nie określono wytrzymałości poszycia.'))
     if konstrukcja == 'hybryda':
-        zestaw.uwagi.append('Skrzydło hybrydowe jest eksperymentalne; sztywność poszycia i podpory druku nie zostały sprawdzone fizycznie.')
+        zestaw.uwagi.append(T('Skrzydło hybrydowe jest eksperymentalne; sztywność poszycia i podpory druku nie zostały sprawdzone fizycznie.'))
     zestaw.uwagi += zestaw.lot['uwagi']
     return zestaw
 

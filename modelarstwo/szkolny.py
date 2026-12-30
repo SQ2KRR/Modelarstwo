@@ -14,6 +14,7 @@ from .samolot import KOLORY
 from .uklad_szkolny import UkladSzkolny, WZNIOS_STOPNIE
 from .wyposazenie import Komplet
 from .zestaw import Zestaw, Kupne
+from .jezyk import T, Tn
 
 SCIANKA_POD = .9
 SCIANKA_BELKI = .85
@@ -32,7 +33,7 @@ def _odcinki(a,b,limit):
 
 def _dodaj(z,n,s,druk,pion=None,rozsun=(0,0,0),kolor=None):
     if not s.isValid() or len(s.Solids)!=1 or s.Volume<=0:
-        raise ValueError(f'Niepoprawna pojedyncza bryła: {n}.')
+        raise ValueError(T("Niepoprawna pojedyncza bryła: {0}.").format(n))
     z.dodaj(n,s,druk=druk,pion=pion,rozsun=rozsun,kolor=kolor or KOLORY['plat'])
     return n
 
@@ -56,7 +57,7 @@ def _profil(w,grubosc=0.):
             dol.append((t*w.c,d*w.c+dd))
             gora.append((t*w.c,g*w.c-dg))
     if len(dol)<15:
-        raise ValueError('Poszycie jest zbyt grube dla tego profilu.')
+        raise ValueError(T('Poszycie jest zbyt grube dla tego profilu.'))
     return gora+dol[::-1]
 
 def _face(p,x,y,z):
@@ -74,7 +75,7 @@ def _wing(w,z,podzial,pole,g,luz,druk,mocny=None,lotki=False,serwo=None):
     for znak,strona in ((-1,'lewe'),(1,'prawe')):
         limit=pole[2]-2 if podzial else w.b
         if podzial and w.c>max(pole[:2])-1:
-            raise ValueError('Cięciwa skrzydła nie mieści się na stole. Zmniejsz długość modelu lub wybierz większą drukarkę.')
+            raise ValueError(T('Cięciwa skrzydła nie mieści się na stole. Zmniejsz długość modelu lub wybierz większą drukarkę.'))
         for i,(a,b) in enumerate(_odcinki(0,w.b/2,limit),1):
             dl=b-a; y=znak*a; zz=zg+a*w.skos
             dV=V(0,znak*dl,dl*w.skos)
@@ -116,16 +117,16 @@ def _wing(w,z,podzial,pole,g,luz,druk,mocny=None,lotki=False,serwo=None):
         ro,ri=RURA_WEGLOWA[0]/2,RURA_WEGLOWA[1]/2
         rura=_linia(od,do,ro).cut(_linia(od,do,ri))
         dl=(V(*do)-V(*od)).Length
-        z.kupne.append(Kupne(f'Rura węglowa Ø8/6 mm, ok. {dl:.0f} mm',1,'dźwigar połówki',rura,(0,znak*35,15),'Skrzydło',math.pi*(ro*ro-ri*ri)*dl*.00155))
+        z.kupne.append(Kupne(f'Rura węglowa Ø8/6 mm, ok. {dl:.0f} mm',1,T('dźwigar połówki'),rura,(0,znak*35,15),'Skrzydło',math.pi*(ro*ro-ri*ri)*dl*.00155))
     # Łącznik V, docelowo z giętego stalowego pręta. Dwie części rysunku są zastępcze
     # (promień gięcia musi być dobrany do materiału); pręt wchodzi do rury 6 mm.
     od=(xs,-55,zs+55*w.skos); mid=(xs,0,zs); do=(xs,55,zs+55*w.skos)
     drazek=scal([_linia(od,mid,R_PRETA),_linia(mid,do,R_PRETA),Part.makeSphere(R_PRETA,V(*mid))])
     dl=(V(*od)-V(*mid)).Length+(V(*do)-V(*mid)).Length
-    z.kupne.append(Kupne('Łącznik stalowy Ø5 mm, gięty na wznios 2×6°',1,'wsuwany po 55 mm do rur, promień gięcia sprawdź na próbce',drazek,(0,0,35),'Skrzydło',math.pi*R_PRETA**2*dl*.00785))
+    z.kupne.append(Kupne('Łącznik stalowy Ø5 mm, gięty na wznios 2×6°',1,T('wsuwany po 55 mm do rur, promień gięcia sprawdź na próbce'),drazek,(0,0,35),'Skrzydło',math.pi*R_PRETA**2*dl*.00785))
     kroki_lotek=z.kroki[poczatek_krokow:]
     del z.kroki[poczatek_krokow:]
-    z.krok(imiona,'Wsuń segmenty na rurę każdej połówki, wyrównaj krawędzie na prostym wzorniku i sklej pierścienie końcowe. Połącz połówki dopasowanym łącznikiem stalowym V; sklejenie i połączenie sprawdź obciążeniowo na ziemi.')
+    z.krok(imiona,T('Wsuń segmenty na rurę każdej połówki, wyrównaj krawędzie na prostym wzorniku i sklej pierścienie końcowe. Połącz połówki dopasowanym łącznikiem stalowym V; sklejenie i połączenie sprawdź obciążeniowo na ziemi.'))
     z.kroki.extend(kroki_lotek)
     return outer,zg,imiona,dane_lotek
 
@@ -160,13 +161,13 @@ def _pod(w,z,naped,podzial,pole,luz,druk,mocny):
     # Mostki od czoła do kołnierza; luźny kołnierz nie przenosi momentu bez kleju.
     plyta_=plyta_.fuse(ko).removeSplitter()
     _dodaj(z,'Płyta silnika',plyta_,mocny,0,(-20,0,0),KOLORY['drobne'])
-    z.krok(('Płyta silnika',*czesci),'Sklej skorupy U na łącznikach, kontrolując prostoliniowość. Wklej kołnierz płyty silnika i wykonaj próbę obciążenia mocowania. Dobierz długość śrub M3 do głębokości gwintów silnika.')
+    z.krok(('Płyta silnika',*czesci),T('Sklej skorupy U na łącznikach, kontrolując prostoliniowość. Wklej kołnierz płyty silnika i wykonaj próbę obciążenia mocowania. Dobierz długość śrub M3 do głębokości gwintów silnika.'))
     # Cienka zdejmowana pokrywa przed skrzydłem, mocowana taśmą.
     pokrywy=[]
     for i,(a,b) in enumerate(_odcinki(7,w.xw-14,max(pole[:2])-2 if podzial else w.xw),1):
         pok=pudlo(a,-W/2,H,b-a,W,.9)
         pokrywy.append(_dodaj(z,f'Pokrywa komory {i}',pok,druk,2,(0,0,22),KOLORY['szyba']))
-    z.krok(pokrywy,'Przymocuj pokrywę taśmą. Akumulator, regulator i odbiornik mocuj niezależnie rzepem; pozostaw możliwość przesuwania akumulatora.')
+    z.krok(pokrywy,T('Przymocuj pokrywę taśmą. Akumulator, regulator i odbiornik mocuj niezależnie rzepem; pozostaw możliwość przesuwania akumulatora.'))
     return czesci
 
 def _siodlo(w,z,outer,zg,mocny):
@@ -190,9 +191,9 @@ def _siodlo(w,z,outer,zg,mocny):
             ot=walec(1.7,8,x,y-4,w.z_pod+4.5)
             nn.append(_dodaj(z,f'Ucho gumy {i}/{znak}',a.cut(ot),mocny,2,(0,0,10)))
         dl=w.szerokosc_kadluba+18
-        z.kupne.append(Kupne('Pręt Ø3 mm do gum skrzydła',1,'przełóż przez uszy',walec(1.5,dl,x,-dl/2,w.z_pod+4.5),masa_g=math.pi*1.5**2*dl*.00785))
-    z.kupne.append(Kupne('Gumy modelarskie do mocowania płata',4,'wymienne, dobrane po próbie',masa_g=.8,x_masy=w.xw+.5*w.c))
-    z.krok(nn,'Wklej oba siodła i uszy na ściankach kadłuba. Wsuń pręty i zabezpiecz je przed wysunięciem; mocowanie płata gumami wymaga próby na ziemi.')
+        z.kupne.append(Kupne('Pręt Ø3 mm do gum skrzydła',1,T('przełóż przez uszy'),walec(1.5,dl,x,-dl/2,w.z_pod+4.5),masa_g=math.pi*1.5**2*dl*.00785))
+    z.kupne.append(Kupne('Gumy modelarskie do mocowania płata',4,T('wymienne, dobrane po próbie'),masa_g=.8,x_masy=w.xw+.5*w.c))
+    z.krok(nn,T('Wklej oba siodła i uszy na ściankach kadłuba. Wsuń pręty i zabezpiecz je przed wysunięciem; mocowanie płata gumami wymaga próby na ziemi.'))
 
 def _belka(w,z,podzial,pole,luz,druk,mocny):
     r=w.r_belki; zz=w.z_belki; a=w.x_koniec_pod; b=w.l-w.cieciwa_ogona*.45
@@ -211,7 +212,7 @@ def _belka(w,z,podzial,pole,luz,druk,mocny):
     t=walec(r0,34,a-20,0,zz,(1,0,0)).cut(walec(r0-1.35,34,a-20,0,zz,(1,0,0)))
     stop=pudlo(a-20,-6,SCIANKA_POD,20,12,max(1.,zz-r0+1-SCIANKA_POD))
     n=_dodaj(z,'Gniazdo belki',scal([t,stop]),mocny,0,(0,0,12))
-    z.krok([n,*names],'Sklej belkę na tulejach i wklej jej gniazdo na dnie kadłuba. Sprawdź prostoliniowość, sztywność skrętną i wytrzymałość złączy przed montażem sterów.')
+    z.krok([n,*names],T('Sklej belkę na tulejach i wklej jej gniazdo na dnie kadłuba. Sprawdź prostoliniowość, sztywność skrętną i wytrzymałość złączy przed montażem sterów.'))
     return b
 
 def _ogon(w,z,koniec_belki,podzial,pole,druk,mocny):
@@ -223,7 +224,7 @@ def _ogon(w,z,koniec_belki,podzial,pole,druk,mocny):
     nn=[]; stery=[]
     for znak in (-1,1):
         if podzial and y>max(pole[:2])-.5:
-            raise ValueError('Połówka usterzenia nie mieści się na stole; wybierz większą drukarkę lub mniejszy model.')
+            raise ValueError(T('Połówka usterzenia nie mieści się na stole; wybierz większą drukarkę lub mniejszy model.'))
         for n,pts in (('Statecznik poziomy',[(x,0),(x+.25*c,y),(zaw,y),(zaw,0)]),
                       ('Ster wysokości',[(zaw+SZCZELINA,0),(zaw+SZCZELINA,y),(x+c,y),(x+c,0)])):
             s=plyta([V(a,znak*b,zz) for a,b in pts],V(0,0,.8))
@@ -254,8 +255,8 @@ def _ogon(w,z,koniec_belki,podzial,pole,druk,mocny):
     # Płaskie złącze dwóch połówek steru wysokości, na spodzie.
     most=pudlo(zaw+4,-13,zz-1.4,min(15.,x+c-zaw-6),26,1.4)
     stery.append(_dodaj(z,'Łącznik steru wysokości',most,mocny,2,(0,0,-10)))
-    z.krok(nn,'Sklej połówki statecznika na łożu, a statecznik pionowy wklej pod kątem prostym, wzmacniając styk taśmą. Skontroluj położenie względem płata.')
-    z.krok(stery,'Sklej obie połówki steru wysokości spodnim łącznikiem. Przyklej taśmę zawiasową na obu sterach, pozostawiając szczelinę 0,5 mm. Przeprowadź próbę siły i swobody ruchu.')
+    z.krok(nn,T('Sklej połówki statecznika na łożu, a statecznik pionowy wklej pod kątem prostym, wzmacniając styk taśmą. Skontroluj położenie względem płata.'))
+    z.krok(stery,T('Sklej obie połówki steru wysokości spodnim łącznikiem. Przyklej taśmę zawiasową na obu sterach, pozostawiając szczelinę 0,5 mm. Przeprowadź próbę siły i swobody ruchu.'))
     return zaw,zaw_v
 
 def _wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny=False,komplet=None):
@@ -263,8 +264,8 @@ def _wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny=False,komplet=None):
     W=w.szerokosc_kadluba; H=w.z_pod
     e=naped.silnik
     z0=H/2
-    z.kupne.append(Kupne(e.nazwa,1,'napęd',walec(e.wymiary[0]/2,e.wymiary[2],-3-e.wymiary[2],0,z0,(1,0,0)),(-25,0,0),'Płyta silnika',e.masa_g))
-    z.kupne.append(Kupne(naped.smiglo+' z piastą',1,'dobierz zgodne śmigło, sprawdź prąd i prześwit',masa_g=naped.masa_smigla_g,x_masy=-e.wymiary[2]-10))
+    z.kupne.append(Kupne(e.nazwa,1,T('napęd'),walec(e.wymiary[0]/2,e.wymiary[2],-3-e.wymiary[2],0,z0,(1,0,0)),(-25,0,0),'Płyta silnika',e.masa_g))
+    z.kupne.append(Kupne(naped.smiglo+' z piastą',1,T('dobierz zgodne śmigło, sprawdź prąd i prześwit'),masa_g=naped.masa_smigla_g,x_masy=-e.wymiary[2]-10))
     # Prawy i lewy serwomechanizm na wspólnych szynach. Pomiar obudowy wymagany.
     sx=w.xw+30
     komplet=komplet or Komplet()
@@ -273,11 +274,11 @@ def _wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny=False,komplet=None):
     # Szyny stoją pod uszami serwa: dla SG90 wychodzi dawne ±14 mm i odstęp 10,5 mm od osi.
     rozstaw=serwo.uszy/2-2.25; bok=b/2+4.4
     if 2*bok+b>W-2*SCIANKA_POD:
-        raise ValueError('Dwa serwa tej grubości nie mieszczą się obok siebie w kadłubie szkolnego; wybierz węższe serwo.')
+        raise ValueError(T('Dwa serwa tej grubości nie mieszczą się obok siebie w kadłubie szkolnego; wybierz węższe serwo.'))
     for i,sg in enumerate((-1,1),1):
         sy=sg*bok; sz=SCIANKA_POD+1.2
         bryla=pudlo(sx-a/2,sy-b/2,sz,a,b,h)
-        z.kupne.append(Kupne(serwo.nazwa,1,'ster kierunku/wysokości',bryla,(0,0,25),'Kadłub',serwo.masa_g))
+        z.kupne.append(Kupne(serwo.nazwa,1,T('ster kierunku/wysokości'),bryla,(0,0,25),'Kadłub',serwo.masa_g))
         for k,dx in enumerate((-rozstaw,rozstaw),1):
             s=pudlo(sx+dx-2.5,sy-b/2-1.4,SCIANKA_POD,5,b+2.8,serwo.pod_uszami).cut(walec(.9,5,sx+dx,sy,SCIANKA_POD+serwo.pod_uszami-4,(0,0,1)))
             _dodaj(z,f'Szyna serwa {i}/{k}',s,mocny,2,(0,0,10))
@@ -285,7 +286,7 @@ def _wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny=False,komplet=None):
         # punkt końcowy jest docelowym miejscem dźwigni, bez pozorowania kinematyki.
         xkon=zaw+15 if i==1 else zaw_v+15
         dl=xkon-sx
-        z.kupne.append(Kupne(f'Popychacz Bowdena, ok. {dl+30:.0f} mm',1,'przymocuj osłonę do belki; dobierz dźwignie i sprawdź wychylenia',masa_g=.023*(dl+30),x_masy=(sx+xkon)/2))
+        z.kupne.append(Kupne(f'Popychacz Bowdena, ok. {dl+30:.0f} mm',1,T('przymocuj osłonę do belki; dobierz dźwignie i sprawdź wychylenia'),masa_g=.023*(dl+30),x_masy=(sx+xkon)/2))
     # ESC i odbiornik przed serwami, w oddzielnych zatokach. Bateria może się
     # przesuwać w wolnej przestrzeni przed nimi; uwzględniamy rzeczywiste gabaryty.
     reg,rx=naped.regulator,komplet.odbiornik
@@ -293,18 +294,18 @@ def _wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny=False,komplet=None):
     xreg=xrx-rx.wymiary[0]/2-5-reg.wymiary[0]/2
     for el,cx in ((reg,xreg),(rx,xrx)):
         a,b,h=el.wymiary
-        z.kupne.append(Kupne(el.nazwa,1,'przyklej rzepem do dna',pudlo(cx-a/2,-b/2,SCIANKA_POD+1.8,a,b,h),(0,0,25),'Kadłub',el.masa_g))
+        z.kupne.append(Kupne(el.nazwa,1,T('przyklej rzepem do dna'),pudlo(cx-a/2,-b/2,SCIANKA_POD+1.8,a,b,h),(0,0,25),'Kadłub',el.masa_g))
     bat=naped.akumulator; a,b,h=bat.wymiary
     xmin=9+a/2; xmax=xreg-reg.wymiary[0]/2-5-a/2
     if xmax<xmin or b>W-2*SCIANKA_POD-2 or h>H-3:
-        raise ValueError('Akumulator, regulator i odbiornik nie mieszczą się w komorze szkolnego; zwiększ długość lub wybierz mniejszy napęd.')
+        raise ValueError(T('Akumulator, regulator i odbiornik nie mieszczą się w komorze szkolnego; zwiększ długość lub wybierz mniejszy napęd.'))
     m,x=fizyka.srodek_masy(analiza.masy_zestawu(z))
     bx=max(xmin,min(xmax,(w.x_docelowy*(m+bat.masa_g)-m*x)/bat.masa_g))
-    z.kupne.append(Kupne(bat.nazwa,1,'przesuwaj przy wyważaniu',pudlo(bx-a/2,-b/2,SCIANKA_POD+.4,a,b,h),(0,0,30),'Kadłub',bat.masa_g))
-    z.kupne.extend([Kupne('Dźwignia steru z fabrycznym mocowaniem',2,'dopasuj do steru i sprawdź siłę mocowania',masa_g=1.,x_masy=w.l-20),
-                    Kupne('Taśma zawiasowa, rzep i śruby',1,'elementy montażowe; zważ gotowy model',masa_g=7.,x_masy=w.xw)])
+    z.kupne.append(Kupne(bat.nazwa,1,T('przesuwaj przy wyważaniu'),pudlo(bx-a/2,-b/2,SCIANKA_POD+.4,a,b,h),(0,0,30),'Kadłub',bat.masa_g))
+    z.kupne.extend([Kupne('Dźwignia steru z fabrycznym mocowaniem',2,T('dopasuj do steru i sprawdź siłę mocowania'),masa_g=1.,x_masy=w.l-20),
+                    Kupne('Taśma zawiasowa, rzep i śruby',1,T('elementy montażowe; zważ gotowy model'),masa_g=7.,x_masy=w.xw)])
     z.krok(tuple(n.nazwa for n in z.czesci if n.nazwa.startswith('Szyna serwa')),
-           'Osadź serwa na szynach i przykręć uszami. Zamocuj Bowdeny wzdłuż belki, przyklej fabryczne dźwignie do sterów, zmierz wychylenia i sprawdź, czy napęd nie zacina się.')
+           T('Osadź serwa na szynach i przykręć uszami. Zamocuj Bowdeny wzdłuż belki, przyklej fabryczne dźwignie do sterów, zmierz wychylenia i sprawdź, czy napęd nie zacina się.'))
     return bx
 
 def zbuduj(p):
@@ -329,24 +330,24 @@ def zbuduj(p):
         from .szkolny_podwozie import dodaj
         dane_podwozia=dodaj(w,z,naped,koniec,mocny)
     bx=_wyposazenie(w,z,naped,zaw,zaw_v,mocny,pelny,komplet)
-    z.krok(skrzydla,'Połącz płat z kadłubem na gumach, sprawdź kąt wzniosu 6° na każdej stronie, symetrię i położenie środka ciężkości.')
+    z.krok(skrzydla,T('Połącz płat z kadłubem na gumach, sprawdź kąt wzniosu 6° na każdej stronie, symetrię i położenie środka ciężkości.'))
     k=SimpleNamespace(x_lica=0.,x0=8.)
     z.lot=analiza.policz(w,k,z,naped,RURA_WEGLOWA,SimpleNamespace(x=bx),WZNIOS_STOPNIE,True)
     z.lot.update({'wariant':'szkolny','wznios_stopnie':WZNIOS_STOPNIE,'naped_klucz':klucz,'rura':RURA_WEGLOWA,
-                  'stery':[('Ster wysokości',15,(w.l-zaw)*math.sin(math.radians(15))),('Ster kierunku',20,(w.l-zaw_v)*math.sin(math.radians(20)))]})
+                  'stery':[(T('Ster wysokości'),15,(w.l-zaw)*math.sin(math.radians(15))),(T('Ster kierunku'),20,(w.l-zaw_v)*math.sin(math.radians(20)))]})
     if pelny:
         z.lot.update({'lotki':dane_lotek,'podwozie':dane_podwozia})
         z.lot['stery'].append(('Lotki',15,dane_lotek[0]['cieciwa_mm']*math.sin(math.radians(15))))
     z.uwagi.extend(z.lot['uwagi'])
-    z.uwagi.extend([naped.uwaga,('Szkolny pełny: cztery funkcje sterowania, cztery serwa, z podwoziem lub bez według wyboru. ' if pelny else 'Szkolny to prototyp trzykanałowy bez lotek i podwozia. ')+'Masa z rzeczywistych objętości CAD nie obejmuje podpór; zważ wydruki. Łącznik V, belkę, mocowanie płata i zawiasy trzeba sprawdzić statycznie. Nie zweryfikowano kinematyki zakupionych dźwigni i Bowdenów. Nie przystępuj do oblotu bez prób.'])
+    z.uwagi.extend([naped.uwaga,(T('Szkolny pełny: cztery funkcje sterowania, cztery serwa, z podwoziem lub bez według wyboru. ') if pelny else T('Szkolny to prototyp trzykanałowy bez lotek i podwozia. '))+T('Masa z rzeczywistych objętości CAD nie obejmuje podpór; zważ wydruki. Łącznik V, belkę, mocowanie płata i zawiasy trzeba sprawdzić statycznie. Nie zweryfikowano kinematyki zakupionych dźwigni i Bowdenów. Nie przystępuj do oblotu bez prób.')])
     if pelny and not naped.udzwignie(z.lot['masa_g']):
-        z.uwagi.append('Ciąg katalogowy poniżej 0,6 ciężaru. Zapas ciągu mały; nie uznawaj tego za dobór gotowego napędu. Zmierz własny zestaw i zweryfikuj moc oraz BEC.')
+        z.uwagi.append(T('Ciąg katalogowy poniżej 0,6 ciężaru. Zapas ciągu mały; nie uznawaj tego za dobór gotowego napędu. Zmierz własny zestaw i zweryfikuj moc oraz BEC.'))
     if p.kolki:
-        z.uwagi.append('Szkolny ma własne tuleje i łączniki; ogólne kołki podziału nie są używane.')
+        z.uwagi.append(T('Szkolny ma własne tuleje i łączniki; ogólne kołki podziału nie są używane.'))
     if p.podzial:
         # Szybka kontrola gabarytów bez siatkowania. Orientacja szczegółowa w eksporcie.
         for c in z.czesci:
             a=sorted(wymiary(c.ksztalt)); pp=sorted(p.pole_mm)
             if any(x>y+.05 for x,y in zip(a,pp)):
-                raise ValueError(f'Część {c.nazwa} nie mieści się w polu drukarki; zmniejsz wymiary lub użyj większej drukarki.')
+                raise ValueError(T("Część {0} nie mieści się w polu drukarki; zmniejsz wymiary lub użyj większej drukarki.").format(Tn(c.nazwa)))
     return z

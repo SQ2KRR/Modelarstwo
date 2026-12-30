@@ -8,6 +8,7 @@ natarcia do spływu, potem dolna powierzchnia od spływu do krawędzi natarcia.
 "Theory of Wing Sections" (1959).
 """
 import math
+from .jezyk import T
 
 __all__ = ['naca4', 'naca5', 'clark_y', 'mh32', 'plasko_wypukly', 'WZORY',
            'z_gruboscia_splywu', 'odsun', 'przeswit',
@@ -17,14 +18,14 @@ __all__ = ['naca4', 'naca5', 'clark_y', 'mh32', 'plasko_wypukly', 'WZORY',
 def naca4(kod, n=80):
     """NACA 4-cyfrowy. Kod: '2412' = 2% kamber, 40% położenie, 12% grubość."""
     if len(kod) != 4 or not kod.isdigit():
-        raise ValueError(f'Kod NACA 4-cyfrowy musi mieć 4 cyfry: {kod!r}')
+        raise ValueError(T("Kod NACA 4-cyfrowy musi mieć 4 cyfry: {0!r}").format(kod))
     if n < 20:
-        raise ValueError('Wymagane n >= 20.')
+        raise ValueError(T('Wymagane n >= 20.'))
     m, p, t = int(kod[0]) / 100.0, int(kod[1]) / 10.0, int(kod[2:]) / 100.0
     if m > 0 and p == 0:
         raise ValueError('NACA 4-cyfrowy: m > 0 wymaga p > 0.')
     if t <= 0:
-        raise ValueError('Grubość profilu musi być dodatnia.')
+        raise ValueError(T('Grubość profilu musi być dodatnia.'))
 
     xs = [(1 - math.cos(math.pi * i / (n - 1))) / 2 for i in range(n)]
     gora, dol = [], []
@@ -50,14 +51,14 @@ def naca4(kod, n=80):
 def naca5(kod, n=80):
     """NACA 5-cyfrowy (uproszczony – mapowanie na NACA 4-cyfrowy)."""
     if len(kod) != 5 or not kod.isdigit():
-        raise ValueError(f'Kod NACA 5-cyfrowy: {kod!r}')
+        raise ValueError(T("Kod NACA 5-cyfrowy: {0!r}").format(kod))
     if n < 20:
-        raise ValueError('Wymagane n >= 20.')
+        raise ValueError(T('Wymagane n >= 20.'))
     m = int(kod[0]) / 100.0 * 1.5
     p = int(kod[1:3]) / 100.0
     t = int(kod[3:]) / 100.0
     if t <= 0 or t > 0.25:
-        raise ValueError('Grubość profilu spoza zakresu (0, 25%].')
+        raise ValueError(T('Grubość profilu spoza zakresu (0, 25%].'))
     kod4 = f'{int(m * 100)}{int(p * 10)}{int(t * 100):02d}'
     return naca4(kod4, n)
 
@@ -93,7 +94,7 @@ _CLARK_Y_DOL = [
 def clark_y(n=80):
     """Clark Y – popularny profil do modeli RC (płaska dolna powierzchnia)."""
     if n < 20:
-        raise ValueError('Wymagane n >= 20.')
+        raise ValueError(T('Wymagane n >= 20.'))
     return _interpoluj_tabele(_CLARK_Y_GORA, n) + _interpoluj_tabele(_CLARK_Y_DOL, n)[::-1]
 
 
@@ -114,16 +115,16 @@ _MH32_DOL = [
 def mh32(n=80):
     """MH32 – profil szybowcowy (uproszczona tabela)."""
     if n < 20:
-        raise ValueError('Wymagane n >= 20.')
+        raise ValueError(T('Wymagane n >= 20.'))
     return _interpoluj_tabele(_MH32_GORA, n) + _interpoluj_tabele(_MH32_DOL, n)[::-1]
 
 
 def plasko_wypukly(grubosc_proc=8.0, n=80):
     """Płasko-wypukły – dolna powierzchnia płaska, górna wybrzuszona."""
     if n < 20:
-        raise ValueError('Wymagane n >= 20.')
+        raise ValueError(T('Wymagane n >= 20.'))
     if not (0 < grubosc_proc <= 20):
-        raise ValueError('Grubość procentowa w (0, 20].')
+        raise ValueError(T('Grubość procentowa w (0, 20].'))
     t = grubosc_proc / 100.0
     xs = [(1 - math.cos(math.pi * i / (n - 1))) / 2 for i in range(n)]
     gora, dol = [], []
@@ -180,7 +181,7 @@ def przeswit(punkty, x):
                 wynik.append(y0 + t * (y1 - y0))
                 break
         else:
-            raise ValueError('Punkt poza cięciwą profilu.')
+            raise ValueError(T('Punkt poza cięciwą profilu.'))
     return tuple(wynik)
 
 

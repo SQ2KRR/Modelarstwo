@@ -8,6 +8,7 @@ from . import planowanie
 from .granice import objetosc, odcinki, wymiary
 from .laczenie import FILAMENT, polacz_kolkami
 from .zestaw import Krok, Kupne, Zestaw, liczba
+from .jezyk import T, Tn
 
 __all__ = ['podziel_zestaw', 'dziel', 'przetnij', 'dodaj_kolki']
 
@@ -36,7 +37,7 @@ def przetnij(ksztalt, os, x):
         polowy.append(ksztalt.common(Part.makeBox(*bok, V(*rog))))
     cala = objetosc(ksztalt)
     if abs(sum(objetosc(p) for p in polowy) - cala) > 0.005 * cala:
-        raise ValueError('Podział: utrata objętości.')
+        raise ValueError(T('Podział: utrata objętości.'))
     return polowy
 
 
@@ -58,7 +59,7 @@ def _tnij(ksztalt, pole, czesc, zlacza, glebokosc=0):
     if ciecie is None:
         return [ksztalt]
     if glebokosc > MAKS_SEGMENTOW:
-        raise ValueError('Zbyt wiele segmentów – zmniejsz model lub wybierz większą drukarkę.')
+        raise ValueError(T('Zbyt wiele segmentów – zmniejsz model lub wybierz większą drukarkę.'))
     os, x = ciecie
     a, b = przetnij(ksztalt, os, x)
     if zlacza.kolki:
@@ -75,8 +76,7 @@ def _tnij(ksztalt, pole, czesc, zlacza, glebokosc=0):
 def _podziel_czesc(czesc, pole, zlacza):
     segmenty = _tnij(czesc.ksztalt, pole, czesc, zlacza)
     if len(segmenty) > MAKS_SEGMENTOW:
-        raise ValueError(f'{czesc.nazwa}: {len(segmenty)} segmentów – '
-                         'zmniejsz model lub wybierz większą drukarkę.')
+        raise ValueError(T("{0}: {1} segmentów – zmniejsz model lub wybierz większą drukarkę.").format(Tn(czesc.nazwa), len(segmenty)))
     if len(segmenty) == 1:
         return [replace(czesc, ksztalt=segmenty[0])]
     return [replace(czesc, nazwa=f'{czesc.nazwa} {i}', ksztalt=s,
@@ -94,7 +94,7 @@ def dodaj_kolki(zestaw, bryly, rozsun=(0, 0, 0)):
         dlugosc = liczba(round(max(wymiary(bryla)), 1))
         if srednica == FILAMENT:
             zestaw.kupne.append(Kupne(f'Filament 1,75 mm, odcinek {dlugosc} mm', 1,
-                                      'kołek ustalający', bryla, rozsun))
+                                      T('kołek ustalający'), bryla, rozsun))
             continue
         rodzaj = f'Kołek {liczba(srednica)}×{dlugosc}'
         nazwy.append(f'{rodzaj} nr {1 + sum(c.rodzaj == rodzaj for c in zestaw.czesci)}')
@@ -119,20 +119,19 @@ def podziel_zestaw(zestaw, pole, kolki=True, srednica=4.0, luz=0.15):
 def _opisz_podzial(zestaw, czesc, segmenty, nazwy_kolkow, zlacza):
     """Dopisuje klejenie segmentów przed pierwszym krokiem, który używa części."""
     nazwy = [s.nazwa for s in segmenty]
-    ile = 'dwóch' if len(segmenty) == 2 else str(len(segmenty))
-    opis = f'Sklej część „{czesc.nazwa}” z {ile} segmentów.'
+    ile = T('dwóch') if len(segmenty) == 2 else str(len(segmenty))
+    opis = T("Sklej część „{0}” z {1} segmentów.").format(Tn(czesc.nazwa), ile)
     if czesc.nazwa == 'Kadłub' and any('Podwozie próbne' in u for u in zestaw.uwagi):
-        opis += ' Przed sklejeniem włóż wzmocnienie podwozia do środka i sprawdź dostęp do nakrętek.'
+        opis += T(' Przed sklejeniem włóż wzmocnienie podwozia do środka i sprawdź dostęp do nakrętek.')
     if zlacza.bryly:
-        opis += ' Najpierw włóż kołki na sucho i sprawdź, czy styk się domyka.'
+        opis += T(' Najpierw włóż kołki na sucho i sprawdź, czy styk się domyka.')
     if zlacza.bez_kolka:
-        opis += f' Styków bez kołka: {zlacza.bez_kolka} – ustaw je na płaskiej powierzchni.'
-        zestaw.uwagi.append(f'{czesc.nazwa}: brakło miejsca na kołek (styków: {zlacza.bez_kolka}), '
-                            'zostaje klejenie na płask.')
+        opis += T(" Styków bez kołka: {0} – ustaw je na płaskiej powierzchni.").format(zlacza.bez_kolka)
+        zestaw.uwagi.append(T("{0}: brakło miejsca na kołek (styków: {1}), zostaje klejenie na płask.").format(Tn(czesc.nazwa), zlacza.bez_kolka))
     for krok in zestaw.kroki:
         krok.czesci = tuple(n for c in krok.czesci
                             for n in (nazwy if c == czesc.nazwa else [c]))
-    gotowe = sum(k.opis.startswith('Sklej część') for k in zestaw.kroki)
+    gotowe = sum(k.opis.startswith(T('Sklej część')) for k in zestaw.kroki)
     zestaw.kroki.insert(gotowe, Krok((*nazwy, *nazwy_kolkow), opis))
 
 

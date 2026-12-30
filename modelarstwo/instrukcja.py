@@ -12,7 +12,8 @@ import TechDraw
 
 from . import instrukcja_lotu
 from .granice import granice
-from .zestaw import liczba
+from .zestaw import liczba_j
+from .jezyk import T, Tn
 
 __all__ = ['rysunek', 'instrukcja_html', 'zakupy', 'tabela']
 
@@ -20,8 +21,8 @@ V = App.Vector
 # Kamera od lewej, z przodu i nieco z góry; po obrocie patrzymy wzdłuż osi Z.
 WIDOK = App.Rotation(V(1, 0, 0), -62).multiply(App.Rotation(V(0, 0, 1), 40))
 
-OSTRZEZENIE = ('Model wystawowy. Połączenia sprawdzono cyfrowo, bez obliczeń wytrzymałości: nie nadaje się do lotu ani do jazdy '
-               'z napędem.')
+OSTRZEZENIE = (T('Model wystawowy. Połączenia sprawdzono cyfrowo, bez obliczeń wytrzymałości: nie nadaje się do lotu ani do jazdy '
+               'z napędem.'))
 
 STYL = '''
 @page { size: A4; margin: 14mm }
@@ -129,7 +130,7 @@ def _rysunek_siatki(elementy, numery, widok, przekroj=False):
         if rzut and nazwa in numery:
             podpisy.append(((min(p.x for p in rzut)+max(p.x for p in rzut))/2,
                              -(min(p.y for p in rzut)+max(p.y for p in rzut))/2,numery[nazwa]))
-    if not xs: return '<p>Brak przecięcia w wybranej płaszczyźnie.</p>'
+    if not xs: return T('<p>Brak przecięcia w wybranej płaszczyźnie.</p>')
     x0,x1,y0,y1=min(xs),max(xs),min(ys),max(ys)
     skala=max(x1-x0,y1-y0,1)/100
     m=3*skala
@@ -150,7 +151,7 @@ def _numery(zestaw):
 def tabela(naglowki, wiersze):
     """Tabela HTML; naglowki: [(tekst, atrybuty komórek)]."""
     glowa = ''.join(f'<th{k}>{escape(n)}</th>' for n, k in naglowki)
-    cialo = ''.join('<tr>' + ''.join(f'<td{k}>{escape(str(w))}</td>' for w, (_, k) in zip(wiersz, naglowki)) + '</tr>'
+    cialo = ''.join('<tr>' + ''.join(f'<td{k}>{escape(str(Tn(w)))}</td>' for w, (_, k) in zip(wiersz, naglowki)) + '</tr>'
                     for wiersz in wiersze)
     return f'<table><thead><tr>{glowa}</tr></thead><tbody>{cialo}</tbody></table>'
 
@@ -210,9 +211,7 @@ def _oryginal(projekt, zestaw):
     k = KARTY[zestaw.karta]
     l, b, h = k.wymiary
     zrodla = ''.join(f'<li>{escape(z)}</li>' for z in k.zrodla)
-    return (f'<h2>Oryginał i skala</h2><p>{escape(k.opis)} {escape(k.producent)}, {escape(k.lata)}. '
-            f'Wymiary oryginału: {l} × {b} × {h} mm. Model w skali {opis_skali(projekt.skala)}.</p>'
-            f'<p>{escape(k.uproszczenia)}</p><p class="drobne">Źródła wymiarów:</p><ul class="drobne">{zrodla}</ul>')
+    return (T("<h2>Oryginał i skala</h2><p>{0} {1}, {2}. Wymiary oryginału: {3} × {4} × {5} mm. Model w skali {6}.</p><p>{7}</p><p class=\"drobne\">Źródła wymiarów:</p><ul class=\"drobne\">{8}</ul>").format(escape(k.opis), escape(T(k.producent)), escape(k.lata), l, b, h, opis_skali(projekt.skala), escape(k.uproszczenia), zrodla))
 
 
 def instrukcja_html(projekt, zestaw, wydruki, probnik='', samodzielna=False):
@@ -221,35 +220,16 @@ def instrukcja_html(projekt, zestaw, wydruki, probnik='', samodzielna=False):
     rozlozony = rysunek([(c.nazwa, c.ksztalt, c.rozsun) for c in zestaw.czesci + zestaw.kupne if c.ksztalt], numery, krawedziowy=_szkolny(zestaw))
     widoki = widoki_zlozenia(zestaw)
     prawo = ' class="l"'
-    naglowek_wymiarow = 'Wymiary części [mm]' if samodzielna else 'Wymiary na stole [mm]'
-    opis_wydrukow = ('Wymiary w położeniu montażowym; pliki do druku nie zostały wyeksportowane.' if samodzielna
-                     else 'Pliki są już ustawione na stole. Nie obracaj ich w slicerze, chyba że wiesz po co.')
-    czesci = tabela([('Nr', ''), ('Część', ''), ('Szt.', prawo), (naglowek_wymiarow, ' class="l waskie"'), ('Druk', '')],
-                     [(i, n, s, ' × '.join(liczba(round(x, 1)) for x in w), u)
+    naglowek_wymiarow = T('Wymiary części [mm]') if samodzielna else T('Wymiary na stole [mm]')
+    opis_wydrukow = (T('Wymiary w położeniu montażowym; pliki do druku nie zostały wyeksportowane.') if samodzielna
+                     else T('Pliki są już ustawione na stole. Nie obracaj ich w slicerze, chyba że wiesz po co.'))
+    czesci = tabela([(T('Nr'), ''), (T('Część'), ''), (T('Szt.'), prawo), (naglowek_wymiarow, ' class="l waskie"'), (T('Druk'), '')],
+                     [(i, n, s, ' × '.join(liczba_j(round(x, 1)) for x in w), u)
                       for i, (_, n, s, w, u) in enumerate(wydruki, 1)])
-    tabela_zakupow = tabela([('Element', ''), ('Szt.', prawo), ('Do czego', '')], zakupy(zestaw))
-    l, b, h = (liczba(round(x, 1)) for x in projekt.wymiary_modelu())
+    tabela_zakupow = tabela([(T('Element'), ''), (T('Szt.'), prawo), (T('Do czego'), '')], zakupy(zestaw))
+    l, b, h = (liczba_j(round(x, 1)) for x in projekt.wymiary_modelu())
     uwagi = ''.join(f'<li>{escape(u)}</li>' for u in zestaw.uwagi)
-    return f'''<!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(projekt.model)} {projekt.wersja} – instrukcja montażu</title><style>{STYL}</style></head><body>
-<h1>{escape(projekt.model)}</h1>
-<p class="drobne">Instrukcja montażu, wersja projektu {projekt.wersja}. Model {l} × {b} × {h} mm (długość × szerokość × wysokość).</p>
-{'<p class="drobne">Szkolny: rzuty krawędziowe z geometrii CAD, bez ukrywania zasłoniętych linii.</p>' if _szkolny(zestaw) else ''}
-{rozlozony}
-{widoki}
-{_oryginal(projekt, zestaw)}
-<h2>Części do wydrukowania</h2>{czesci}
-<p class="drobne">{opis_wydrukow}</p>
-<h2>Do kupienia i docięcia</h2>{tabela_zakupow}
-<h2>Zanim wydrukujesz całość</h2><p>Wydrukuj plik 00_probnik_luzu. {escape(probnik)} Obecny luz: {liczba(projekt.luz_mm)} mm na stronę.</p>
-{instrukcja_lotu.przed_montazem(zestaw) if zestaw.lot else ''}
-<h2>Montaż</h2>{_kroki(zestaw, numery)}
-{instrukcja_lotu.po_montazu(zestaw.lot) if zestaw.lot else ''}
-{f'<h2>Uwagi programu</h2><ul>{uwagi}</ul>' if uwagi else ''}
-<p class="uwaga">{escape((instrukcja_lotu.OSTRZEZENIE_SZKOLNY if zestaw.lot.get('wariant') == 'szkolny' else instrukcja_lotu.OSTRZEZENIE) if zestaw.lot else OSTRZEZENIE)}</p>
-</body></html>
-'''
+    return T("<!DOCTYPE html>\n<html lang=\"pl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{0} {1} – instrukcja montażu</title><style>{2}</style></head><body>\n<h1>{3}</h1>\n<p class=\"drobne\">Instrukcja montażu, wersja projektu {4}. Model {5} × {6} × {7} mm (długość × szerokość × wysokość).</p>\n{8}\n{9}\n{10}\n{11}\n<h2>Części do wydrukowania</h2>{12}\n<p class=\"drobne\">{13}</p>\n<h2>Do kupienia i docięcia</h2>{14}\n<h2>Zanim wydrukujesz całość</h2><p>Wydrukuj plik 00_probnik_luzu. {15} Obecny luz: {16} mm na stronę.</p>\n{17}\n<h2>Montaż</h2>{18}\n{19}\n{20}\n<p class=\"uwaga\">{21}</p>\n</body></html>\n").format(escape(Tn(projekt.model)), projekt.wersja, STYL, escape(Tn(projekt.model)), projekt.wersja, l, b, h, T('<p class="drobne">Szkolny: rzuty krawędziowe z geometrii CAD, bez ukrywania zasłoniętych linii.</p>') if _szkolny(zestaw) else '', rozlozony, widoki, _oryginal(projekt, zestaw), czesci, opis_wydrukow, tabela_zakupow, escape(probnik), liczba_j(projekt.luz_mm), instrukcja_lotu.przed_montazem(zestaw) if zestaw.lot else '', _kroki(zestaw, numery), instrukcja_lotu.po_montazu(zestaw.lot) if zestaw.lot else '', T('<h2>Uwagi programu</h2><ul>{0}</ul>').format(uwagi) if uwagi else '', escape((instrukcja_lotu.OSTRZEZENIE_SZKOLNY if zestaw.lot.get('wariant') == 'szkolny' else instrukcja_lotu.OSTRZEZENIE) if zestaw.lot else OSTRZEZENIE))
 
 
 def widoki_zlozenia(zestaw):
@@ -257,13 +237,13 @@ def widoki_zlozenia(zestaw):
     elementy = [(c.nazwa, c.ksztalt, (0, 0, 0)) for c in zestaw.czesci + zestaw.kupne if c.ksztalt]
     if not elementy:
         return ''
-    widoki = [('Z góry', App.Rotation()), ('Z boku', App.Rotation(V(1, 0, 0), 90)),
-              ('Od przodu', App.Rotation(V(0, 1, 0), 90))]
-    html = ['<h2>Rysunek złożeniowy</h2>']
+    widoki = [(T('Z góry'), App.Rotation()), (T('Z boku'), App.Rotation(V(1, 0, 0), 90)),
+              (T('Od przodu'), App.Rotation(V(0, 1, 0), 90))]
+    html = [T('<h2>Rysunek złożeniowy</h2>')]
     for nazwa, obrot in widoki:
         html.append(f'<h3>{nazwa}</h3>{rysunek(elementy, widok=obrot, krawedziowy=_szkolny(zestaw))}')
     if _szkolny(zestaw):
-        html.append('<h3>Przekrój wzdłuż osi kadłuba</h3><p class="drobne">Przecięcie siatki CAD płaszczyzną symetrii, bez kreskowania.</p>'
+        html.append(T('<h3>Przekrój wzdłuż osi kadłuba</h3><p class="drobne">Przecięcie siatki CAD płaszczyzną symetrii, bez kreskowania.</p>')
                     + rysunek(elementy, widok=widoki[1][1], krawedziowy=True, przekroj=True))
     elif zestaw.lot:
         g = granice(Part.makeCompound([b for _, b, _ in elementy]))
@@ -276,7 +256,7 @@ def widoki_zlozenia(zestaw):
             if polowa.Solids:
                 przekroj.append((n, polowa, p))
         if przekroj:
-            html.append('<h3>Przekrój połówkowy wzdłuż osi kadłuba</h3>'
-                        '<p class="drobne">Widok po odcięciu połowy modelu; bez kreskowania.</p>'
+            html.append(T('<h3>Przekrój połówkowy wzdłuż osi kadłuba</h3>'
+                        '<p class="drobne">Widok po odcięciu połowy modelu; bez kreskowania.</p>')
                         + rysunek(przekroj, widok=widoki[1][1], krawedziowy=_szkolny(zestaw)))
     return ''.join(html)

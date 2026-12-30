@@ -16,8 +16,9 @@ from ..ciecie import dodaj_kolki
 from ..laczenie import polacz_kolkami
 from ..samochod import WKRET
 from ..uklad import PRETY
-from ..zestaw import Kupne, Zestaw, liczba
+from ..zestaw import Kupne, Zestaw, liczba, liczba_j
 from .tabor import Miara
+from ..jezyk import T
 
 __all__ = ['Auto', 'zbuduj', 'dol', 'kabina', 'szyba']
 
@@ -65,7 +66,6 @@ def kabina(m, a, skora=0.0):
         h = max(max(m(h), 0.4) - skora, 0.15)
         druty.append(superelipsa(m(x), m(y) - skora, m(a.pas) - h, m(a.pas) + h, n))
     return Part.makeLoft(druty, True, False)
-
 
 
 def _szyby(m, a):
@@ -134,16 +134,16 @@ def _polacz(m, a, podwozie, dol, podzial, zestaw):
     if zostaje < 1.6:
         podwozie, dol, kolki, srednica = polacz_kolkami(podwozie, dol, 2, podzial, 4.0, m.luz)
         nazwy = dodaj_kolki(zestaw, [(k, srednica) for k in kolki], (0, 0, -0.2 * m(a.wysokosc)))
-        zestaw.krok(('Podwozie', *nazwy, 'Nadwozie'), 'Włóż kołki w podwozie i przyklej na nie nadwozie.')
+        zestaw.krok(('Podwozie', *nazwy, 'Nadwozie'), T('Włóż kołki w podwozie i przyklej na nie nadwozie.'))
         return podwozie, dol
     glebokosc = WKRET.dlugosc - zostaje + 1.0
     for x in (m(a.wkrety[0]), m(a.wkrety[1])):
         podwozie = podwozie.cut([walec(WKRET.przelot / 2, podzial, x, 0, 0, (0, 0, 1)),
                                  walec(WKRET.leb / 2, podzial - zostaje, x, 0, 0, (0, 0, 1))])
         dol = dol.cut(walec(WKRET.otwor / 2, glebokosc, x, 0, podzial, (0, 0, 1)))
-    zestaw.kupne.append(Kupne(WKRET.nazwa, 2, 'łączy podwozie z nadwoziem'))
-    zestaw.krok(('Podwozie', 'Nadwozie'), 'Połóż nadwozie dachem na miękkiej podkładce, przyłóż podwozie i wkręć od spodu dwa '
-                                          'wkręty Ø2×10 mm. Dokręcaj powoli i przestań, gdy łeb usiądzie.')
+    zestaw.kupne.append(Kupne(WKRET.nazwa, 2, T('łączy podwozie z nadwoziem')))
+    zestaw.krok(('Podwozie', 'Nadwozie'), T('Połóż nadwozie dachem na miękkiej podkładce, przyłóż podwozie i wkręć od spodu dwa '
+                                          'wkręty Ø2×10 mm. Dokręcaj powoli i przestań, gdy łeb usiądzie.'))
     return podwozie, dol
 
 
@@ -174,7 +174,7 @@ def zbuduj(a, l, luz, os_mm, szczegoly):
     m = Miara(l / a.dlugosc, luz)
     os = next((p for p in PRETY if p <= min(os_mm, 0.45 * m(a.kolo / 2)) + 1e-6 and _scianka_nad_osia(m, a, p)), None)
     if os is None:
-        raise ValueError('W tak małej skali nie ma miejsca na oś. Wybierz większą skalę.')
+        raise ValueError(T('W tak małej skali nie ma miejsca na oś. Wybierz większą skalę.'))
     zestaw = Zestaw()
     podwozie, dol_, podzial = _podziel(m, a, _dol_ze_szczegolami(m, a, szczegoly), os)
     zderzaki = []
@@ -194,7 +194,7 @@ def zbuduj(a, l, luz, os_mm, szczegoly):
     for nazwa, bryla, rozsun in zderzaki:
         zestaw.dodaj(nazwa, bryla, kolor=a.kolory['chrom'], rozsun=(rozsun[0], 0, 0.35 * h))
     zestaw.krok(('Nadwozie', 'Zderzak przedni', 'Zderzak tylny'),
-                'Wklej zderzaki wpustami w szczeliny z przodu i z tyłu nadwozia.')
+                T('Wklej zderzaki wpustami w szczeliny z przodu i z tyłu nadwozia.'))
     return zestaw
 
 
@@ -221,8 +221,6 @@ def _dodaj_kola(m, a, os, zestaw):
             zestaw.dodaj(nazwy[-1], _kolo(m, a, x, rozstaw / 2, strona, os), rodzaj='Koło', kolor=a.kolory['kolo'],
                          rozsun=(0, strona * 0.3 * m(a.szerokosc), -0.45 * h))
         dlugosc = int(m(rozstaw + a.opona) - 2 * m.detal(45, 0.8) - 0.5)
-        zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(os)} mm, odcinek {dlugosc} mm', 1, 'oś kół',
+        zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(os)} mm, odcinek {dlugosc} mm', 1, T('oś kół'),
                                   walec(os / 2, dlugosc, m(x), -dlugosc / 2, m(a.kolo / 2)), (0, 0, -0.45 * h), 'Koło'))
-    zestaw.krok(('Podwozie', *nazwy), f'Wklej koło na koniec każdej osi Ø{liczba(os)} mm, kołpakiem na zewnątrz. Przełóż osie '
-                                      'przez podwozie i wklej drugie koła z półmilimetrowym luzem. Do otworów podwozia nie '
-                                      'wpuszczaj kleju: osie mają się obracać.')
+    zestaw.krok(('Podwozie', *nazwy), T("Wklej koło na koniec każdej osi Ø{0} mm, kołpakiem na zewnątrz. Przełóż osie przez podwozie i wklej drugie koła z półmilimetrowym luzem. Do otworów podwozia nie wpuszczaj kleju: osie mają się obracać.").format(liczba_j(os)))

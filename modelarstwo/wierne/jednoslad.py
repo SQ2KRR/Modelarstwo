@@ -13,6 +13,7 @@ from ..bryly import V, plyta, pudlo, scal, walec
 from ..ciecie import dodaj_kolki
 from ..laczenie import polacz_kolkami
 from ..zestaw import Kupne, liczba
+from ..jezyk import T
 
 __all__ = ['Jednoslad', 'rura', 'poprzeczka', 'luk', 'kolo', 'plyta_boczna', 'polowy', 'dodaj_kolo']
 
@@ -77,13 +78,13 @@ def polowy(m, bryla, zestaw, kolor):
     zestaw.dodaj('Korpus lewy', lewa, kolor=kolor, rozsun=(0, -m(450), 0))
     nazwy = dodaj_kolki(zestaw, [(k, srednica) for k in kolki])
     zestaw.dodaj('Korpus prawy', prawa, kolor=kolor, rozsun=(0, m(450), 0))
-    zestaw.krok(('Korpus lewy', *nazwy, 'Korpus prawy'), 'Sklej obie połowy korpusu płaskimi stronami; kołki ustawiają je '
-                                                    'względem siebie. Ściśnij do związania kleju.')
+    zestaw.krok(('Korpus lewy', *nazwy, 'Korpus prawy'), T('Sklej obie połowy korpusu płaskimi stronami; kołki ustawiają je '
+                                                    'względem siebie. Ściśnij do związania kleju.'))
 
 
 def dodaj_kolo(m, j, zestaw, nazwa, x, os, plyty, opis, kolor):
     zestaw.dodaj(nazwa, kolo(m, j, x, os), rodzaj='Koło motocykla', kolor=kolor, rozsun=(0, 0, -m(500)))
     dlugosc = int(2 * m(j.plyta[1]) + 1)
-    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(os)} mm, odcinek {dlugosc} mm', 1, 'oś koła',
+    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(os)} mm, odcinek {dlugosc} mm', 1, T('oś koła'),
                               walec(os / 2, dlugosc, m(x), -dlugosc / 2, m(j.r)), (0, 0, -m(500)), nazwa))
     zestaw.krok((*plyty, nazwa), opis)

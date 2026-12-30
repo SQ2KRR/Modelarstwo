@@ -2,6 +2,7 @@
 import FreeCAD as App
 import Part
 import math
+from .jezyk import T
 
 __all__ = ['jaskolczy_ogon', 'kolkowe', 'zakladka', 'wstaw_zlacze']
 V = App.Vector
@@ -24,11 +25,11 @@ def jaskolczy_ogon(szerokosc, glebokosc, wysokosc=10.0, kat=20.0, luz=None):
     if luz is None:
         luz = domyslny_luz
     if szerokosc <= 0 or glebokosc <= 0 or wysokosc <= 0:
-        raise ValueError('Wymiary złącza muszą być dodatnie.')
+        raise ValueError(T('Wymiary złącza muszą być dodatnie.'))
     if not (0 < kat < 60):
-        raise ValueError('Kąt jaskółczego ogona w (0°, 60°).')
+        raise ValueError(T('Kąt jaskółczego ogona w (0°, 60°).'))
     if luz < 0:
-        raise ValueError('Luz musi być nieujemny.')
+        raise ValueError(T('Luz musi być nieujemny.'))
     wyp = _trapez(szerokosc, glebokosc, kat, wysokosc, luz=0.0, znak=1)
     gniaz = _trapez(szerokosc, glebokosc, kat, wysokosc, luz=luz, znak=-1)
     return wyp, gniaz
@@ -39,9 +40,9 @@ def kolkowe(srednica_kolka, dlugosc_kolka, liczba_kolki=2, rozstaw=10.0,
     if luz is None:
         luz = domyslny_luz
     if srednica_kolka <= 0 or dlugosc_kolka <= 0 or wysokosc <= 0:
-        raise ValueError('Wymiary kołka i wysokość muszą być dodatnie.')
+        raise ValueError(T('Wymiary kołka i wysokość muszą być dodatnie.'))
     if liczba_kolki < 1:
-        raise ValueError('Wymagane co najmniej 1 kołek.')
+        raise ValueError(T('Wymagane co najmniej 1 kołek.'))
     if srednica_otworu is None:
         srednica_otworu = srednica_kolka + 2 * luz
 
@@ -70,7 +71,7 @@ def zakladka(szerokosc, dlugosc, wysokosc=10.0, luz=None):
     if luz is None:
         luz = domyslny_luz
     if szerokosc <= 0 or dlugosc <= 0 or wysokosc <= 0:
-        raise ValueError('Wymiary zakładki muszą być dodatnie.')
+        raise ValueError(T('Wymiary zakładki muszą być dodatnie.'))
     wyp = Part.makeBox(szerokosc, dlugosc, wysokosc, V(0, 0, 0))
     gniaz = Part.makeBox(szerokosc + 2 * luz, dlugosc + 2 * luz, wysokosc + luz,
                           V(-luz, -luz, 0))
@@ -79,10 +80,10 @@ def zakladka(szerokosc, dlugosc, wysokosc=10.0, luz=None):
 
 def wstaw_zlacze(bryla, zlacze, pozycja, kierunek, tryb='fuse'):
     if tryb not in ('fuse', 'cut'):
-        raise ValueError("tryb musi być 'fuse' lub 'cut'.")
+        raise ValueError(T("tryb musi być 'fuse' lub 'cut'."))
     zlacze = zlacze.copy()
     if kierunek.Length < 1e-9:
-        raise ValueError('Kierunek nie może być zerowy.')
+        raise ValueError(T('Kierunek nie może być zerowy.'))
     kierunek = kierunek.normalize()
     from FreeCAD import Rotation
     obrot = Rotation(V(0, 0, 1), kierunek)

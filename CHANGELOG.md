@@ -1,5 +1,10 @@
 # Zmiany
 
+## 3.3 — 30.12.2026
+
+- Interfejs, raporty i instrukcje eksportu po polsku, angielsku i rosyjsku. Język zmienisz w menu dodatku: „Język”. Po zmianie uruchom FreeCAD ponownie.
+- Projekty z wersji 3.2 otwierają się bez zmian, w każdym języku.
+
 ## 3.2 — 30.12.2026
 
 - Dodatek można zainstalować i aktualizować z menedżera dodatków FreeCAD. Adres repozytorium podajesz raz w ustawieniach menedżera.

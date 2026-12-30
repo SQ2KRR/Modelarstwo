@@ -4,6 +4,7 @@ from functools import cached_property
 from math import radians, tan
 from types import SimpleNamespace
 from . import fizyka
+from .jezyk import T
 
 WYMIARY_SZKOLNE = (600., 860., 170.)
 WYMIARY_SZKOLNE_DLUGI_PLAT = (600., 950., 190.)
@@ -22,11 +23,11 @@ class UkladSzkolny:
 
     def __post_init__(self):
         if not (500 <= self.l <= 850 and 700 <= self.b <= 1200 and 130 <= self.h <= 250):
-            raise ValueError('Szkolny: dopuszczalny zakres prototypu to długość 500–850, rozpiętość 700–1200, wysokość 130–250 mm.')
+            raise ValueError(T('Szkolny: dopuszczalny zakres prototypu to długość 500–850, rozpiętość 700–1200, wysokość 130–250 mm.'))
         if not 25 <= self.natarcie_procent <= 34:
-            raise ValueError('Położenie natarcia poza zakresem.')
+            raise ValueError(T('Położenie natarcia poza zakresem.'))
         if not 44 <= self.szerokosc_kadluba <= 75:
-            raise ValueError('Wyposażenie przekracza zakres szerokości kadłuba szkolnego.')
+            raise ValueError(T('Wyposażenie przekracza zakres szerokości kadłuba szkolnego.'))
 
     @property
     def xw(self): return self.l * self.natarcie_procent / 100
