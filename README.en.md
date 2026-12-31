@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo 3.3
+# Modelarstwo 3.4
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.3 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.4 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.3](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-3.3.zip)
+### [⬇ Download version 3.4](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-3.4.zip)
 
 <table>
 <tr>

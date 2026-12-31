@@ -23,7 +23,7 @@ from ..uklad_szkolny import WYMIARY_SZKOLNE, WYMIARY_SZKOLNE_DLUGI_PLAT
 from . import styl
 from .uklad_okna import pokaz_czytelnie
 from .kontrolki import Liczba as _Liczba, Lista as _Lista, opisz as _opisz, pole_wyboru as _pole_wyboru, przycisk as _przycisk
-from ..jezyk import T, Tn
+from ..jezyk import T, Tn, przycisk_jezyka
 
 __all__ = ['Panel', 'pokaz', 'ukryj']
 
@@ -95,9 +95,16 @@ class Panel(QtWidgets.QDockWidget):
         for w in (tytul, wersja):
             wiersz.addWidget(w)
         wiersz.addStretch(1)
-        for w in (self.prosty, self.zaawansowany, self.dymki):
+        for w in (self.dymki, przycisk_jezyka()):
             wiersz.addWidget(w)
-        return wiersz
+        # Tryb ma osobny wiersz: po rosyjsku wszystko w jednym poszerzałoby panel.
+        tryby = QtWidgets.QHBoxLayout()
+        for w in (self.prosty, self.zaawansowany):
+            tryby.addWidget(w, 1)
+        calosc = QtWidgets.QVBoxLayout()
+        calosc.addLayout(wiersz)
+        calosc.addLayout(tryby)
+        return calosc
 
     def _wiersz(self, etykieta, kontrolka, tryb=None):
         """tryb: None – zawsze, False – tylko prosty, True – tylko zaawansowany."""
