@@ -95,9 +95,16 @@ class Panel(QtWidgets.QDockWidget):
         for w in (tytul, wersja):
             wiersz.addWidget(w)
         wiersz.addStretch(1)
-        for w in (self.prosty, self.zaawansowany, przycisk_jezyka(self), self.dymki):
+        for w in (self.dymki, przycisk_jezyka()):
             wiersz.addWidget(w)
-        return wiersz
+        # Tryb ma osobny wiersz: po rosyjsku wszystko w jednym poszerzałoby panel.
+        tryby = QtWidgets.QHBoxLayout()
+        for w in (self.prosty, self.zaawansowany):
+            tryby.addWidget(w, 1)
+        calosc = QtWidgets.QVBoxLayout()
+        calosc.addLayout(wiersz)
+        calosc.addLayout(tryby)
+        return calosc
 
     def _wiersz(self, etykieta, kontrolka, tryb=None):
         """tryb: None – zawsze, False – tylko prosty, True – tylko zaawansowany."""

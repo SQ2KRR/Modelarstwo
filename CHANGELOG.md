@@ -4,9 +4,9 @@
 
 Numer po kropce: te same modele i kształty co w 5.1, a do tego trzy języki. Projekty z 5.1 otwierają się bez zmian.
 
-- Połączono dwie linie, które powstawały obok siebie: nowe zestawy z 4.0–5.1 i interfejs w trzech językach z 3.3. Wersje 4.0–5.1 nie miały tłumaczeń, a 3.3 nie miała nowych zestawów.
+- Połączono dwie linie, które powstawały obok siebie: nowe zestawy z 4.0–5.1 i interfejs w trzech językach z 3.3 i 3.4. Wersje 4.0–5.1 nie miały tłumaczeń, a 3.3 i 3.4 nie miały nowych zestawów.
 - Nazwy części, kroki montażu, opisy i źródła wszystkich siedmiu zestawów są po polsku, angielsku i rosyjsku.
-- Język zmienisz przyciskiem z flagą na górze panelu. Wybór działa we wszystkich dodatkach SQ2KRR, a program sam proponuje ponowne uruchomienie FreeCAD.
+- Przycisk języka z flagą na górze panelu, taki sam jak w 3.4.
 - Nowy test pilnuje, żeby każdy tekst i każda nazwa części zestawów miały oba tłumaczenia.
 
 ## 5.1 — 30.12.2026
@@ -78,6 +78,12 @@ Numer główny: inne podejście do modeli wiernych, nowa karta WFM (inne wymiary
 ### Wycofane i oznaczone
 - Polski Fiat 126p wycofany: nadwozie z 3.1 miało bryłę sedana, której ten samochód nigdy nie miał. Wróci zrobiony z rysunku bocznego.
 - SM42, EU07, Ol49, Syrena 105 i Sokół 600 zostają jako szkice z wersji 3 i tak są opisane w panelu. Do przerobienia tą samą metodą potrzebne są zdjęcia lub rysunki z boku.
+
+## 3.4 — 31.12.2026
+
+- **Przycisk języka z flagą w nagłówku panelu.** Do wyboru: Auto (jak FreeCAD), polski, angielski i rosyjski. Wygląda tak samo we wszystkich dodatkach SQ2KRR.
+- Wybór języka jest wspólny: zmiana w jednym dodatku działa w pozostałych. Program proponuje ponowne uruchomienie FreeCAD, żeby cały interfejs zmienił się naraz.
+- Przyciski Prosty i Zaawansowany mają osobny wiersz. Modele są takie same jak w 3.3.
 
 ## 3.3 — 30.12.2026
 

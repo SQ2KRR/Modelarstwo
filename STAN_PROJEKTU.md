@@ -2,13 +2,14 @@
 
 ## Wersja 5.2 (31.12.2026)
 
-Punkt wyjścia: 5.1 i 3.3, dwie linie rozwijane obok siebie. 5.2 ma zestawy z 5.1 i trzy języki z 3.3. Wymiary modeli i schemat danych bez zmian, więc pliki do druku z 5.1 pozostają aktualne.
+Punkt wyjścia: 5.1 i 3.4, dwie linie rozwijane obok siebie. 5.2 ma zestawy z 5.1 oraz trzy języki i przycisk z flagą z 3.4. Wymiary modeli i schemat danych bez zmian, więc pliki do druku z 5.1 pozostają aktualne.
 
 ### Sprawdzone cyfrowo
 - Testy z zainstalowanej paczki: pełny zestaw 196 w FreeCAD 26.3 (jeden celowo pominięty) i 98 wybranych w 1.1.3. Bez błędów. Obejmują poprawność brył, kolizje, kolejność składania i komplet tłumaczeń.
 - Panel w FreeCAD 26.3 zbudował każdy z siedmiu zestawów w jednym z języków: SM42, EU07, Ol49 i Fiata po angielsku, WFM po rosyjsku, Syrenę i Sokoła po polsku. W 1.1.3 zbudował WFM po angielsku.
 - Po angielsku i rosyjsku przeszukano nazwy części w dokumencie i instrukcje montażu pięciu z tych modeli (bez Syreny i Sokoła). Polskie zostały tylko nazwy własne.
 - Makro instalacyjne sprawdzono z paczki w obu wersjach.
+- Po pełnych testach doszły z 3.4 tylko nagłówek panelu i moduł języka. Powtórzono wtedy testy bez FreeCAD, instalację oraz budowę w panelu: SM42 po rosyjsku w 26.3 i WFM po angielsku w 1.1.3.
 
 ### Czego nie sprawdzono
 - Tłumaczeń nie czytał nikt, dla kogo angielski albo rosyjski jest językiem ojczystym.
