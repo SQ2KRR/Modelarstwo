@@ -9,9 +9,10 @@ from dataclasses import dataclass, replace
 import Part
 
 from ..bryly import V, obrys, plyta, pudlo, scal, walec
+from ..jezyk import T
 from ..samochod import WKRET
 from ..uklad import PRETY
-from ..zestaw import Kupne, Zestaw, liczba
+from ..zestaw import Kupne, Zestaw, liczba, liczba_j
 from .karty import opis_skali, zestaw_kolowy
 
 __all__ = ['Miara', 'Lok', 'Podwozie', 'Element', 'zloz', 'wneka', 'zaluzja', 'reflektor', 'porecz', 'KOLORY']
@@ -99,13 +100,11 @@ def _podwozie(m, lok, toczny, kolo_mm, os_mm):
     if toczny:
         zestaw = zestaw_kolowy(1 / m.k)
         if zestaw is None:
-            raise ValueError(f'W skali {opis_skali(1 / m.k)} nie ma znormalizowanych zestawów kołowych z osią ostrzową. '
-                             'Wybierz N (1:160), TT (1:120) albo H0 (1:87) lub wyłącz jazdę po torach.')
+            raise ValueError(T('W skali {0} nie ma znormalizowanych zestawów kołowych z osią ostrzową. Wybierz N (1:160), TT (1:120) albo H0 (1:87) lub wyłącz jazdę po torach.').format(opis_skali(1 / m.k)))
         mieszcza_sie = [d for d in zestaw.kola if d <= spod - 0.3] or [min(zestaw.kola)]
         d = kolo_mm or min(mieszcza_sie, key=lambda x: abs(x - m(lok.kolo)))
         if d > spod - 0.2:
-            raise ValueError(f'Koła Ø{liczba(d)} mm nie mieszczą się pod ostoją. Największe, które wejdą, mają '
-                             f'Ø{liczba(spod - 0.3)} mm.')
+            raise ValueError(T('Koła Ø{0} mm nie mieszczą się pod ostoją. Największe, które wejdą, mają Ø{1} mm.').format(liczba_j(d), liczba_j(spod - 0.3)))
         # Dno łożyska stożkowego leży 0,75 mm w głębi ostojnicy.
         return Podwozie(d / 2, zestaw.tor, zestaw.lozyska / 2 - 0.75, max(1.7, m(150)), 0.0, zestaw, 0.0, 0.0)
     r = m(lok.kolo) / 2
@@ -404,7 +403,7 @@ def _dodaj_wozek(zestaw, m, lok, p, nr, x):
         if p.zestaw:
             bryla = _bryla_zestawu(p)
             bryla.translate(V(xo, 0, p.r))
-            zestaw.kupne.append(Kupne(_nazwa_zestawu(p), 1, 'toczy się po szynach', bryla, (0, 0, 1.6 * opad), nazwa))
+            zestaw.kupne.append(Kupne(_nazwa_zestawu(p), 1, T('toczy się po szynach'), bryla, (0, 0, 1.6 * opad), nazwa))
             continue
         for strona, bok in ((-1, 'lewe'), (1, 'prawe')):
             k = kolo(p, m.luz, strona)
@@ -416,7 +415,7 @@ def _dodaj_wozek(zestaw, m, lok, p, nr, x):
         nazwy.append(f'Tuleja osi {2 * nr + i + 1}')
         zestaw.dodaj(nazwy[-1], t, rodzaj='Tuleja osi', kolor=KOLORY['wozek'], rozsun=(0, 0, 1.6 * opad))
         dlugosc = int(2 * (p.wewnatrz + p.ostojnica) + 1)
-        zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(p.os)} mm, odcinek {dlugosc} mm', 1, 'oś kół',
+        zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(p.os)} mm, odcinek {dlugosc} mm', 1, T('oś kół'),
                                   walec(p.os / 2, dlugosc, xo, -dlugosc / 2, p.r), (0, 0, 1.6 * opad), nazwa))
     return nazwy
 
@@ -428,11 +427,11 @@ def _nazwa_zestawu(p):
 
 def _opisz_wozek(zestaw, nazwy, p):
     if p.zestaw:
-        zestaw.krok(nazwy, 'Rozchyl lekko końce ostojnic i wciśnij między nie zestawy kołowe, tak żeby ostrza osi trafiły '
-                           'w stożkowe łożyska. Koła mają się kręcić swobodnie; kropla oleju do łożysk pomaga.')
+        zestaw.krok(nazwy, T('Rozchyl lekko końce ostojnic i wciśnij między nie zestawy kołowe, tak żeby ostrza osi trafiły '
+                           'w stożkowe łożyska. Koła mają się kręcić swobodnie; kropla oleju do łożysk pomaga.'))
     else:
-        zestaw.krok(nazwy, 'Włóż między ostojnice koło, tuleję i drugie koło, obrzeżami do środka, i przesuń przez nie pręt. '
-                           'Końce pręta zabezpiecz kroplą kleju w ostojnicach.')
+        zestaw.krok(nazwy, T('Włóż między ostojnice koło, tuleję i drugie koło, obrzeżami do środka, i przesuń przez nie pręt. '
+                           'Końce pręta zabezpiecz kroplą kleju w ostojnicach.'))
 
 
 def _dodaj_zderzaki(zestaw, m, lok):
@@ -443,7 +442,7 @@ def _dodaj_zderzaki(zestaw, m, lok):
             nazwy.append(f'Zderzak {2 * i + j + 1}')
             zestaw.dodaj(nazwy[-1], zderzak(m, lok, x, s * m(lok.rozstaw_zderzakow) / 2, kierunek), rodzaj='Zderzak',
                          kolor=KOLORY['ostoja'], rozsun=(kierunek * 1.5 * zd, 0, 0))
-    zestaw.krok(['Ostoja', *nazwy], 'Wklej cztery zderzaki trzonami w otwory czołownic.')
+    zestaw.krok(['Ostoja', *nazwy], T('Wklej cztery zderzaki trzonami w otwory czołownic.'))
 
 
 def _dodaj_elementy(zestaw, m, lok, elementy):
@@ -467,8 +466,8 @@ def zloz(m, lok, elementy, toczny, kolo_mm, os_mm, wyciecia=(), kolor_ostoi=None
     if toczny and _wnetrze_podluznic(m, lok) - p.wewnatrz - p.ostojnica < SKRET:
         # Oś ostrzowa jest w małych skalach szersza niż w proporcji, a wózek musi mieć miejsce na skręt.
         lok = replace(lok, belka=())
-        zestaw.uwagi.append('W tej wielkości wózek z kupionymi osiami jest prawie tak szeroki jak ostoja, więc pominięto '
-                            'boczne podłużnice: inaczej nie mógłby skręcać na łukach.')
+        zestaw.uwagi.append(T('W tej wielkości wózek z kupionymi osiami jest prawie tak szeroki jak ostoja, więc pominięto '
+                            'boczne podłużnice: inaczej nie mógłby skręcać na łukach.'))
     zestaw.dodaj('Ostoja', ostoja(m, lok, wyciecia), kolor=kolor_ostoi or KOLORY['ostoja'])
     _dodaj_zderzaki(zestaw, m, lok)
     _dodaj_elementy(zestaw, m, lok, elementy)
@@ -477,13 +476,11 @@ def zloz(m, lok, elementy, toczny, kolo_mm, os_mm, wyciecia=(), kolor_ostoi=None
         nazwy = _dodaj_wozek(zestaw, m, lok, p, nr, m(x))
         _opisz_wozek(zestaw, nazwy, p)
         wozki.append(nazwy[0])
-    zestaw.kupne += [Kupne(WKRET.nazwa, 2, 'czop wózka; łapie też część stojącą nad nim'),
-                     Kupne('Podkładka Ø5–6 mm z otworem 2 mm', 2, 'pod łeb wkrętu, trzyma wózek na tulei')]
+    zestaw.kupne += [Kupne(WKRET.nazwa, 2, T('czop wózka; łapie też część stojącą nad nim')),
+                     Kupne('Podkładka Ø5–6 mm z otworem 2 mm', 2, T('pod łeb wkrętu, trzyma wózek na tulei'))]
     zestaw.krok(['Ostoja', *wozki],
-                'Nałóż wózki na tuleje pod ostoją i wkręć od spodu wkręty z podkładkami. Dokręć do oporu na tulei: '
-                'wózek ma się obracać, a wkręt trzyma zarazem to, co stoi nad nim na ostoi.')
+                T('Nałóż wózki na tuleje pod ostoją i wkręć od spodu wkręty z podkładkami. Dokręć do oporu na tulei: '
+                'wózek ma się obracać, a wkręt trzyma zarazem to, co stoi nad nim na ostoi.'))
     if p.zestaw:
-        zestaw.uwagi.append(f'Model toczny w wielkości {p.zestaw.wielkosc}: tor {liczba(p.zestaw.tor)} mm, kupione zestawy kołowe '
-                            f'Ø{liczba(2 * p.r)} mm. Bez napędu; dla dobrego toczenia dociąż nadwozie do około '
-                            f'{max(20, round(0.5 * m(lok.dlugosc)))} g.')
+        zestaw.uwagi.append(T('Model toczny w wielkości {0}: tor {1} mm, kupione zestawy kołowe Ø{2} mm. Bez napędu; dla dobrego toczenia dociąż nadwozie do około {3} g.').format(p.zestaw.wielkosc, liczba_j(p.zestaw.tor), liczba_j(2 * p.r), max(20, round(0.5 * m(lok.dlugosc)))))
     return zestaw

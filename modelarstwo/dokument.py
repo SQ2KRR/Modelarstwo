@@ -6,11 +6,12 @@ import FreeCAD as App
 
 from .projekt import Projekt
 from .zestaw import Czesc, Krok, Kupne, Zestaw
+from .jezyk import T, Tn
 
 __all__ = ['zapisz', 'odczytaj', 'dane_lotu', 'czy_projekt', 'rozloz', 'czy_rozlozony', 'ostatnia_wersja']
 
 V = App.Vector
-USTAWIENIA = 'Ustawienia'
+USTAWIENIA = T('Ustawienia')
 GRUPY = {'Czesc_': ('CzesciDoDruku', 'Części do druku'), 'Kupne_': ('ElementyKupowane', 'Elementy kupowane')}
 
 
@@ -29,9 +30,9 @@ def czy_projekt(doc):
 def _ustawienia(doc):
     u = doc.getObject(USTAWIENIA) or doc.addObject('App::FeaturePython', USTAWIENIA)
     for typ, nazwa, opis in (
-            ('App::PropertyString', 'ParametryJSON', 'Parametry, z których powstał model'),
-            ('App::PropertyString', 'ZestawJSON', 'Opis części, zakupów i montażu'),
-            ('App::PropertyBool', 'Rozlozony', 'Czy części są teraz rozsunięte')):
+            ('App::PropertyString', 'ParametryJSON', T('Parametry, z których powstał model')),
+            ('App::PropertyString', 'ZestawJSON', T('Opis części, zakupów i montażu')),
+            ('App::PropertyBool', 'Rozlozony', T('Czy części są teraz rozsunięte'))):
         if not hasattr(u, nazwa):
             u.addProperty(typ, nazwa, 'Modelarstwo', opis)
     return u
@@ -53,7 +54,7 @@ def _grupa(doc, przedrostek):
     grupa = doc.getObject(nazwa)
     if grupa is None:
         grupa = doc.addObject('App::DocumentObjectGroup', nazwa)
-        grupa.Label = etykieta
+        grupa.Label = T(etykieta)
     return grupa
 
 
@@ -63,7 +64,7 @@ def _wstaw(doc, przedrostek, nazwa_obiektu, etykieta, ksztalt, kolor):
     if nowy:
         obiekt = doc.addObject('Part::Feature', nazwa_obiektu)
         _grupa(doc, przedrostek).addObject(obiekt)
-    obiekt.Label = etykieta
+    obiekt.Label = Tn(etykieta)
     obiekt.Shape = ksztalt
     if nowy and App.GuiUp:
         obiekt.ViewObject.ShapeColor = tuple(kolor)
@@ -99,7 +100,7 @@ def zapisz(doc, projekt, zestaw):
         if k.ksztalt is None:
             continue
         # Długość pręta zmienia się z modelem, więc obiekt nazywa się numerem, a nie opisem.
-        potrzebne.add(_wstaw(doc, 'Kupne_', f'Kupne_{i}', f'{k.nazwa} ({i})', k.ksztalt, (0.75, 0.76, 0.78)).Name)
+        potrzebne.add(_wstaw(doc, 'Kupne_', f'Kupne_{i}', f'{Tn(k.nazwa)} ({i})', k.ksztalt, (0.75, 0.76, 0.78)).Name)
     zostawione = _usun_zbedne(doc, potrzebne)
     u.ParametryJSON = projekt.json()
     u.ZestawJSON = _opis(zestaw)
@@ -135,7 +136,7 @@ def _bryla(doc, opis, rozlozony):
 def odczytaj(doc):
     """(Projekt, Zestaw albo None). Dokumenty z 0.4 mają same parametry."""
     if not czy_projekt(doc):
-        raise ValueError('To nie jest dokument programu Modelarstwo.')
+        raise ValueError(T('To nie jest dokument programu Modelarstwo.'))
     u = doc.getObject(USTAWIENIA)
     projekt = Projekt.wczytaj(u.ParametryJSON)
     if not getattr(u, 'ZestawJSON', ''):
@@ -143,7 +144,7 @@ def odczytaj(doc):
     d = json.loads(u.ZestawJSON)
     brak = [c['nazwa'] for c in d['czesci'] if doc.getObject(c['obiekt']) is None]
     if brak:
-        raise ValueError('W dokumencie brakuje części: ' + ', '.join(brak) + '. Zbuduj model ponownie.')
+        raise ValueError(T('W dokumencie brakuje części: ') + ', '.join(map(Tn, brak)) + T('. Zbuduj model ponownie.'))
     # Pól, których nie ma w dokumentach z wersji 1.0, szukamy przez get().
     zestaw = Zestaw(uwagi=d['uwagi'], kroki=[Krok(tuple(k['czesci']), k['opis']) for k in d['kroki']], lot=d.get('lot'), karta=d.get('karta', ''))
     for c in d['czesci']:

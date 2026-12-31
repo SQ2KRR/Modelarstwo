@@ -1,8 +1,10 @@
 > Aktualną wersję i pobieranie podaje [strona projektu](../README.md).
 
-# Modelarstwo 5.1
+# Modelarstwo 5.2
 
-**Nowość 5.1:** Sokół 600 i WFM M06 poprawione na podstawie ośmiu nowych zdjęć: właściwy cylinder i pokrywa napędu Sokoła, lewa strona silnika WFM.
+**Nowość 5.2:** zestawy z linii 5 i interfejs po polsku, angielsku i rosyjsku w jednej wersji. Język zmienisz przyciskiem z flagą na górze panelu.
+
+**5.1:** Sokół 600 i WFM M06 poprawione na podstawie ośmiu nowych zdjęć: właściwy cylinder i pokrywa napędu Sokoła, lewa strona silnika WFM.
 
 **5.0:** wszystkie siedem modeli wiernych powstało od nowa z tabel wymiarów oryginału i porównania ze zdjęciem: SM42, EU07, Ol49, Syrena 105, Polski Fiat 126p, Sokół 600 i WFM M06. Każdy jest zestawem z osobnych zespołów.
 
@@ -10,7 +12,7 @@ Dodatek do FreeCAD 1.1 i nowszych. Wybierasz model, wielkość i drukarkę, a do
 
 **Żadnego modelu jeszcze nie wydrukowano, nie oblatano ani nie postawiono na torach.** Zakres cyfrowej weryfikacji zależy od wariantu; patrz STAN_PROJEKTU.md.
 
-Paczka instalacyjna to plik [Modelarstwo-5.1.zip](../wydania/Modelarstwo-5.1.zip). [Opis paczek i sumy kontrolne](../wydania/README.md).
+Paczka instalacyjna to plik [Modelarstwo-5.2.zip](../wydania/Modelarstwo-5.2.zip). [Opis paczek i sumy kontrolne](../wydania/README.md).
 
 ## Nowe w 5.0 – modele wierne
 
@@ -24,7 +26,7 @@ Paczka instalacyjna to plik [Modelarstwo-5.1.zip](../wydania/Modelarstwo-5.1.zip
 | Motocykl Sokół 600 | PZInż. RT M211, 2188 mm na podstawce | 65 | 1:16, 1:12, 1:10, 1:8, 1:6 |
 | Motocykl WFM M06 | 2172 mm z bagażnikiem | 55 | 1:16, 1:12, 1:10, 1:8, 1:6 |
 
-- Każdy model powstaje z tabeli wymiarów oryginału w milimetrach, zdjętych ze zdjęcia lub rysunku i dociągniętych do danych z publikacji. Tabele, źródła i to, co jest przyjęte: `dokumentacja_wymiary_modeli_wiernych-5.1.md`.
+- Każdy model powstaje z tabeli wymiarów oryginału w milimetrach, zdjętych ze zdjęcia lub rysunku i dociągniętych do danych z publikacji. Tabele, źródła i to, co jest przyjęte: `dokumentacja_wymiary_modeli_wiernych-5.2.md`.
 - Każdy jest zestawem: osobno silnik, zbiornik, koła i opony z TPU w motocyklach; nadwozie, czarny blok szyb, felgi, opony i lampy w samochodach; przedziały, kabina, dach, szyby, barwne pasy, poręcze i wózki w lokomotywach. Większości kolorów nie trzeba malować, bo części w innym kolorze są osobne.
 - **WFM M06** ma obły zbiornik zdjęty jeszcze raz ze zdjęcia, pedał hamulca, osobny tłumik i dokładniejsze proporcje ramy.
 - **Polski Fiat 126p** wrócił jako dwubryłowy maluch; wersja 3.1 zrobiła z niego sedana.
@@ -77,7 +79,7 @@ Wybierz Samolot górnopłat → Latający RC (prototyp) → przycisk „Szkolny 
 
 ## Instalacja
 
-1. Pobierz i rozpakuj [paczkę instalacyjną](../wydania/Modelarstwo-5.1.zip).
+1. Pobierz i rozpakuj [paczkę instalacyjną](../wydania/Modelarstwo-5.2.zip).
 2. W FreeCAD otwórz z rozpakowanego folderu plik `Instaluj.FCMacro` i uruchom go (Makro → Wykonaj makro). Poprzednia wersja trafi do kopii.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Modelarstwo**. Panel otworzy się sam po prawej stronie.
 
@@ -89,7 +91,7 @@ Zamknij FreeCAD, następnie wykonaj:
 
 ```bash
 mkdir -p ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod
-unzip -o "$(xdg-user-dir DOWNLOAD)/Modelarstwo-5.1.zip" 'Modelarstwo/*' -d ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod
+unzip -o "$(xdg-user-dir DOWNLOAD)/Modelarstwo-5.2.zip" 'Modelarstwo/*' -d ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod
 ```
 
 W innych wersjach sprawdź ścieżkę w konsoli Pythona poleceniem `App.getUserAppDataDir()`.

@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo 5.1
+# Modelarstwo 5.2
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 5.1 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 5.2 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 5.1](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.1.zip)
+### [⬇ Скачать версию 5.2](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.2.zip)
 
 <table>
 <tr>
@@ -43,10 +43,10 @@
 
 ## Первые шаги
 
-1. Напечатайте **Próbnik luzu** (образец зазора) из меню Modelarstwo. Найдите первое отверстие, в которое стержень входит рукой, и введите его зазор в расширенном режиме.
-2. Выберите модель, размер и принтер, затем нажмите **Zbuduj model** (построить модель).
-3. **Rozłóż na części** (разобрать) покажет, как собирается модель.
-4. **Zapisz pliki do druku…** (сохранить файлы) создаст папку с деталями, разложенными на столе. Начните с файла `instrukcja`.
+1. Напечатайте **Калибр зазора** из меню Modelarstwo. Найдите первое отверстие, в которое стержень входит рукой, и введите его зазор в расширенном режиме.
+2. Выберите модель, размер и принтер, затем нажмите **Построить модель**.
+3. **Разложить на детали** покажет, как собирается модель.
+4. **Сохранить файлы для печати…** создаст папку с деталями, разложенными на столе. Начните с файла `instrukcja`.
 
 ## Перед использованием
 
@@ -58,7 +58,7 @@
 ## Документация
 
 - [Архивы, файлы для печати и контрольные суммы (на польском)](wydania/README.md)
-- [Размеры оригиналов и их источники (на польском)](dokumentacja/dokumentacja_wymiary_modeli_wiernych-5.1.md)
+- [Размеры оригиналов и их источники (на польском)](dokumentacja/dokumentacja_wymiary_modeli_wiernych-5.2.md)
 - [Что проверено (на польском)](STAN_PROJEKTU.md)
 - [Архитектура кода (на польском)](ARCHITEKTURA.md)
 - [История изменений (на польском)](CHANGELOG.md)

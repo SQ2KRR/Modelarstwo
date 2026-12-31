@@ -10,6 +10,7 @@ import Part
 
 from ..bryly import V, krzywa, luk_naroza, plyta, pudlo, scal, superelipsa, walec, zaokraglij
 from ..ciecie import dodaj_kolki
+from ..jezyk import T, Tn
 from ..laczenie import polacz_kolkami
 from ..profile import lagodnie
 from ..uklad import PRETY
@@ -121,7 +122,7 @@ def gieta(b, punkty, r, y=0.0, promien=60.0):
         suma = scal([rura.shape(), kula(zapas * r, p[0]), kula(zapas * r, p[-1])])
         if len(suma.Solids) == 1:
             return suma
-    raise ValueError('Nie udało się zgiąć rury. Zmień długość modelu o milimetr.')
+    raise ValueError(T('Nie udało się zgiąć rury. Zmień długość modelu o milimetr.'))
 
 
 def walek(b, a, c, r, y=0.0):
@@ -368,7 +369,7 @@ def pret(b, zestaw, opis, a, c, przy, y=None, rozsun=(0.0, 0.0, 0.0)):
         bryla = walek(b, a, c, b.os / 2)
         dl = bryla.Volume / (math.pi * (b.os / 2) ** 2)
     # Przeznaczenie jest w nazwie, bo lista zakupów łączy pozycje o tej samej nazwie.
-    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(b.os)} mm, odcinek {int(math.ceil(dl))} mm ({opis})', 1, 'utnij z jednego pręta', bryla, rozsun, przy))
+    zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(b.os)} mm, odcinek {int(math.ceil(dl))} mm ({opis})', 1, T('utnij z jednego pręta'), bryla, rozsun, przy))
 
 
 def dodaj_kolo(b, zestaw, nazwa, srodek, grubosc, zebatka):
@@ -387,8 +388,7 @@ def dodaj_kolo(b, zestaw, nazwa, srodek, grubosc, zebatka):
     for n, bryla, rodzaj, kolor, y, druk in czesci:
         # Oś koła stoi w druku pionowo: opona leży na boku, a obręcz i bęben na płaskim czole.
         zestaw.dodaj(n, bryla, rodzaj=rodzaj, kolor=b.kolory[kolor], rozsun=(0, y, 0), druk=druk, pion=1)
-    zestaw.krok([c[0] for c in czesci], f'{nazwa}: włóż oponę między połowy obręczy i sklej je piastami; kołki ustawiają szprychy '
-                'obu połów na mijankę. Z obu stron przyklej pokrywy piasty.')
+    zestaw.krok([c[0] for c in czesci], T('{0}: włóż oponę między połowy obręczy i sklej je piastami; kołki ustawiają szprychy obu połów na mijankę. Z obu stron przyklej pokrywy piasty.').format(Tn(nazwa)))
 
 
 def na_osi_cylindra(b, bryla):

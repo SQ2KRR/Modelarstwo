@@ -6,6 +6,7 @@ Kanały są stopniowo zamykane, aby ograniczyć mostkowanie przy druku na stoją
 import math
 import Part
 from .bryly import V, pudlo, walec
+from .jezyk import T
 
 # Nominalna minimalna grubość w pionie, z zapasem na krzywiznę i aproksymację profilu.
 KROK_PROFILU = 20
@@ -20,7 +21,7 @@ def _przekroj(p, y, znak, od_x, do_x, skora, zwezenie):
     x0 = max(od_x, p.natarcie(y) + 0.025*c)
     x1 = min(do_x, p.zawias(y) - 1.8)
     if x1-x0 < 5:
-        raise ValueError('Za mało miejsca na kanał skrzydła.')
+        raise ValueError(T('Za mało miejsca na kanał skrzydła.'))
     dol, gora = [], []
     for i in range(KROK_PROFILU+1):
         x = x0 + (x1-x0)*i/KROK_PROFILU
@@ -34,7 +35,7 @@ def _przekroj(p, y, znak, od_x, do_x, skora, zwezenie):
         dg = skora*math.hypot(1,(gb-ga)/0.5)+ZAPAS_LICOWANIA
         d,g = d+dd,g-dg
         if g-d < 0.9:
-            raise ValueError('Za mała grubość profilu na zamknięte poszycie.')
+            raise ValueError(T('Za mała grubość profilu na zamknięte poszycie.'))
         s = (d+g)/2
         dol.append(V(x,znak*y,s+(d-s)*zwezenie))
         gora.append(V(x,znak*y,s+(g-s)*zwezenie))
@@ -61,7 +62,7 @@ def wydraz(w, bryla, dzwigar, kieszen, znak, skora):
     # Przegięcie profilu na końcówce i połączenie z lotką pozostają w bryle.
     a,b = p.dno+1.5, p.polowa*(1-0.035)-2.
     if b-a < 60:
-        raise ValueError('Skrzydło za krótkie na konstrukcję kanałową.')
+        raise ValueError(T('Skrzydło za krótkie na konstrukcję kanałową.'))
     x0 = max(p.natarcie(y)+.032*p.cieciwa_w(y) for y in (a,b))
     x1 = min(p.zawias(y)-2.0 for y in (a,b))
     przedzialy = [(x0,x-ZEBRO_PODLUZNE/2),(x+ZEBRO_PODLUZNE/2,x1)]
@@ -80,11 +81,11 @@ def wydraz(w, bryla, dzwigar, kieszen, znak, skora):
             continue
         kanal = _kanal(p,znak,a,b,od_x,do_x,skora,False).cut([tuleja,servo,kabel])
         if not kanal.isValid():
-            raise ValueError('Niepoprawna geometria kanału skrzydła.')
+            raise ValueError(T('Niepoprawna geometria kanału skrzydła.'))
         kanaly.extend(s for s in kanal.Solids if s.Volume > 1)
     if not kanaly:
-        raise ValueError('Nie utworzono kanałów skrzydła.')
+        raise ValueError(T('Nie utworzono kanałów skrzydła.'))
     wynik = bryla.cut(kanaly)
     if not wynik.isValid() or len(wynik.Solids)!=1 or wynik.Volume >= bryla.Volume*0.98:
-        raise ValueError('Nie udało się utworzyć jednej poprawnej odchudzonej bryły.')
+        raise ValueError(T('Nie udało się utworzyć jednej poprawnej odchudzonej bryły.'))
     return wynik

@@ -7,10 +7,11 @@ from ..analiza import wyniki
 from ..instrukcja_lotu import OSTRZEZENIE, opis_zakresu, wartosc
 from ..modele import wymiary_kieszeni
 from ..podzespoly import Podzespol
-from ..zestaw import liczba
+from ..zestaw import liczba_j
 from . import styl
 from .kontrolki import Liczba, Lista, przycisk
 from .podpowiedzi import PODPOWIEDZI
+from ..jezyk import T, Tn
 
 __all__ = ['OknoObliczen', 'OknoLotu', 'OknoWyposazenia', 'raport_dokumentu']
 
@@ -27,25 +28,24 @@ def _czesci(doc):
 def raport_dokumentu(rodzic):
     """Tabela mas i czasów dla części otwartego dokumentu."""
     if App.ActiveDocument is None or not _czesci(App.ActiveDocument):
-        raise ValueError('Otwórz albo zbuduj model, żeby policzyć masę.')
+        raise ValueError(T('Otwórz albo zbuduj model, żeby policzyć masę.'))
     wiersze = raport.bom(_czesci(App.ActiveDocument))
     okno = QtWidgets.QDialog(rodzic)
     okno.setObjectName('ModelarstwoPanel')
     okno.setStyleSheet(styl.arkusz(styl.kolory()))
-    okno.setWindowTitle('Masa i czas druku')
+    okno.setWindowTitle(T('Masa i czas druku'))
     okno.resize(460, 480)
     uklad = QtWidgets.QVBoxLayout(okno)
     masa, czas = sum(w['masa_g'] for w in wiersze), sum(w['czas_h'] for w in wiersze)
     materialy = ', '.join(dict.fromkeys(w['material'] for w in wiersze))
-    podsumowanie = QtWidgets.QLabel(f'Razem około {masa:.0f} g i {liczba(round(czas, 1))} h wytłaczania ({materialy}), bez podpór '
-                                    'i ruchów jałowych. Ustawienia druku każdej części podaje instrukcja.')
+    podsumowanie = QtWidgets.QLabel(T("Razem około {0:.0f} g i {1} h wytłaczania ({2}), bez podpór i ruchów jałowych. Ustawienia druku każdej części podaje instrukcja.").format(masa, liczba_j(round(czas, 1)), materialy))
     podsumowanie.setWordWrap(True)
     uklad.addWidget(podsumowanie)
     tabela = QtWidgets.QTableWidget(len(wiersze), 3)
-    tabela.setHorizontalHeaderLabels(['Część', 'Masa [g]', 'Czas [h]'])
+    tabela.setHorizontalHeaderLabels([T('Część'), T('Masa [g]'), T('Czas [h]')])
     tabela.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
     for i, w in enumerate(wiersze):
-        for j, tekst in enumerate((w['nazwa'], liczba(round(w['masa_g'], 1)), liczba(w['czas_h']))):
+        for j, tekst in enumerate((Tn(w['nazwa']), liczba_j(round(w['masa_g'], 1)), liczba_j(w['czas_h']))):
             tabela.setItem(i, j, QtWidgets.QTableWidgetItem(tekst))
     tabela.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
     uklad.addWidget(tabela)
@@ -56,24 +56,24 @@ def raport_dokumentu(rodzic):
 # Grupa → (pole projektu z kluczem, pole projektu z liczbami, katalog, [(klucz podpowiedzi, etykieta, jednostka)]).
 _MM, _G = ' mm', ' g'
 GRUPY_WYPOSAZENIA = (
-    ('Serwo', 'serwo', 'serwo_wlasne', wyposazenie.SERWA, (
-        ('serwo_dlugosc', 'Długość korpusu', _MM), ('serwo_grubosc', 'Grubość', _MM),
-        ('serwo_wysokosc', 'Wysokość korpusu', _MM), ('serwo_uszy', 'Długość z uszami', _MM),
-        ('serwo_pod_uszami', 'Od dna do uszu', _MM), ('serwo_masa', 'Masa', _G))),
-    ('Odbiornik', 'odbiornik', 'odbiornik_wlasny', wyposazenie.ODBIORNIKI, (
-        ('odbiornik_dlugosc', 'Długość', _MM), ('odbiornik_szerokosc', 'Szerokość', _MM),
-        ('odbiornik_wysokosc', 'Wysokość', _MM), ('odbiornik_masa', 'Masa', _G))),
-    ('Akumulator', 'akumulator', 'akumulator_wlasny', wyposazenie.AKUMULATORY, (
-        ('akumulator_dlugosc', 'Długość', _MM), ('akumulator_szerokosc', 'Szerokość', _MM),
-        ('akumulator_wysokosc', 'Wysokość', _MM), ('akumulator_masa', 'Masa', _G))),
+    (T('Serwo'), 'serwo', 'serwo_wlasne', wyposazenie.SERWA, (
+        ('serwo_dlugosc', T('Długość korpusu'), _MM), ('serwo_grubosc', T('Grubość'), _MM),
+        ('serwo_wysokosc', T('Wysokość korpusu'), _MM), ('serwo_uszy', T('Długość z uszami'), _MM),
+        ('serwo_pod_uszami', T('Od dna do uszu'), _MM), ('serwo_masa', T('Masa'), _G))),
+    (T('Odbiornik'), 'odbiornik', 'odbiornik_wlasny', wyposazenie.ODBIORNIKI, (
+        ('odbiornik_dlugosc', T('Długość'), _MM), ('odbiornik_szerokosc', T('Szerokość'), _MM),
+        ('odbiornik_wysokosc', T('Wysokość'), _MM), ('odbiornik_masa', T('Masa'), _G))),
+    (T('Akumulator'), 'akumulator', 'akumulator_wlasny', wyposazenie.AKUMULATORY, (
+        ('akumulator_dlugosc', T('Długość'), _MM), ('akumulator_szerokosc', T('Szerokość'), _MM),
+        ('akumulator_wysokosc', T('Wysokość'), _MM), ('akumulator_masa', T('Masa'), _G))),
 )
 # Podpowiedzi list wyboru; klucze wypisane w całości, żeby test spójności widział ich użycie.
 KLUCZE_LIST = {'serwo': 'wyp_serwo', 'odbiornik': 'wyp_odbiornik', 'akumulator': 'wyp_akumulator'}
 POLA_SILNIKA = (
-    ('silnik_srednica', 'Średnica silnika', _MM), ('silnik_dlugosc', 'Długość silnika', _MM), ('silnik_masa', 'Masa', _G),
-    ('silnik_rozstaw_1', 'Rozstaw otworów 1', _MM), ('silnik_rozstaw_2', 'Rozstaw otworów 2', _MM),
-    ('silnik_sruba', 'Średnica śruby', _MM), ('silnik_smiglo', 'Średnica śmigła', _MM),
-    ('silnik_ciag', 'Ciąg statyczny', _G), ('silnik_moc', 'Moc elektryczna', ' W'))
+    ('silnik_srednica', T('Średnica silnika'), _MM), ('silnik_dlugosc', T('Długość silnika'), _MM), ('silnik_masa', T('Masa'), _G),
+    ('silnik_rozstaw_1', T('Rozstaw otworów 1'), _MM), ('silnik_rozstaw_2', T('Rozstaw otworów 2'), _MM),
+    ('silnik_sruba', T('Średnica śruby'), _MM), ('silnik_smiglo', T('Średnica śmigła'), _MM),
+    ('silnik_ciag', T('Ciąg statyczny'), _G), ('silnik_moc', T('Moc elektryczna'), ' W'))
 
 
 def _liczby_z_katalogu(element):
@@ -90,12 +90,12 @@ class OknoWyposazenia(QtWidgets.QDialog):
         super().__init__(rodzic)
         self.setObjectName('ModelarstwoPanel')
         self.setStyleSheet(styl.arkusz(styl.kolory()))
-        self.setWindowTitle('Wyposażenie RC')
+        self.setWindowTitle(T('Wyposażenie RC'))
         self._wybor = dict(wybor)
         self._listy, self._liczby = {}, {}
         uklad = QtWidgets.QVBoxLayout(self)
-        wstep = QtWidgets.QLabel('Kieszenie, komora i wyważenie modelu dopasują się do tych wymiarów. Części z katalogu '
-                                 'mają wymiary z kart sprzedawców; własne zmierz suwmiarką i zważ.')
+        wstep = QtWidgets.QLabel(T('Kieszenie, komora i wyważenie modelu dopasują się do tych wymiarów. Części z katalogu '
+                                 'mają wymiary z kart sprzedawców; własne zmierz suwmiarką i zważ.'))
         wstep.setWordWrap(True)
         uklad.addWidget(wstep)
         siatka = QtWidgets.QGridLayout()
@@ -103,13 +103,13 @@ class OknoWyposazenia(QtWidgets.QDialog):
         for kolumna, (tytul, pole, pole_liczb, katalog_czesci, opisy) in enumerate(GRUPY_WYPOSAZENIA):
             self._grupa(siatka, kolumna, tytul, pole, pole_liczb, opisy)
         self._silnik(siatka, len(GRUPY_WYPOSAZENIA))
-        zrodla = QtWidgets.QLabel('Źródła wymiarów: ' + '; '.join(wyposazenie.ZRODLA_CZESCI) + '.')
+        zrodla = QtWidgets.QLabel(T('Źródła wymiarów: ') + '; '.join(wyposazenie.ZRODLA_CZESCI) + '.')
         zrodla.setWordWrap(True)
         zrodla.setProperty('rola', 'podpis')
         uklad.addWidget(zrodla)
         przyciski = QtWidgets.QHBoxLayout()
-        przyciski.addWidget(przycisk('wyposazenie_zatwierdz', 'Zastosuj', self.accept))
-        przyciski.addWidget(przycisk('wyposazenie_anuluj', 'Anuluj', self.reject))
+        przyciski.addWidget(przycisk('wyposazenie_zatwierdz', T('Zastosuj'), self.accept))
+        przyciski.addWidget(przycisk('wyposazenie_anuluj', T('Anuluj'), self.reject))
         uklad.addLayout(przyciski)
         for pole in self._listy:
             self._pokaz_wymiary(pole)
@@ -134,8 +134,8 @@ class OknoWyposazenia(QtWidgets.QDialog):
         lista.currentIndexChanged.connect(lambda *_: self._pokaz_wymiary(pole))
 
     def _silnik(self, siatka, kolumna):
-        formularz = self._kolumna(siatka, kolumna, 'Własny silnik')
-        uwaga = QtWidgets.QLabel('Używany, gdy w panelu wybierzesz napęd „Własny silnik”.')
+        formularz = self._kolumna(siatka, kolumna, T('Własny silnik'))
+        uwaga = QtWidgets.QLabel(T('Używany, gdy w panelu wybierzesz napęd „Własny silnik”.'))
         uwaga.setWordWrap(True)
         formularz.addRow(uwaga)
         self._liczby['silnik_wlasny'] = [Liczba(klucz, 0.1, 5000, v, jednostka, 1, 0.5)
@@ -171,26 +171,25 @@ class OknoWyposazenia(QtWidgets.QDialog):
 class OknoLotu(QtWidgets.QDialog):
     """Obliczenia zapisane przy budowie modelu, razem ze wzorami i źródłami."""
 
-    NAGLOWKI = ('Wielkość', 'Wynik', 'Zalecane', 'Wzór', 'Źródło')
+    NAGLOWKI = (T('Wielkość'), T('Wynik'), T('Zalecane'), T('Wzór'), T('Źródło'))
 
     def __init__(self, rodzic, lot):
         super().__init__(rodzic)
         self.setObjectName('ModelarstwoPanel')
         self.setStyleSheet(styl.arkusz(styl.kolory()))
-        self.setWindowTitle('Obliczenia lotu')
+        self.setWindowTitle(T('Obliczenia lotu'))
         self.resize(980, 520)
         uklad = QtWidgets.QVBoxLayout(self)
         uklad.addWidget(self._akapit(
-            f'Środek ciężkości: {lot["srodek_od_natarcia_mm"]:.0f} mm za przednią krawędzią skrzydła, przy kadłubie. '
-            f'Środek akumulatora: {lot["akumulator_mm"]:.0f} mm za płytą silnika.'))
+            T("Środek ciężkości: {0:.0f} mm za przednią krawędzią skrzydła, przy kadłubie. Środek akumulatora: {1:.0f} mm za płytą silnika.").format(lot["srodek_od_natarcia_mm"], lot["akumulator_mm"])))
         uklad.addWidget(self._tabela(wyniki(lot)))
         if lot.get('latwosc'):
-            uklad.addWidget(self._akapit(latwosc.podsumowanie(lot['latwosc']) + ' Oceny cząstkowe: ' + '; '.join(
-                f'{k["nazwa"].lower()} {("trudno", "średnio", "łatwo")[k["punkty"]]}' for k in lot['latwosc']['kryteria']) + '.'))
+            uklad.addWidget(self._akapit(latwosc.podsumowanie(lot['latwosc']) + T(' Oceny cząstkowe: ') + '; '.join(
+                f'{k["nazwa"].lower()} {(T("trudno"), T("średnio"), T("łatwo"))[k["punkty"]]}' for k in lot['latwosc']['kryteria']) + '.'))
         for uwaga in lot['uwagi']:
             uklad.addWidget(self._akapit(uwaga))
         uklad.addWidget(self._akapit(OSTRZEZENIE))
-        zamknij = QtWidgets.QPushButton('Zamknij')
+        zamknij = QtWidgets.QPushButton(T('Zamknij'))
         zamknij.setObjectName('zamknij')
         zamknij.setToolTip(PODPOWIEDZI['zamknij'])
         zamknij.clicked.connect(self.accept)
@@ -212,8 +211,8 @@ class OknoLotu(QtWidgets.QDialog):
         # Długi wzór i źródło zawijają się, a wiersz rośnie razem z nimi.
         tabela.verticalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeToContents)
         for i, q in enumerate(lista):
-            wynik = wartosc(q) if q.w_normie else f'{wartosc(q)}  poza normą'
-            for j, tekst in enumerate((q.nazwa, wynik, opis_zakresu(q), q.wzor, q.zrodlo)):
+            wynik = wartosc(q) if q.w_normie else T("{0}  poza normą").format(wartosc(q))
+            for j, tekst in enumerate((T(q.nazwa), wynik, opis_zakresu(q), q.wzor, q.zrodlo)):
                 tabela.setItem(i, j, QtWidgets.QTableWidgetItem(tekst))
         tabela.resizeColumnsToContents()
         tabela.setColumnWidth(3, min(260, tabela.columnWidth(3)))
@@ -224,18 +223,18 @@ class OknoLotu(QtWidgets.QDialog):
 class OknoObliczen(QtWidgets.QDialog):
     """Wyniki zmieniają się razem z wartościami, bez przycisku „Oblicz”."""
 
-    POLA = (('obroty', 'Obroty silnika', 10000, ' obr/min'), ('przelozenie', 'Przełożenie', 10, ' : 1'),
-            ('srednica_kola', 'Średnica koła', 30, ' mm'), ('kat', 'Skręt koła wewnętrznego', 30, '°'),
-            ('rozstaw_osi', 'Rozstaw osi', 115, ' mm'), ('rozstaw_kol', 'Rozstaw kół', 64, ' mm'),
-            ('ciag', 'Ciąg silnika', 500, ' g'), ('masa', 'Masa modelu', 400, ' g'),
-            ('podz_dlugosc', 'Podzespół: długość', 40, ' mm'), ('podz_szerokosc', 'Podzespół: szerokość', 20, ' mm'),
-            ('podz_wysokosc', 'Podzespół: wysokość', 10, ' mm'))
+    POLA = (('obroty', T('Obroty silnika'), 10000, T(' obr/min')), ('przelozenie', T('Przełożenie'), 10, ' : 1'),
+            ('srednica_kola', T('Średnica koła'), 30, ' mm'), ('kat', T('Skręt koła wewnętrznego'), 30, '°'),
+            ('rozstaw_osi', T('Rozstaw osi'), 115, ' mm'), ('rozstaw_kol', T('Rozstaw kół'), 64, ' mm'),
+            ('ciag', T('Ciąg silnika'), 500, ' g'), ('masa', T('Masa modelu'), 400, ' g'),
+            ('podz_dlugosc', T('Podzespół: długość'), 40, ' mm'), ('podz_szerokosc', T('Podzespół: szerokość'), 20, ' mm'),
+            ('podz_wysokosc', T('Podzespół: wysokość'), 10, ' mm'))
 
     def __init__(self, rodzic, model, wymiary):
         super().__init__(rodzic)
         self.setObjectName('ModelarstwoPanel')
         self.setStyleSheet(styl.arkusz(styl.kolory()))
-        self.setWindowTitle('Obliczenia RC')
+        self.setWindowTitle(T('Obliczenia RC'))
         self.model, self.wymiary = model, wymiary
         formularz = QtWidgets.QFormLayout(self)
         self.pola = {}
@@ -256,7 +255,7 @@ class OknoObliczen(QtWidgets.QDialog):
         self.wynik.setWordWrap(True)
         self.wynik.setMinimumWidth(360)
         formularz.addRow(self.wynik)
-        zamknij = QtWidgets.QPushButton('Zamknij')
+        zamknij = QtWidgets.QPushButton(T('Zamknij'))
         zamknij.setObjectName('zamknij')
         zamknij.setToolTip(PODPOWIEDZI['zamknij'])
         zamknij.clicked.connect(self.accept)
@@ -278,9 +277,9 @@ class OknoObliczen(QtWidgets.QDialog):
         w = {k: p.value() for k, p in self.pola.items()}
         predkosc = mechanika.predkosc_kmh(w['obroty'], w['przelozenie'], w['srednica_kola'])
         zewn = mechanika.ackermann(w['rozstaw_osi'], w['rozstaw_kol'], w['kat'])
-        linie = [f'Prędkość teoretyczna: {liczba(round(predkosc, 1))} km/h, bez poślizgu i oporów.',
-                 f'Koło zewnętrzne powinno skręcić o {liczba(round(zewn, 1))}°.',
-                 f"Ciąg do masy: {liczba(mechanika.stosunek_ciag_masa(w['ciag'], w['masa']))}.",
+        linie = [T("Prędkość teoretyczna: {0} km/h, bez poślizgu i oporów.").format(liczba_j(round(predkosc, 1))),
+                 T("Koło zewnętrzne powinno skręcić o {0}°.").format(liczba_j(round(zewn, 1))),
+                 T("Ciąg do masy: {0}.").format(liczba_j(mechanika.stosunek_ciag_masa(w['ciag'], w['masa']))),
                  self._miejsce(w)]
         typ = katalog.MODELE.get(self.model, ('', ''))[1]
         linie += bezpieczenstwo.ostrzezenia_rc(typ, self.wymiary, w['masa'])
@@ -289,7 +288,7 @@ class OknoObliczen(QtWidgets.QDialog):
     def _miejsce(self, w):
         kieszen = wymiary_kieszeni(katalog.MODELE[self.model][1], *self.wymiary) if self.model else None
         if kieszen is None:
-            return 'Wybrany model nie ma kieszeni na wyposażenie.'
-        p = Podzespol('Własny', w['podz_dlugosc'], w['podz_szerokosc'], w['podz_wysokosc'], 1)
+            return T('Wybrany model nie ma kieszeni na wyposażenie.')
+        p = Podzespol(T('Własny'), w['podz_dlugosc'], w['podz_szerokosc'], w['podz_wysokosc'], 1)
         opis = ' × '.join(f'{x:.0f}' for x in kieszen)
-        return f"Kieszeń modelu ma {opis} mm: podzespół {'mieści się' if p.miesci_sie(kieszen) else 'NIE mieści się'}."
+        return T("Kieszeń modelu ma {0} mm: podzespół {1}.").format(opis, T('mieści się') if p.miesci_sie(kieszen) else T('NIE mieści się'))

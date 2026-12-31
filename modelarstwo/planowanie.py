@@ -4,6 +4,7 @@ Moduł nie zależy od FreeCAD – może być testowany jednostkowo.
 """
 import math
 from itertools import permutations
+from .jezyk import T
 
 __all__ = ['podzial', 'plan_ciecia', 'miesci_sie', 'plan_ciecia_z_marginesem',
            'miejsce_ciecia']
@@ -15,7 +16,7 @@ TOLERANCJA = 1e-4
 def podzial(dlugosc, limit):
     """Liczba segmentów niezbędna, by zmieścić długosc na odcinkach <= limit."""
     if not (math.isfinite(dlugosc) and math.isfinite(limit)) or min(dlugosc, limit) <= 0:
-        raise ValueError('Wymiary muszą być dodatnie i skończone.')
+        raise ValueError(T('Wymiary muszą być dodatnie i skończone.'))
     return max(1, math.ceil((dlugosc - TOLERANCJA) / limit))
 
 
@@ -26,9 +27,9 @@ def plan_ciecia(wymiary, pole, pion=None):
     pion: oś, której musi przypaść wysokość drukarki, czyli ostatni wymiar pola.
     """
     if len(wymiary) != 3 or len(pole) != 3:
-        raise ValueError('Wymagane trzy osie.')
+        raise ValueError(T('Wymagane trzy osie.'))
     if any((not math.isfinite(v)) or v <= 0 for v in (*wymiary, *pole)):
-        raise ValueError('Wszystkie wymiary i pole muszą być dodatnie i skończone.')
+        raise ValueError(T('Wszystkie wymiary i pole muszą być dodatnie i skończone.'))
 
     warianty = []
     for p in permutations(pole):
@@ -48,12 +49,11 @@ def miesci_sie(wymiary, pole):
 def plan_ciecia_z_marginesem(wymiary, pole, margines):
     """Jak plan_ciecia, ale odejmuje margines na stronę od pola."""
     if margines < 0:
-        raise ValueError('Margines musi być nieujemny.')
+        raise ValueError(T('Margines musi być nieujemny.'))
     efektywne = tuple(p - 2 * margines for p in pole)
     if any(p <= 0 for p in efektywne):
         raise ValueError(
-            f'Margines {margines} mm jest zbyt duży dla pola {pole} mm – '
-            f'pole robocze po odjęciu marginesów musi być dodatnie.'
+            T("Margines {0} mm jest zbyt duży dla pola {1} mm – pole robocze po odjęciu marginesów musi być dodatnie.").format(margines, pole)
         )
     return plan_ciecia(wymiary, efektywne)
 

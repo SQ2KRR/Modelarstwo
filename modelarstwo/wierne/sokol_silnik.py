@@ -8,7 +8,7 @@ import math
 import Part
 
 from ..bryly import V, krzywa, plyta, scal, walec, zaokraglij
-from . import sokol_wymiary as T
+from . import sokol_wymiary as W
 from .motocykl import jedna, na_osi_cylindra, odsun, plyt, styczne, wal
 
 __all__ = ['karter', 'skrzynia_biegow', 'cylinder', 'glowica', 'obwiednia_silnika', 'pokrywa_napedu', 'os_cylindra']
@@ -23,8 +23,8 @@ def karter(b):
     """Skrzynia korbowa z pokrywą rozrządu po prawej, iskrownikiem i łapą do rur przednich."""
     P, m, c = b.P, b.m, b.P('wal_korbowy')
     yk, luz = _polowa_szerokosci(b), b.ysi - 2 * b.luz
-    (ix, iz), ir = T.ISKROWNIK
-    czesci = [plyt(b, T.KARTER, -yk, yk, m(12)), plyt(b, T.POKRYWA, -0.75 * yk, m(104), m(26)),
+    (ix, iz), ir = W.ISKROWNIK
+    czesci = [plyt(b, W.KARTER, -yk, yk, m(12)), plyt(b, W.POKRYWA, -0.75 * yk, m(104), m(26)),
               wal(b, (ix, iz), m(ir), -m(56), m(56)), wal(b, (ix, iz), m(0.8 * ir), -m(66), m(64)), plyt(b, [(588, 370), (654, 390), (654, 452), (588, 452)], -m(40), m(40)),
               wal(b, (742, 262), m(34), m(104) - 0.1, m(113)), wal(b, (668, 398), m(26), m(104) - 0.1, m(112))]
     s = P('srub_silnika')
@@ -42,8 +42,8 @@ def skrzynia_biegow(b, karter_):
     """Skrzynia biegów z pokrywą sprzęgła, akumulatorem na wierzchu i skrzynką za nim."""
     m, c, s = b.m, b.P('skrzynia_biegow'), b.P('srub_skrzyni')
     yk, luz = _polowa_szerokosci(b), b.ysi - 2 * b.luz
-    x0, x1, wierzch = T.AKUMULATOR
-    u0, u1, z0, z1 = T.SKRZYNKA
+    x0, x1, wierzch = W.AKUMULATOR
+    u0, u1, z0, z1 = W.SKRZYNKA
     prostokat = lambda a, d, e, f: [(a, e), (d, e), (d, f), (a, f)]
     czesci = [wal(b, c, m(90), -yk, yk), plyt(b, [(530, 236), (660, 250), (660, 330), (530, 372)], -0.7 * yk, 0.7 * yk),
               Part.makeCone(m(66), m(50), m(26), b.p(c[0], c[1], yk - 0.1), V(0, 1, 0)),
@@ -74,11 +74,11 @@ def _plaster(b, zarys, h, grubosc, gladki=True):
 
 def _zwezenie(h):
     """Jaką część pełnego obrysu ma żebro na wysokości h: (z przodu, z tyłu, z boków)."""
-    for (h0, *a), (h1, *c) in zip(T.ZWEZENIE, T.ZWEZENIE[1:]):
+    for (h0, *a), (h1, *c) in zip(W.ZWEZENIE, W.ZWEZENIE[1:]):
         if h <= h1:
             t = (max(h, h0) - h0) / (h1 - h0)
             return tuple(p + t * (q - p) for p, q in zip(a, c))
-    return T.ZWEZENIE[-1][1:]
+    return W.ZWEZENIE[-1][1:]
 
 
 def _beczka(h, n=20):
@@ -90,12 +90,12 @@ def _beczka(h, n=20):
 
 def _gruszka(h, skala=1.0):
     przod, tyl, bok = _zwezenie(h)
-    return [(skala * u * (przod if u > 0 else tyl), skala * y * (bok if y < 0 else 1.0)) for u, y in T.GRUSZKA]
+    return [(skala * u * (przod if u > 0 else tyl), skala * y * (bok if y < 0 else 1.0)) for u, y in W.GRUSZKA]
 
 
 def _komora(o=0.0):
     """Zarys komory zaworów, powiększony o wystające żebra."""
-    a, d, y, _ = T.KOMORA_ZAWOROW
+    a, d, y, _ = W.KOMORA_ZAWOROW
     return ((a - o, 0), (d + o, 0), (d + o, y + o), (a - o, y + o))
 
 
@@ -110,7 +110,7 @@ def _zebra(b):
 
 def _krociec_wydechu(b):
     """Króciec z boku komory zaworów, zwrócony do przodu."""
-    m, c, (y, h, u) = b.m, b.P('wal_korbowy'), T.KROCIEC_WYDECHU
+    m, c, (y, h, u) = b.m, b.P('wal_korbowy'), W.KROCIEC_WYDECHU
     spody, zebro = _zebra(b)
     plaszczyzny = [m(q) + d for q in spody for d in (0.0, zebro)]
     r = m.detal(b.M('rura_wydechowa') + 5, 1.5)
@@ -122,7 +122,7 @@ def _krociec_wydechu(b):
 
 def cylinder(b):
     """Żeliwny cylinder z komorą zaworów po prawej. Żebra stoją w druku pionowo, bo część dzieli się wzdłuż."""
-    m, (_, _, od, do), granica = b.m, b.M('zebra'), T.KOMORA_ZAWOROW[3]
+    m, (_, _, od, do), granica = b.m, b.M('zebra'), W.KOMORA_ZAWOROW[3]
     spody, zebro = _zebra(b)
     czesci = [_plaster(b, [(0.62 * u, 0.62 * y) for u, y in _beczka(do)], od, m(do - od)), _plaster(b, _komora(-7), od, m(granica - od) + 0.1, False),
               _plaster(b, _gruszka(do, 0.8), granica, m(do - granica)), _plaster(b, ((-60, -62), (62, -62), (62, 95), (-60, 95)), od, m.detal(12, 0.9), False),
@@ -152,7 +152,7 @@ def glowica(b):
 
 def obwiednia_silnika(b):
     """Pełne bryły cylindra z głowicą, bez rowków między żebrami; nimi przycina się części, które do cylindra przylegają."""
-    m, (_, _, od, do), granica, (y, h, u) = b.m, b.M('zebra'), T.KOMORA_ZAWOROW[3], T.KROCIEC_WYDECHU
+    m, (_, _, od, do), granica, (y, h, u) = b.m, b.M('zebra'), W.KOMORA_ZAWOROW[3], W.KROCIEC_WYDECHU
     # Rura wydechowa styka się z króćcem płaskim czołem, więc można ją dosunąć pod kątem.
     czolo = ((20, y - 60), (u, y - 60), (u, y + 60), (20, y + 60))
     bryly = [_plaster(b, tuple(_beczka(granica)), od, m(granica - od)), _plaster(b, _komora(), od, m(granica - od), False),
@@ -164,11 +164,11 @@ def obwiednia_silnika(b):
 
 def pokrywa_napedu(b):
     """Duża jajowata pokrywa po lewej: pod nią są koniec wału, łańcuch i sprzęgło. Płaską stroną leży na stole."""
-    m, y0, (lico, dekiel) = b.m, -_polowa_szerokosci(b), T.POKRYWA_NAPEDU_Y
-    kontur = Part.Wire(krzywa([b.p(x, z, y0) for x, z in T.POKRYWA_NAPEDU], zamknieta=True))
+    m, y0, (lico, dekiel) = b.m, -_polowa_szerokosci(b), W.POKRYWA_NAPEDU_Y
+    kontur = Part.Wire(krzywa([b.p(x, z, y0) for x, z in W.POKRYWA_NAPEDU], zamknieta=True))
     skorupa = Part.Face(kontur).extrude(V(0, -m(lico) - y0, 0))
     skorupa = zaokraglij(skorupa, min(m(26), 0.8 * (m(lico) + y0)), lambda e: abs(e.CenterOfMass.y + m(lico)) < 1e-3)
-    (x, z), r = T.DEKIEL_SPRZEGLA
+    (x, z), r = W.DEKIEL_SPRZEGLA
     czesci = [skorupa, wal(b, (x, z), m(r), -m(dekiel), y0), wal(b, b.P('wal_korbowy'), m(27), -m(lico + 5), y0),
               Part.makeCone(m(0.78 * r), m(0.55 * r), m(7), b.p(x, z, -m(dekiel) + 0.02), V(0, -1, 0))]
     return jedna(scal(czesci).cut(_miejsce_na_rame(b)))

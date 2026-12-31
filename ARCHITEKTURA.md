@@ -32,6 +32,13 @@ Niższa warstwa nie importuje wyższej.
 - Nazwy klas i właściwości w `feature_modelarstwo` są zapisane w dokumentach użytkowników.
 - `InitGui.py` FreeCAD wykonuje bez zmiennych globalnych: importy tylko wewnątrz metod.
 
+## Język
+
+- `jezyk.py` to kopia wspólnego wzoru `standard/jezyk_wzor.py` z repozytorium profilu. Nie zmieniaj jej tutaj, tylko we wzorze.
+- Tekst widoczny w całości przechodzi przez `T('…')`, a zdanie z liczbami przez `T('… {0}').format(…)`. Liczby w zdaniu daje `liczba_j`.
+- Nazwy części, rodzaje i elementy kupowane zostają w danych po polsku, bo zapisują się w dokumencie. Tłumaczy je `Tn` dopiero przy pokazywaniu.
+- Tłumaczenia są w `jezyki/en.json` i `jezyki/ru.json`; braki wykrywa `tests/test_jezyk.py`, a nazwy części zestawów `tests/test_wierne.py`.
+
 ## Nowy model
 
 1. Dodaj wpis w `TYPY` modułu `uklad` (samolot) albo `samochod`, a dla nowej kategorii własny moduł z `TYPY` i `zbuduj`.
@@ -47,7 +54,7 @@ Moduł `uklad_szkolny.py` przechowuje obliczenia bez FreeCAD; `szkolny.py` buduj
 
 `szkolne_lotki.py` wydziela lotki końcowych segmentów i dodaje mocowania serw, dźwignie oraz popychacze neutralne. `szkolny_podwozie.py` generuje geometrię wymiennego podwozia i kupowanych elementów. Masa wszystkich elementów pełnego szkolnego trafia do istniejącej analizy przed obliczeniem wyważenia. Wspólne generatory zachowują poprzednie ścieżki.
 
-### Modele wierne (5.1)
+### Modele wierne (od 5.0)
 
 1. `wierne/karty.py` trzyma kartę oryginału: wymiary, proponowane skale, źródła i uproszczenia. `katalog` wstawia z niej model w skali domyślnej, a `Projekt` pilnuje proporcji: szerokość i wysokość zawsze wynikają z długości.
 2. `wierne/<typ>_wymiary.py` to same liczby w milimetrach oryginału, bez FreeCAD. Kształt poprawia się tam, a nie w generatorze. Po zmianie trzeba odświeżyć `dokumentacja_wymiary_modeli_wiernych-X.Y.md`.

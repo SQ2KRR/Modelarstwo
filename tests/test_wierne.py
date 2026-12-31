@@ -1,7 +1,9 @@
 """Modele konkretnych konstrukcji: karty, skale, tory, bryły."""
 from functools import lru_cache
 import os
+import re
 import unittest
+from unittest import mock
 
 try:
     import FreeCAD as App
@@ -10,7 +12,7 @@ try:
 except ImportError:
     App = None
 
-from modelarstwo import katalog
+from modelarstwo import jezyk, katalog
 from modelarstwo.projekt import Projekt
 from modelarstwo.wierne import karty, sokol_wymiary
 
@@ -473,6 +475,19 @@ class TestZestawSokol(unittest.TestCase):
         tyl, przod = opony['Koło tylne: opona'], opony['Koło przednie: opona']
         self.assertAlmostEqual(tyl.ZLength * 12, 683.0, delta=0.5)
         self.assertAlmostEqual((tyl.Center.x - przod.Center.x) * 12, 1430.0, delta=0.5)
+
+
+@unittest.skipUnless(App, 'Wymaga FreeCAD')
+class TestNazwyCzesci(unittest.TestCase):
+    def test_kazda_nazwa_ma_tlumaczenie(self):
+        # Nazwy części są w danych po polsku; panel i instrukcja tłumaczą je dopiero przy pokazywaniu.
+        nazwy = {w for n, s in proby() for c in zestaw(n, s).czesci for w in (c.nazwa, c.rodzaj)}
+        nazwy |= {k.nazwa for n, s in proby() for k in zestaw(n, s).kupne}
+        for kod in ('en', 'ru'):
+            znane = set(jezyk.katalog(kod).values())
+            with mock.patch.object(jezyk, 'jezyk', return_value=kod):
+                po_polsku = [n for n in nazwy if jezyk.Tn(n) == n and n not in znane or re.search('[ąćęłńśźż]', jezyk.Tn(n))]
+            self.assertEqual(po_polsku, [], kod)
 
 
 if __name__ == '__main__':

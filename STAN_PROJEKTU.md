@@ -1,4 +1,24 @@
-# Stan projektu 5.1
+# Stan projektu 5.2
+
+## Wersja 5.2 (31.12.2026)
+
+Punkt wyjścia: 5.1 i 3.3, dwie linie rozwijane obok siebie. 5.2 ma zestawy z 5.1 i trzy języki z 3.3. Wymiary modeli i schemat danych bez zmian, więc pliki do druku z 5.1 pozostają aktualne.
+
+### Sprawdzone cyfrowo
+- Testy z zainstalowanej paczki: pełny zestaw 196 w FreeCAD 26.3 (jeden celowo pominięty) i 98 wybranych w 1.1.3. Bez błędów. Obejmują poprawność brył, kolizje, kolejność składania i komplet tłumaczeń.
+- Panel w FreeCAD 26.3 zbudował każdy z siedmiu zestawów w jednym z języków: SM42, EU07, Ol49 i Fiata po angielsku, WFM po rosyjsku, Syrenę i Sokoła po polsku. W 1.1.3 zbudował WFM po angielsku.
+- Po angielsku i rosyjsku przeszukano nazwy części w dokumencie i instrukcje montażu pięciu z tych modeli (bez Syreny i Sokoła). Polskie zostały tylko nazwy własne.
+- Makro instalacyjne sprawdzono z paczki w obu wersjach.
+
+### Czego nie sprawdzono
+- Tłumaczeń nie czytał nikt, dla kogo angielski albo rosyjski jest językiem ojczystym.
+- Ponownego uruchamiania FreeCAD po zmianie języka przyciskiem z flagą.
+- Windows i macOS.
+- **Nic nie wydrukowano.**
+
+---
+
+# Stan projektu 5.1 (archiwum)
 
 ## Wersja 5.1 (30.12.2026)
 
@@ -51,6 +71,14 @@ Punkt wyjścia: 4.0 i uwaga, że zbiornik WFM jest za ostry, a pozostałe modele
 ### Czego nie zrobiono
 - Napęd lokomotyw, sprzęgi, Ol49 na tory oraz w N i TT.
 - Napisy, numery i kalkomanie.
+
+---
+
+# Stan projektu 3.3 (archiwum)
+
+## Wersja 3.3 (30.12.2026)
+
+Interfejs w trzech językach; bryły i pliki projektów bez zmian (schemat 7). Sprawdzono w FreeCAD 26.3 na Linuksie: testy projektu po polsku oraz panel, raport i instrukcję eksportu po angielsku i rosyjsku. Nie sprawdzono wydruku, Windows ani FreeCAD 1.1 w tej wersji.
 
 ---
 

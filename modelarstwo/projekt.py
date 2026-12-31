@@ -5,6 +5,7 @@ import math
 import re
 
 from .katalog import LATAJACE, MODELE, WIERNE
+from .jezyk import T, Tn
 
 __all__ = ['Projekt', 'SCHEMAT', 'PRZEZNACZENIA', 'nastepna_wersja']
 
@@ -56,41 +57,41 @@ class Projekt:
 
     def __post_init__(self):
         if self.schemat != SCHEMAT or self.model not in MODELE:
-            raise ValueError('Nieobsługiwana wersja projektu lub model.')
+            raise ValueError(T('Nieobsługiwana wersja projektu lub model.'))
         for nazwa in ('wymiary_mm', 'pole_mm'):
             v = tuple(getattr(self, nazwa))
             if len(v) != 3 or any(not math.isfinite(x) or x <= 0 for x in v):
-                raise ValueError('Niepoprawne wymiary: ' + nazwa)
+                raise ValueError(T('Niepoprawne wymiary: ') + nazwa)
             object.__setattr__(self, nazwa, v)
         if (not all(map(math.isfinite, (self.mnoznik, self.os_mm, self.luz_mm)))
                 or min(self.mnoznik, self.os_mm) <= 0 or self.luz_mm < 0):
-            raise ValueError('Niepoprawna skala lub parametry montażowe.')
+            raise ValueError(T('Niepoprawna skala lub parametry montażowe.'))
         if any(type(x) is not bool for x in (self.funkcjonalny, self.podzial, self.kolki, self.szczegoly)):
-            raise ValueError('Opcje muszą być wartościami logicznymi.')
+            raise ValueError(T('Opcje muszą być wartościami logicznymi.'))
         if self.przeznaczenie not in PRZEZNACZENIA:
-            raise ValueError('Nieznane przeznaczenie modelu.')
+            raise ValueError(T('Nieznane przeznaczenie modelu.'))
         from .wyposazenie import ETYKIETY_NAPEDOW
         if self.naped not in ETYKIETY_NAPEDOW or self.konstrukcja not in ('skorupa', 'hybryda', 'kanaly', 'szkolny', 'szkolny_pelny'):
-            raise ValueError('Nieznany napęd lub konstrukcja skrzydła.')
+            raise ValueError(T('Nieznany napęd lub konstrukcja skrzydła.'))
         from .raport import MATERIALY_LEKKIE, MATERIALY_MOCOWAN
         if any(m not in MATERIALY_LEKKIE for m in (self.material_kadluba, self.material_skrzydel, self.material_ogona)) or self.material_mocowan not in MATERIALY_MOCOWAN:
-            raise ValueError('Nieobsługiwany materiał modelu.')
+            raise ValueError(T('Nieobsługiwany materiał modelu.'))
         if not math.isfinite(self.natarcie_procent) or not 25 <= self.natarcie_procent <= 34:
-            raise ValueError('Położenie natarcia musi mieścić się w zakresie 25–34% długości.')
+            raise ValueError(T('Położenie natarcia musi mieścić się w zakresie 25–34% długości.'))
         if not math.isfinite(self.skora_mm) or not 0.45 <= self.skora_mm <= 1.2:
-            raise ValueError('Grubość poszycia musi mieścić się w zakresie 0,45–1,2 mm.')
+            raise ValueError(T('Grubość poszycia musi mieścić się w zakresie 0,45–1,2 mm.'))
         if not math.isfinite(self.poszycie_g_m2) or not 5 <= self.poszycie_g_m2 <= 150:
-            raise ValueError('Gramatura poszycia musi mieścić się w zakresie 5–150 g/m².')
+            raise ValueError(T('Gramatura poszycia musi mieścić się w zakresie 5–150 g/m².'))
         if type(self.podwozie) is not bool:
-            raise ValueError('Opcja podwozia musi być logiczna.')
+            raise ValueError(T('Opcja podwozia musi być logiczna.'))
         if (self.konstrukcja != 'skorupa' or self.podwozie) and (not self.latajacy or self.model != 'Samolot górnopłat'):
-            raise ValueError('Skrzydło specjalne i podwozie są dostępne dla latającego górnopłata.')
+            raise ValueError(T('Skrzydło specjalne i podwozie są dostępne dla latającego górnopłata.'))
         if self.konstrukcja == "szkolny" and self.podwozie:
-            raise ValueError("Szkolny ma na razie płaskie dno, bez podwozia.")
+            raise ValueError(T("Szkolny ma na razie płaskie dno, bez podwozia."))
         if self.latajacy and self.model not in LATAJACE:
-            raise ValueError(f'{self.model} jest tylko wystawowy: jego odmiany latającej jeszcze nie opracowano.')
+            raise ValueError(T("{0} jest tylko wystawowy: jego odmiany latającej jeszcze nie opracowano.").format(self.model))
         if not re.fullmatch(r'\d+\.\d', self.wersja):
-            raise ValueError('Wersja projektu ma postać X.Y, np. 1.0.')
+            raise ValueError(T('Wersja projektu ma postać X.Y, np. 1.0.'))
         self._sprawdz_wyposazenie()
         self._sprawdz_wierny()
 
@@ -99,13 +100,13 @@ class Projekt:
         for pole, ile in (('serwo_wlasne', 6), ('odbiornik_wlasny', 4), ('akumulator_wlasny', 4), ('silnik_wlasny', 9)):
             v = tuple(getattr(self, pole))
             if len(v) != ile or any(not math.isfinite(x) or x <= 0 for x in v):
-                raise ValueError('Wymiary własnego wyposażenia muszą być dodatnie: ' + pole)
+                raise ValueError(T('Wymiary własnego wyposażenia muszą być dodatnie: ') + pole)
             object.__setattr__(self, pole, v)
         for pole in ('serwo', 'odbiornik', 'akumulator'):
             if getattr(self, pole) not in ETYKIETY[pole]:
-                raise ValueError('Nieznany podzespół: ' + pole)
+                raise ValueError(T('Nieznany podzespół: ') + pole)
         if not math.isfinite(self.kolo_mm) or self.kolo_mm < 0:
-            raise ValueError('Średnica koła nie może być ujemna.')
+            raise ValueError(T('Średnica koła nie może być ujemna.'))
 
     def _sprawdz_wierny(self):
         """Model wierny ma proporcje oryginału: szerokość i wysokość wynikają z długości."""
@@ -115,7 +116,7 @@ class Projekt:
         skala = karta.wymiary[0] / self.wymiary_mm[0]
         object.__setattr__(self, 'wymiary_mm', tuple(round(x / skala, 2) for x in karta.wymiary))
         if self.funkcjonalny and not karta.toczny:
-            raise ValueError(f'{self.model} jest modelem wystawowym: nie ma odmiany jeżdżącej.')
+            raise ValueError(T("{0} jest modelem wystawowym: nie ma odmiany jeżdżącej.").format(self.model))
 
     @property
     def wierny(self):
@@ -189,7 +190,7 @@ class Projekt:
             odswiez_obliczenia(zestaw, MODELE[self.model][1], *self.wymiary_modelu(), self.luz_mm, self.natarcie_procent, self.komplet())
         for c in zestaw.czesci:
             if c.ksztalt.isNull() or not c.ksztalt.isValid() or not c.ksztalt.Solids:
-                raise ValueError(f'Niepoprawna geometria części „{c.nazwa}”. Zmień nieznacznie wymiary modelu.')
+                raise ValueError(T("Niepoprawna geometria części „{0}”. Zmień nieznacznie wymiary modelu.").format(Tn(c.nazwa)))
         return zestaw
 
     def generuj(self):

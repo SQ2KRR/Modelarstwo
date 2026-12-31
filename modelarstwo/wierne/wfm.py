@@ -13,6 +13,7 @@ import math
 import Part
 
 from ..bryly import V, krzywa, pudlo, scal, walec, wytnij, zaokraglij
+from ..jezyk import T
 from ..zestaw import Zestaw
 from . import wfm_wymiary
 from .motocykl import (Motocykl, blotnik, dodaj_kolo, gaznik_poziomy, gieta, glowica_silnika, jedna, krociec_gaznika, kula, lamana,
@@ -89,14 +90,14 @@ def _rama(b, dr=0.0):
 
 def _rama_tylna(b):
     """Prawa połowa ramy tylnej: szyna kanapy, rury do osi wahacza i pod silnik oraz wsporniki bagażnika."""
-    T, J, L, Mm, D, S, N, K = (P('rama_' + n) for n in 'TJLMDSNK')
+    TA, J, L, Mm, D, S, N, K = (P('rama_' + n) for n in 'TJLMDSNK')
     y, r = b.yb, b.rb
-    rury = [lamana(b, [N, T, S], r, y), lamana(b, [T, J, L, Mm], r, y), rura(b, J, N, r, y), lamana(b, [K, Mm, D], r, y),
+    rury = [lamana(b, [N, TA, S], r, y), lamana(b, [TA, J, L, Mm], r, y), rura(b, J, N, r, y), lamana(b, [K, Mm, D], r, y),
             lamana(b, [S, P('bagaznik_dol'), P('bagaznik_tyl')], r, y), rura(b, S, P('bagaznik_przod'), r, y)]
     # Lico węzła wystaje o włos ponad rury: płaszczyzna styczna do rury dawała nieszczelną siatkę.
-    wezly = [wal(b, p, 1.7 * r, b.ysi, b.yso + 0.03) for p in (N, K, L, T, P('podnozek'))]
+    wezly = [wal(b, p, 1.7 * r, b.ysi, b.yso + 0.03) for p in (N, K, L, TA, P('podnozek'))]
     # Czop amortyzatora rośnie w druku pionowo ze ściętej strony ramy.
-    czop = wal(b, T, _czop_amortyzatora(b), b.yso - 0.1, b.ysh0 + 1.6 * b.rsh)
+    czop = wal(b, TA, _czop_amortyzatora(b), b.yso - 0.1, b.ysh0 + 1.6 * b.rsh)
     bryla = strona(b, scal(rury + wezly + [czop]), 1, b.ysi)
     # Wsporniki bagażnika kończą się płasko, na wysokości jego ściętego spodu.
     bryla = bryla.cut(za_linia(b, P('bagaznik_tyl'), P('bagaznik_przod'), -0.6 * _rura_bagaznika(b) / b.k, (0, 3000)))
@@ -188,24 +189,24 @@ def _puszka_filtra(b):
 
 def _kanapa(b, przeszkody):
     """Kanapa dwuosobowa; od spodu ma rowki na szyny ramy i wnękę nad błotnikiem."""
-    m, T, S, N = b.m, P('rama_T'), P('rama_S'), P('rama_N')
-    szyna = [N, T, S, (S[0], 300), (N[0], 300)]
+    m, TA, S, N = b.m, P('rama_T'), P('rama_S'), P('rama_N')
+    szyna = [N, TA, S, (S[0], 300), (N[0], 300)]
     wybrania = obie(plyt(b, szyna, b.ysi - b.luz, b.yso + b.luz))
     # Głowice amortyzatorów siedzą pod bokami kanapy.
-    wybrania += obie(plyt(b, [(T[0] - 42, 300), (T[0] + 42, 300), (T[0] + 42, T[1] + 34), (T[0] - 42, T[1] + 34)], b.yso, m(400)))
+    wybrania += obie(plyt(b, [(TA[0] - 42, 300), (TA[0] + 42, 300), (TA[0] + 42, TA[1] + 34), (TA[0] - 42, TA[1] + 34)], b.yso, m(400)))
     wybrania.append(wal(b, P('os_tylna'), m(M('blotnik_tylny')) + b.luz, -b.yf - b.luz, b.yf + b.luz))
     return jedna(oblo(b, PRZEKROJE['kanapa']).cut(wybrania + przeszkody))
 
 
 def _blotnik_tylny(b):
     """Tylny błotnik z występami do ramy i lampą na wsporniku tablicy."""
-    T, os, lampa = P('rama_T'), P('os_tylna'), P('lampa_tylna')
+    TA, os, lampa = P('rama_T'), P('os_tylna'), P('lampa_tylna')
     dl = math.hypot(lampa[0] - os[0], lampa[1] - os[1])
     u = ((lampa[0] - os[0]) / dl, (lampa[1] - os[1]) / dl)
     t = (-u[1], u[0])
     czworokat = lambda od, do, pol: [wzdluz(wzdluz(os, u, r), t, s) for r, s in ((od, -pol), (do, -pol), (do, pol), (od, pol))]
     pol = b.m.detal(7, 0.5) / b.k
-    dodatki = obie(wal(b, T, 1.4 * b.rb, b.yf - 0.3, b.ysi - 0.03))
+    dodatki = obie(wal(b, TA, 1.4 * b.rb, b.yf - 0.3, b.ysi - 0.03))
     dodatki += [plyt(b, czworokat(M('blotnik_tylny') - 6, dl, pol), -b.m(24), b.m(24)),
                 plyt(b, czworokat(dl - 26, dl + 26, 24), -b.m(26), b.m(26), b.m(8))]
     return scal([blotnik(b, os, M('blotnik_tylny'), M('katy_blotnika_tylnego'))] + dodatki)
@@ -309,13 +310,13 @@ def _wahacz(b):
 
 def _amortyzator(b):
     """Prawy amortyzator: osłona u góry, cieńszy dół, oczka na czop ramy i na sworzeń wahacza."""
-    T, am, r = P('rama_T'), P('amortyzator_dol'), b.rsh
-    dl = math.hypot(T[0] - am[0], T[1] - am[1])
-    kier = ((am[0] - T[0]) / dl, (am[1] - T[1]) / dl)
-    czesci = [walek(b, T, wzdluz(T, kier, 0.56 * dl), r, b.ysh), walek(b, wzdluz(T, kier, 0.5 * dl), am, 0.68 * r, b.ysh),
-              wal(b, T, 0.95 * r, b.ysh0, b.ysh0 + 1.6 * r), wal(b, am, 0.95 * r, b.ysh0, b.ysh0 + 1.6 * r)]
+    TA, am, r = P('rama_T'), P('amortyzator_dol'), b.rsh
+    dl = math.hypot(TA[0] - am[0], TA[1] - am[1])
+    kier = ((am[0] - TA[0]) / dl, (am[1] - TA[1]) / dl)
+    czesci = [walek(b, TA, wzdluz(TA, kier, 0.56 * dl), r, b.ysh), walek(b, wzdluz(TA, kier, 0.5 * dl), am, 0.68 * r, b.ysh),
+              wal(b, TA, 0.95 * r, b.ysh0, b.ysh0 + 1.6 * r), wal(b, am, 0.95 * r, b.ysh0, b.ysh0 + 1.6 * r)]
     bryla = strona(b, scal(czesci), 1, b.ysh0)
-    return bryla.cut([wal(b, T, _czop_amortyzatora(b) + b.luz, 0, b.ysh0 + 3 * r), wal(b, am, b.ro, 0, b.ysh0 + 3 * r)])
+    return bryla.cut([wal(b, TA, _czop_amortyzatora(b) + b.luz, 0, b.ysh0 + 3 * r), wal(b, am, b.ro, 0, b.ysh0 + 3 * r)])
 
 
 def _oslona(b, przeszkody):
@@ -383,8 +384,8 @@ def _dodaj_silnik(b, z, rama_luz):
     nazwy += polowki(b, z, ('Cylinder lewy', 'Cylinder prawy'), wytnij(cylinder, [karter, krociec]), KOLORY['czarny'], m(240))
     nazwy += polowki(b, z, ('Głowica lewa', 'Głowica prawa'), glowica.cut(cylinder), KOLORY['alu'], m(240))
     z.dodaj('Gaźnik', gaznik_poziomy(b), kolor=KOLORY['alu'], rozsun=(m(110), 0, 0))
-    z.krok((*nazwy, 'Gaźnik'), 'Silnik: sklej połowy skrzyni korbowej, cylindra i głowicy, postaw cylinder na skrzyni, a na nim głowicę. '
-           'Króciec gaźnika wsuń w otwór z tyłu cylindra. Gotowy silnik wsuń w ramę z lewej strony, aż oprze się na rurze pod sobą.')
+    z.krok((*nazwy, 'Gaźnik'), T('Silnik: sklej połowy skrzyni korbowej, cylindra i głowicy, postaw cylinder na skrzyni, a na nim głowicę. '
+           'Króciec gaźnika wsuń w otwór z tyłu cylindra. Gotowy silnik wsuń w ramę z lewej strony, aż oprze się na rurze pod sobą.'))
     return karter
 
 
@@ -395,13 +396,13 @@ def _dodaj_rame_tylna(b, z):
     rama_tylna = _rama_tylna(b)
     para(z, ('Rama tylna lewa', 'Rama tylna prawa'), rama_tylna, lak, m(330))
     pret(b, z, 'oś wahacza', P('rama_L'), None, 'Rama tylna', (-b.yso, b.yso + b.luz + m.detal(9, 0.9)))
-    z.krok(('Wahacz', 'Rama tylna lewa', 'Rama tylna prawa'), 'Wsuń tylne koło między ramiona wahacza i przełóż pręt osi. Połowy ramy tylnej '
-           'nałóż na czopy ramy głównej, a przez ich dolne otwory i rurę wahacza przełóż pręt osi wahacza.')
+    z.krok(('Wahacz', 'Rama tylna lewa', 'Rama tylna prawa'), T('Wsuń tylne koło między ramiona wahacza i przełóż pręt osi. Połowy ramy tylnej '
+           'nałóż na czopy ramy głównej, a przez ich dolne otwory i rurę wahacza przełóż pręt osi wahacza.'))
     para(z, ('Amortyzator lewy', 'Amortyzator prawy'), _amortyzator(b), lak, m(420))
     for zakres in ((-b.ysh0 - 1.6 * b.rsh, -b.ya + b.rb), (b.ya - b.rb, b.ysh0 + 1.6 * b.rsh)):
         pret(b, z, 'sworzeń amortyzatora', P('amortyzator_dol'), None, 'Amortyzator', zakres)
-    z.krok(('Amortyzator lewy', 'Amortyzator prawy'), 'Amortyzatory nałóż górnym oczkiem na czopy ramy tylnej, a dolne połącz z uchem '
-           'wahacza odcinkiem pręta.')
+    z.krok(('Amortyzator lewy', 'Amortyzator prawy'), T('Amortyzatory nałóż górnym oczkiem na czopy ramy tylnej, a dolne połącz z uchem '
+           'wahacza odcinkiem pręta.'))
     return rama_tylna
 
 
@@ -409,10 +410,10 @@ def _dodaj_tyl(b, z, karter):
     """Osłona łańcucha i tylny błotnik; zwraca błotnik, pod który podcina się kanapę."""
     m, lak = b.m, KOLORY['lakier']
     z.dodaj('Osłona łańcucha', _oslona(b, [karter]), kolor=lak, rozsun=(0, 0, m(240)))
-    z.krok(('Osłona łańcucha',), 'Osłonę łańcucha przyklej przednim końcem do skrzyni korbowej, daszkiem nad zębatką.')
+    z.krok(('Osłona łańcucha',), T('Osłonę łańcucha przyklej przednim końcem do skrzyni korbowej, daszkiem nad zębatką.'))
     bryla = _blotnik_tylny(b)
     z.krok(polowki(b, z, ('Błotnik tylny lewy', 'Błotnik tylny prawy'), bryla, lak, 0.0, (m(260), 0, m(330))),
-           'Sklej połowy tylnego błotnika i wsuń go od tyłu między połowy ramy tylnej; występy na bokach przyklej do ramy.')
+           T('Sklej połowy tylnego błotnika i wsuń go od tyłu między połowy ramy tylnej; występy na bokach przyklej do ramy.'))
     return bryla
 
 
@@ -420,14 +421,14 @@ def _dodaj_zbiornik_i_kanape(b, z, rama_luz, rama_tylna, blotnik_tylny):
     m, lak = b.m, KOLORY['lakier']
     zbiornik, skrzynka = _zbiornik(b, rama_luz), _skrzynka(b, [rama_tylna, rama_luz])
     z.krok(polowki(b, z, ('Zbiornik lewy', 'Zbiornik prawy'), zbiornik, lak, m(260)),
-           'Połowy zbiornika sklej na rurze górnej ramy.')
+           T('Połowy zbiornika sklej na rurze górnej ramy.'))
     z.dodaj('Puszka filtra', _puszka_filtra(b), kolor=lak, rozsun=(0, m(300), 0))
     z.krok(('Puszka filtra', *para(z, ('Skrzynka lewa', 'Skrzynka prawa'), skrzynka, lak, m(480))),
-           'Puszkę filtra wsuń z boku za gaźnik, szczelinami do przodu. Z obu jej stron przyklej skrzynki narzędziowe: rowki w płytach '
-           'wskazują miejsce na rurach ramy tylnej.')
+           T('Puszkę filtra wsuń z boku za gaźnik, szczelinami do przodu. Z obu jej stron przyklej skrzynki narzędziowe: rowki w płytach '
+           'wskazują miejsce na rurach ramy tylnej.'))
     kanapa = _kanapa(b, [zbiornik, rama_luz, blotnik_tylny] + obie(rama_tylna) + obie(skrzynka))
     z.krok(polowki(b, z, ('Kanapa lewa', 'Kanapa prawa'), kanapa, KOLORY['siodlo'], 0.0, (0, 0, m(300))),
-           'Sklej połowy kanapy i połóż ją na szynach ramy tylnej, przodem do zbiornika.')
+           T('Sklej połowy kanapy i połóż ją na szynach ramy tylnej, przodem do zbiornika.'))
 
 
 def _dodaj_widelec(b, z, rama_luz, kierownica):
@@ -437,11 +438,11 @@ def _dodaj_widelec(b, z, rama_luz, kierownica):
     z.dodaj('Półka górna', _polka(b, True, [rama_luz, kierownica]), kolor=lak, rozsun=tuple(-0.5 * v for v in w_dol))
     pret(b, z, 'sworzeń główki ramy', wzdluz(P('glowka_gora'), W_DOL, -0.5 * b.tp / b.k), wzdluz(P('glowka_dol'), W_DOL, (b.tp + 0.2) / b.k), 'Półka')
     para(z, ('Goleń lewa', 'Goleń prawa'), _golen(b), lak, 0.0, w_dol)
-    z.krok(('Półka dolna', 'Półka górna', 'Goleń lewa', 'Goleń prawa'), 'Widelec: półki przyłóż do główki ramy od dołu i od góry i przełóż przez nie '
-           'pręt sworznia. Golenie wsuń od dołu w gniazda obu półek, wstaw między nie przednie koło i przełóż pręt osi.')
+    z.krok(('Półka dolna', 'Półka górna', 'Goleń lewa', 'Goleń prawa'), T('Widelec: półki przyłóż do główki ramy od dołu i od góry i przełóż przez nie '
+           'pręt sworznia. Golenie wsuń od dołu w gniazda obu półek, wstaw między nie przednie koło i przełóż pręt osi.'))
     przedni = blotnik(b, P('os_przednia'), M('blotnik_przedni'), M('katy_blotnika_przedniego'))
     z.krok(polowki(b, z, ('Błotnik przedni lewy', 'Błotnik przedni prawy'), przedni, lak, 0.0, (0, 0, m(120))),
-           'Sklej połowy przedniego błotnika i przyklej go między golenie nad kołem.')
+           T('Sklej połowy przedniego błotnika i przyklej go między golenie nad kołem.'))
 
 
 def _dodaj_przod(b, z, kierownica):
@@ -449,8 +450,8 @@ def _dodaj_przod(b, z, kierownica):
     m = b.m
     z.dodaj('Reflektor', _reflektor(b), kolor=KOLORY['lakier'], rozsun=(-m(220), 0, 0))
     z.dodaj('Kierownica', kierownica, kolor=KOLORY['chrom'], rozsun=(-m(60), 0, m(240)))
-    z.krok(('Reflektor', 'Kierownica'), 'Reflektor wsuń od przodu między golenie i przyklej uszami. Kierownicę połóż płaską stroną '
-           'w siodłach górnej półki.')
+    z.krok(('Reflektor', 'Kierownica'), T('Reflektor wsuń od przodu między golenie i przyklej uszami. Kierownicę połóż płaską stroną '
+           'w siodłach górnej półki.'))
     for opis, os, pol in (('oś koła tylnego', 'os_tylna', b.ya + b.rb), ('oś koła przedniego', 'os_przednia', b.yl + 0.8 * b.rl)):
         pret(b, z, opis, P(os), None, 'Koło', (-pol, pol))
 
@@ -460,16 +461,16 @@ def _dodaj_osprzet(b, z, rama):
     m, (wydech, tlumik, os) = b.m, _wydech(b)
     z.dodaj('Wydech', wydech, kolor=KOLORY['chrom'], rozsun=(0, m(380), -m(80)))
     z.dodaj('Tłumik', tlumik, kolor=KOLORY['czarny'], rozsun=tuple(V(0, m(380), -m(80)) + os * m(140)))
-    z.krok(('Wydech', 'Tłumik'), 'Wsuń czop rury wydechowej w tłumik. Rurę przyklej czołem do przodu cylindra po prawej stronie, '
-           'tłumikiem wzdłuż tylnego koła.')
+    z.krok(('Wydech', 'Tłumik'), T('Wsuń czop rury wydechowej w tłumik. Rurę przyklej czołem do przodu cylindra po prawej stronie, '
+           'tłumikiem wzdłuż tylnego koła.'))
     z.dodaj('Pedał hamulca', _pedal(b), kolor=KOLORY['chrom'], rozsun=(0, m(340), 0))
-    z.krok(('Pedał hamulca',), 'Pedał hamulca nałóż na prawy koniec osi wahacza i przyklej, cięgnem do tylnego koła.')
+    z.krok(('Pedał hamulca',), T('Pedał hamulca nałóż na prawy koniec osi wahacza i przyklej, cięgnem do tylnego koła.'))
     z.dodaj('Podstawka', podstawka_centralna(b, [rama]), kolor=KOLORY['czarny'], rozsun=(0, 0, -m(160)))
     para(z, ('Podnóżek lewy', 'Podnóżek prawy'), podnozek_kierowcy(b), KOLORY['guma'], m(200), rodzaj='Podnóżek')
-    z.krok(('Podstawka', 'Podnóżek lewy', 'Podnóżek prawy'), 'Podstawkę przyklej siodłem do rury pod silnikiem, stopami do przodu. '
-           'Podnóżki wsuń w otwory dolnych rur ramy tylnej.')
+    z.krok(('Podstawka', 'Podnóżek lewy', 'Podnóżek prawy'), T('Podstawkę przyklej siodłem do rury pod silnikiem, stopami do przodu. '
+           'Podnóżki wsuń w otwory dolnych rur ramy tylnej.'))
     z.dodaj('Bagażnik', _bagaznik(b), kolor=KOLORY['chrom'], rozsun=(m(60), 0, m(220)))
-    z.krok(('Bagażnik',), 'Bagażnik połóż na wspornikach ramy tylnej i przyklej końcami rur.')
+    z.krok(('Bagażnik',), T('Bagażnik połóż na wspornikach ramy tylnej i przyklej końcami rur.'))
 
 
 def zbuduj(l, luz=0.15, os_mm=2.0):
@@ -478,7 +479,7 @@ def zbuduj(l, luz=0.15, os_mm=2.0):
     dodaj_kolo(b, z, 'Koło tylne', P('os_tylna'), b.ya0 - luz - b.yr, True)
     dodaj_kolo(b, z, 'Koło przednie', P('os_przednia'), b.yl0 - luz - b.yr, False)
     rama, rama_luz = _rama(b), _rama(b, 0.02)
-    z.krok(polowki(b, z, ('Rama lewa', 'Rama prawa'), rama, KOLORY['lakier'], b.m(150)), 'Sklej połowy ramy głównej płaskimi stronami.')
+    z.krok(polowki(b, z, ('Rama lewa', 'Rama prawa'), rama, KOLORY['lakier'], b.m(150)), T('Sklej połowy ramy głównej płaskimi stronami.'))
     karter = _dodaj_silnik(b, z, rama_luz)
     rama_tylna = _dodaj_rame_tylna(b, z)
     blotnik_tylny = _dodaj_tyl(b, z, karter)

@@ -2,7 +2,8 @@
 import Part
 
 from .bryly import V, pudlo, scal
-from .zestaw import liczba
+from .zestaw import liczba_j
+from .jezyk import T
 
 __all__ = ['LUZY', 'probnik_luzu', 'opis_probnika']
 
@@ -12,7 +13,7 @@ LUZY = (0.05, 0.10, 0.15, 0.20, 0.25, 0.30)
 def probnik_luzu(srednica, wysokosc=8.0):
     """Płytka z sześcioma otworami na pręt; liczba kropek przy otworze to jego numer."""
     if srednica <= 0 or wysokosc <= 0:
-        raise ValueError('Średnica i wysokość muszą być dodatnie.')
+        raise ValueError(T('Średnica i wysokość muszą być dodatnie.'))
     krok = max(srednica + 5, 11.0)
     szer = srednica + 10
     plytka = pudlo(-krok / 2, -szer / 2, 0, len(LUZY) * krok, szer, wysokosc)
@@ -28,6 +29,5 @@ def probnik_luzu(srednica, wysokosc=8.0):
 
 
 def opis_probnika(srednica):
-    wiersze = ', '.join(f'{i} – {liczba(l)} mm' for i, l in enumerate(LUZY, 1))
-    return (f'Otwory na pręt Ø{liczba(srednica)} mm, liczba kropek to numer: {wiersze}. '
-            'Wybierz pierwszy otwór, w który pręt wchodzi ręką bez młotka, i wpisz jego luz w programie.')
+    wiersze = ', '.join(f'{i} – {liczba_j(l)} mm' for i, l in enumerate(LUZY, 1))
+    return (T("Otwory na pręt Ø{0} mm, liczba kropek to numer: {1}. Wybierz pierwszy otwór, w który pręt wchodzi ręką bez młotka, i wpisz jego luz w programie.").format(liczba_j(srednica), wiersze))

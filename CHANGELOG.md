@@ -1,5 +1,14 @@
 # Zmiany
 
+## 5.2 — 31.12.2026
+
+Numer po kropce: te same modele i kształty co w 5.1, a do tego trzy języki. Projekty z 5.1 otwierają się bez zmian.
+
+- Połączono dwie linie, które powstawały obok siebie: nowe zestawy z 4.0–5.1 i interfejs w trzech językach z 3.3. Wersje 4.0–5.1 nie miały tłumaczeń, a 3.3 nie miała nowych zestawów.
+- Nazwy części, kroki montażu, opisy i źródła wszystkich siedmiu zestawów są po polsku, angielsku i rosyjsku.
+- Język zmienisz przyciskiem z flagą na górze panelu. Wybór działa we wszystkich dodatkach SQ2KRR, a program sam proponuje ponowne uruchomienie FreeCAD.
+- Nowy test pilnuje, żeby każdy tekst i każda nazwa części zestawów miały oba tłumaczenia.
+
 ## 5.1 — 30.12.2026
 
 Numer po kropce: te same modele, poprawione kształty. Sokół jest w tabeli o 17 mm dłuższy (dochodzi prosty ogon tylnego błotnika), więc projekt Sokoła zapisany w 5.0 otworzy się w skali mniejszej o 0,8%. Wybierz skalę z listy jeszcze raz.
@@ -69,6 +78,11 @@ Numer główny: inne podejście do modeli wiernych, nowa karta WFM (inne wymiary
 ### Wycofane i oznaczone
 - Polski Fiat 126p wycofany: nadwozie z 3.1 miało bryłę sedana, której ten samochód nigdy nie miał. Wróci zrobiony z rysunku bocznego.
 - SM42, EU07, Ol49, Syrena 105 i Sokół 600 zostają jako szkice z wersji 3 i tak są opisane w panelu. Do przerobienia tą samą metodą potrzebne są zdjęcia lub rysunki z boku.
+
+## 3.3 — 30.12.2026
+
+- Interfejs, raporty i instrukcje eksportu po polsku, angielsku i rosyjsku. Język zmienisz w menu dodatku: „Język”. Po zmianie uruchom FreeCAD ponownie.
+- Projekty z wersji 3.2 otwierają się bez zmian, w każdym języku.
 
 ## 3.2 — 30.12.2026
 

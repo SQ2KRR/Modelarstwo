@@ -13,6 +13,7 @@ from .probnik import opis_probnika, probnik_luzu
 from .projekt import nastepna_wersja
 from .raport import DRUK
 from .zestaw import liczba
+from .jezyk import T, Tn
 
 __all__ = ['FORMATY', 'eksportuj', 'nazwa_pliku', 'siatka']
 
@@ -35,11 +36,11 @@ def _wskazowka(ustawienie, druk):
     x, y, z = wymiary(ustawienie.ksztalt)
     rady = []
     if ustawienie.podpory_mm2 > druk.podpory_od:
-        rady.append('włącz podpory')
+        rady.append(T('włącz podpory'))
     if z > SMUKLOSC_OD * min(x, y) and 'brim' not in druk.opis:
-        rady.append('włącz obrzeże (brim)')
+        rady.append(T('włącz obrzeże (brim)'))
     ustawienia = [] if druk is DRUK['zwykly'] else [druk.opis]
-    return ', '.join(ustawienia + (rady or ['bez podpór']))
+    return ', '.join(ustawienia + (rady or [T('bez podpór')]))
 
 
 def siatka(ksztalt):
@@ -68,7 +69,7 @@ def _zapisz_bryle(ksztalt, plik):
         return
     wynik = siatka(ksztalt)
     if wynik is None:
-        raise ValueError(f'Nieszczelna siatka: {plik.name}. Zmień długość modelu o milimetr lub zapisz jako STEP.')
+        raise ValueError(T("Nieszczelna siatka: {0}. Zmień długość modelu o milimetr lub zapisz jako STEP.").format(plik.name))
     wynik.write(str(plik))
 
 
@@ -88,7 +89,7 @@ def _zapisz_czesci(zestaw, projekt, katalog, format_):
         ustawienie = optymalna_orientacja(czesci[0].ksztalt, projekt.pole_mm, podstawa=druk.podstawa,
                                           pion=czesci[0].pion)
         if ustawienie is None:
-            raise ValueError(f'Część „{rodzaj}” nie mieści się w drukarce. Włącz dzielenie części lub zmniejsz model.')
+            raise ValueError(T("Część „{0}” nie mieści się w drukarce. Włącz dzielenie części lub zmniejsz model.").format(rodzaj))
         sztuk = f'_x{len(czesci)}' if len(czesci) > 1 else ''
         plik = f'{nr:02d}_{nazwa_pliku(rodzaj)}{sztuk}-{projekt.wersja}.{format_}'
         _zapisz_bryle(ustawienie.ksztalt, katalog / plik)
@@ -107,9 +108,9 @@ def _zapisz_tabele(plik, naglowki, wiersze):
 def _zapisz_opisy(zestaw, projekt, katalog, wydruki):
     v = projekt.wersja
     _zapisz_tabele(katalog / f'czesci-{v}.csv',
-                   ('Plik', 'Część', 'Sztuk', 'X_mm', 'Y_mm', 'Z_mm', 'Druk'),
-                   [(p, n, s, *(liczba(x) for x in w), u) for p, n, s, w, u in wydruki])
-    _zapisz_tabele(katalog / f'do_kupienia-{v}.csv', ('Element', 'Sztuk', 'Do czego'), zakupy(zestaw))
+                   (T('Plik'), T('Część'), T('Sztuk'), 'X_mm', 'Y_mm', 'Z_mm', T('Druk')),
+                   [(p, Tn(n), s, *(liczba(x) for x in w), u) for p, n, s, w, u in wydruki])
+    _zapisz_tabele(katalog / f'do_kupienia-{v}.csv', (T('Element'), T('Sztuk'), T('Do czego')), [(Tn(n), i, Tn(u)) for n, i, u in zakupy(zestaw)])
     (katalog / f'parametry-{v}.json').write_text(projekt.json(), encoding='utf-8')
     (katalog / f'instrukcja-{v}.html').write_text(
         instrukcja_html(projekt, zestaw, wydruki, opis_probnika(projekt.os_mm)), encoding='utf-8')
@@ -118,7 +119,7 @@ def _zapisz_opisy(zestaw, projekt, katalog, wydruki):
 def eksportuj(zestaw, projekt, katalog, format_='stl'):
     """Zapisuje pliki do druku, instrukcję i wykazy. Zwraca (katalog zestawu, projekt)."""
     if format_ not in FORMATY:
-        raise ValueError(f'Nieznany format: {format_}. Dostępne: {", ".join(FORMATY)}.')
+        raise ValueError(T("Nieznany format: {0}. Dostępne: {1}.").format(format_, ", ".join(FORMATY)))
     cel, projekt = _wolny_katalog(katalog, projekt)
     # Składamy w katalogu tymczasowym, żeby błąd w połowie nie zostawił niepełnego zestawu.
     with tempfile.TemporaryDirectory(dir=katalog) as tmp:

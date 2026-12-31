@@ -1,5 +1,6 @@
 """Oszacowanie masy i czasu druku. Nie zależy od FreeCAD."""
 from dataclasses import dataclass, replace
+from .jezyk import T
 
 __all__ = ['szacuj_mase', 'szacuj_czas_druku', 'bom', 'gestosc_materialu', 'GESTOSCI', 'Druk', 'DRUK', 'masa_czesci']
 
@@ -28,22 +29,22 @@ class Druk:
 
 
 DRUK = {
-    'zwykly': Druk('PLA', GRUBOSC_SCIANKI, 0.15, 'PLA lub PETG, 2 ścianki, wypełnienie 15%'),
+    'zwykly': Druk('PLA', GRUBOSC_SCIANKI, 0.15, T('PLA lub PETG, 2 ścianki, wypełnienie 15%')),
     # Skorupa z jednej ścieżki na rzadkiej kratownicy, jak w drukowanych modelach Flightory.
-    'lekki': Druk('LW-PLA', 0.45, 0.04, 'LW-PLA, 1 ścianka 0,45 mm, bez dna i góry, wypełnienie gyroid 4%, obrzeże (brim)',
+    'lekki': Druk('LW-PLA', 0.45, 0.04, T('LW-PLA, 1 ścianka 0,45 mm, bez dna i góry, wypełnienie gyroid 4%, obrzeże (brim)'),
                     # Podpór z lekkiego PLA nie da się czysto usunąć, więc wolimy małą podstawę z obrzeżem.
                     # Nawisy to stropy gniazd i kieszeni na serwa, najwyżej 14 mm szerokości.
                     podstawa=0.12, podpory_od=1500.0),
     # Części drukowane na leżąco mają duże poziome powierzchnie, więc muszą dostać dno i górę.
-    'plaski': Druk('LW-PLA', 0.45, 0.04, 'LW-PLA, 1 ścianka 0,45 mm, 2 warstwy dna i góry, wypełnienie gyroid 4%, obrzeże (brim)',
+    'plaski': Druk('LW-PLA', 0.45, 0.04, T('LW-PLA, 1 ścianka 0,45 mm, 2 warstwy dna i góry, wypełnienie gyroid 4%, obrzeże (brim)'),
                    podpory_od=1500.0),
-    'hybryda': Druk('LW-PLA', 0.45, 0.04, 'LW-PLA, 1 ścianka, 2 warstwy dna i góry; sprawdź mosty i podpory', podstawa=0.12),
-    'kanaly': Druk('LW-PLA', 0.45, 0.04, 'LW-PLA, kanały i żebra w CAD; 1 ścianka, 4% wypełnienia grubych obszarów, 2 warstwy dna/góry; sprawdź podgląd', podstawa=0.12),
-    'jawny': Druk('LW-PLA', .45, 1., 'LW-PLA, rzeczywiste ścianki i żebra CAD; pełne wypełnienie materiału bryły, sprawdź szerokość ścieżki i brim', podstawa=.10),
-    'jawny_mocny': Druk('PETG', .9, 1., 'PETG, pełne wypełnienie jawnej geometrii CAD'),
-    'mocny': Druk('PETG', 1.35, 0.40, 'PETG, 3 ścianki, wypełnienie 40%'),
+    'hybryda': Druk('LW-PLA', 0.45, 0.04, T('LW-PLA, 1 ścianka, 2 warstwy dna i góry; sprawdź mosty i podpory'), podstawa=0.12),
+    'kanaly': Druk('LW-PLA', 0.45, 0.04, T('LW-PLA, kanały i żebra w CAD; 1 ścianka, 4% wypełnienia grubych obszarów, 2 warstwy dna/góry; sprawdź podgląd'), podstawa=0.12),
+    'jawny': Druk('LW-PLA', .45, 1., T('LW-PLA, rzeczywiste ścianki i żebra CAD; pełne wypełnienie materiału bryły, sprawdź szerokość ścieżki i brim'), podstawa=.10),
+    'jawny_mocny': Druk('PETG', .9, 1., T('PETG, pełne wypełnienie jawnej geometrii CAD')),
+    'mocny': Druk('PETG', 1.35, 0.40, T('PETG, 3 ścianki, wypełnienie 40%')),
     # Opona ma się uginać jak guma, więc dostaje miękki materiał i rzadkie wypełnienie.
-    'opona': Druk('TPU', GRUBOSC_SCIANKI, 0.10, 'TPU 95A, 2 ścianki, wypełnienie 10% (gyroid)'),
+    'opona': Druk('TPU', GRUBOSC_SCIANKI, 0.10, T('TPU 95A, 2 ścianki, wypełnienie 10% (gyroid)')),
 }
 
 
@@ -61,7 +62,7 @@ def klucz_materialu(klucz, material):
         return klucz
     if material == 'PLA' and klucz + '_pla' in DRUK:
         return klucz + '_pla'
-    raise ValueError(f'Nieobsługiwany materiał {material} dla {klucz}.')
+    raise ValueError(T("Nieobsługiwany materiał {0} dla {1}.").format(material, klucz))
 
 
 def materialy_lotu(zestaw, kadlub='LW-PLA', skrzydla='LW-PLA', ogon='LW-PLA', mocowania='PETG'):
@@ -80,16 +81,16 @@ def materialy_lotu(zestaw, kadlub='LW-PLA', skrzydla='LW-PLA', ogon='LW-PLA', mo
 
 def gestosc_materialu(material):
     if material not in GESTOSCI:
-        raise ValueError(f'Nieznany materiał: {material}. Dostępne: {list(GESTOSCI)}')
+        raise ValueError(T("Nieznany materiał: {0}. Dostępne: {1}").format(material, list(GESTOSCI)))
     return GESTOSCI[material]
 
 
 def _objetosc_plastiku(objetosc_mm3, pole_mm2, wypelnienie, scianka=GRUBOSC_SCIANKI):
     """Ścianki o stałej grubości na całej powierzchni plus rzadkie wnętrze."""
     if objetosc_mm3 <= 0 or pole_mm2 <= 0:
-        raise ValueError('Objętość i pole powierzchni muszą być dodatnie.')
+        raise ValueError(T('Objętość i pole powierzchni muszą być dodatnie.'))
     if not 0 <= wypelnienie <= 1:
-        raise ValueError('Wypełnienie w [0, 1].')
+        raise ValueError(T('Wypełnienie w [0, 1].'))
     scianki = min(objetosc_mm3, pole_mm2 * scianka)
     return scianki + wypelnienie * (objetosc_mm3 - scianki)
 
@@ -116,7 +117,7 @@ def masa_czesci(objetosc_mm3, pole_mm2, klucz):
 def szacuj_czas_druku(objetosc_mm3, pole_mm2, wypelnienie=0.15, predkosc_mm3_s=8.0, scianka=GRUBOSC_SCIANKI):
     """Czas samego wytłaczania w godzinach; slicer poda więcej."""
     if predkosc_mm3_s <= 0:
-        raise ValueError('Prędkość musi być dodatnia.')
+        raise ValueError(T('Prędkość musi być dodatnia.'))
     return _objetosc_plastiku(objetosc_mm3, pole_mm2, wypelnienie, scianka) / predkosc_mm3_s / 3600
 
 

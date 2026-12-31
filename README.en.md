@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo 5.1
+# Modelarstwo 5.2
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 5.1 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 5.2 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 5.1](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.1.zip)
+### [⬇ Download version 5.2](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.2.zip)
 
 <table>
 <tr>
@@ -43,10 +43,10 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 
 ## First steps
 
-1. Print the **Próbnik luzu** (clearance gauge) from the Modelarstwo menu. Find the first hole that takes the rod by hand and enter its clearance in advanced mode.
-2. Choose a model, size and printer, then press **Zbuduj model** (build model).
-3. **Rozłóż na części** (explode) shows how the model goes together.
-4. **Zapisz pliki do druku…** (save print files) creates a folder with parts laid out on the bed. Start with the `instrukcja` file.
+1. Print the **Clearance gauge** from the Modelarstwo menu. Find the first hole that takes the rod by hand and enter its clearance in advanced mode.
+2. Choose a model, size and printer, then press **Build model**.
+3. **Spread into parts** shows how the model goes together.
+4. **Save files for printing…** creates a folder with parts laid out on the bed. Start with the `instrukcja` file.
 
 ## Before you use it
 
@@ -58,7 +58,7 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 ## Documentation
 
 - [Packages, print files and checksums (Polish)](wydania/README.md)
-- [Original dimensions and their sources (Polish)](dokumentacja/dokumentacja_wymiary_modeli_wiernych-5.1.md)
+- [Original dimensions and their sources (Polish)](dokumentacja/dokumentacja_wymiary_modeli_wiernych-5.2.md)
 - [Test status (Polish)](STAN_PROJEKTU.md)
 - [Code architecture (Polish)](ARCHITEKTURA.md)
 - [Changelog (Polish)](CHANGELOG.md)

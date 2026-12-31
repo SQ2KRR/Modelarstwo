@@ -15,9 +15,10 @@ import math
 import Part
 
 from ..bryly import V, obrys, plyta, pudlo, scal, walec, wytnij
+from ..jezyk import T
 from ..samochod import WKRET
 from ..uklad import PRETY
-from ..zestaw import Kupne, Zestaw, liczba
+from ..zestaw import Kupne, Zestaw, liczba, liczba_j
 from .tabor import Miara
 
 __all__ = ['Wzor', 'Budowa', 'zbuduj', 'dol', 'garb', 'kabina', 'rowek_boczny', 'wstawka', 'zderzak']
@@ -242,7 +243,7 @@ def _dodaj_kola(b, zestaw, rowki):
                          rozsun=(0, strona * m(260), 0), pion=1)
             nazwy += [f'Opona {n}', f'Felga {n}']
         dl = int(2 * (m(rozstaw / 2 - w.opona / 2) + 0.07 * m(w.opona) + 0.86 * m(w.opona) - m.detal(52, 1.1)) - 0.5)
-        zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(b.os)} mm, odcinek {dl} mm (oś {"przednia" if i == 0 else "tylna"})', 1, 'utnij z jednego pręta',
+        zestaw.kupne.append(Kupne(f'Pręt Ø{liczba(b.os)} mm, odcinek {dl} mm (oś {"przednia" if i == 0 else "tylna"})', 1, T('utnij z jednego pręta'),
                                   walec(b.os / 2, dl, m(x), -dl / 2, m(w.kolo / 2)), (0, 0, 0), 'Podwozie'))
     return nazwy
 
@@ -306,7 +307,7 @@ def _polacz(b, podwozie, zestaw):
     for x in w.wkrety:
         przeloty += [walec(WKRET.przelot / 2, m(400), m(x), 0, 0, (0, 0, 1)), walec(WKRET.leb / 2, b.z1 - 1.6, m(x), 0, 0, (0, 0, 1))]
         gniazda.append(walec(WKRET.otwor / 2, WKRET.dlugosc - 0.6, m(x), 0, b.z1, (0, 0, 1)))
-    zestaw.kupne.append(Kupne(WKRET.nazwa, 2, 'łączy podwozie z nadwoziem'))
+    zestaw.kupne.append(Kupne(WKRET.nazwa, 2, T('łączy podwozie z nadwoziem')))
     return podwozie.cut(przeloty), gniazda
 
 
@@ -337,13 +338,12 @@ def zbuduj(w, l, luz, os_mm, szczegoly, rowki_felgi=0):
 
     kola = _dodaj_kola(b, z, rowki_felgi)
     z.dodaj('Podwozie', podwozie, kolor=w.kolory['podwozie'])
-    z.krok(('Podwozie', *kola), f'Naciągnij opony z TPU na felgi od tyłu, aż oprą się o kołnierz. Osie Ø{liczba(b.os)} mm przełóż przez podwozie '
-           'i wklej na końcach koła, kołpakiem na zewnątrz, z półmilimetrowym luzem. Osi nie klej do podwozia: mają się obracać.')
+    z.krok(('Podwozie', *kola), T('Naciągnij opony z TPU na felgi od tyłu, aż oprą się o kołnierz. Osie Ø{0} mm przełóż przez podwozie i wklej na końcach koła, kołpakiem na zewnątrz, z półmilimetrowym luzem. Osi nie klej do podwozia: mają się obracać.').format(liczba_j(b.os)))
     h = m(w.kabina[-1][0])
     z.dodaj('Nadwozie', nadwozie, kolor=w.kolory['nadwozie'], rozsun=(0, 0, 1.5 * h))
     z.dodaj('Szyby', szyby, kolor=(0.10, 0.12, 0.14), rozsun=(0, 0, 0.6 * h))
-    z.krok(('Nadwozie', 'Szyby'), 'Wsuń czarny blok szyb od dołu w kabinę, aż jego boki ukażą się w oknach. Nałóż nadwozie na podwozie '
-           'i skręć od spodu dwoma wkrętami Ø2×10 mm.')
+    z.krok(('Nadwozie', 'Szyby'), T('Wsuń czarny blok szyb od dołu w kabinę, aż jego boki ukażą się w oknach. Nałóż nadwozie na podwozie '
+           'i skręć od spodu dwoma wkrętami Ø2×10 mm.'))
     grupy = {}
     for nazwa, rodzaj, bryla, gniazdo, kolor, rozsun, opis in s['czesci']:
         z.dodaj(nazwa, bryla, rodzaj=rodzaj, kolor=kolor, rozsun=rozsun)

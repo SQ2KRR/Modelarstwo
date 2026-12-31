@@ -6,23 +6,24 @@ od spodu wchodzi czarny blok wnętrza; dach, pantografy i ślizgacze są osobnym
 import Part
 
 from ..bryly import V, krzywa, plyta, pudlo, scal, walec, zaokraglij
-from . import eu07_wymiary as T
+from ..jezyk import T
+from . import eu07_wymiary as W
 from .tabor import KOLORY, Element, Lok, Miara, reflektor, wneka, zloz
 
 __all__ = ['zbuduj', 'LOK']
 
-DLUGOSC = T.DLUGOSC
-PUDLO = DLUGOSC - 2 * T.ZDERZAK
+DLUGOSC = W.DLUGOSC
+PUDLO = DLUGOSC - 2 * W.ZDERZAK
 
 
 def _polowa_obrysu():
     """Połowa obrysu ostoi z góry w układzie lokomotywy, od czoła do czoła."""
-    przod = [(T.ZDERZAK + x, y) for x, y in T.OBRYS]
+    przod = [(W.ZDERZAK + x, y) for x, y in W.OBRYS]
     return tuple(przod + [(DLUGOSC - x, y) for x, y in reversed(przod)])
 
 
-LOK = Lok(DLUGOSC, T.KATALOG['szerokość'], T.PODLOGA, T.PODLOGA - T.SPOD_PUDLA, T.CZOPY, T.KATALOG['baza wózka'], T.KATALOG['koło'],
-          T.SKRZYNIE[0], tarcza=(620.0, 420.0), obrys=_polowa_obrysu(), odgarniacz=T.ODGARNIACZ,
+LOK = Lok(DLUGOSC, W.KATALOG['szerokość'], W.PODLOGA, W.PODLOGA - W.SPOD_PUDLA, W.CZOPY, W.KATALOG['baza wózka'], W.KATALOG['koło'],
+          W.SKRZYNIE[0], tarcza=(620.0, 420.0), obrys=_polowa_obrysu(), odgarniacz=W.ODGARNIACZ,
           sprezyny=((-230.0, 270.0, 520.0), (230.0, 270.0, 520.0)))
 ZIELONY, CIEMNY, SZARY, CZARNY, CZERWONY = (0.45, 0.72, 0.24), (0.05, 0.42, 0.26), (0.45, 0.46, 0.45), (0.10, 0.11, 0.12), (0.62, 0.16, 0.12)
 
@@ -31,14 +32,14 @@ ZIELONY, CIEMNY, SZARY, CZARNY, CZERWONY = (0.45, 0.72, 0.24), (0.05, 0.42, 0.26
 
 def _obrys_na(z):
     """Połowa obrysu czoła i kabiny na wysokości z: wyżej czoło się cofa, a jego naroża zbliżają do osi."""
-    (x0, y0), (x1, y1), (x2, y2) = T.OBRYS
-    c = _lamana(T.COFNIECIE, z)
-    return (x0 + c, y0), (x1 + c, y1 - _lamana(T.ZWEZENIE, z)), (x2 + c, y2)
+    (x0, y0), (x1, y1), (x2, y2) = W.OBRYS
+    c = _lamana(W.COFNIECIE, z)
+    return (x0 + c, y0), (x1 + c, y1 - _lamana(W.ZWEZENIE, z)), (x2 + c, y2)
 
 
 def _obrys_pudla(m, z, d):
     """Drut obrysu pudła na wysokości z, cofnięty o grubość d."""
-    prawa = [(m(T.ZDERZAK + x) + d, m(y) - (0.8 * d if i == 0 else d)) for i, (x, y) in enumerate(_obrys_na(z))]
+    prawa = [(m(W.ZDERZAK + x) + d, m(y) - (0.8 * d if i == 0 else d)) for i, (x, y) in enumerate(_obrys_na(z))]
     prawa += [(m(DLUGOSC) - x, y) for x, y in reversed(prawa)]
     punkty = [V(x, y, m(z)) for x, y in prawa] + [V(x, -y, m(z)) for x, y in reversed(prawa)]
     return Part.makePolygon(punkty + punkty[:1])
@@ -53,7 +54,7 @@ def _lamana(tabela, x):
 
 
 def _bryla_pudla(m, d, dol, gora):
-    poziomy = [dol] + [z for z in (T.ZALOM,) if dol < z < gora] + [gora]
+    poziomy = [dol] + [z for z in (W.ZALOM,) if dol < z < gora] + [gora]
     return scal([Part.makeLoft([_obrys_pudla(m, a, d), _obrys_pudla(m, b, d)], True, True) for a, b in zip(poziomy, poziomy[1:])])
 
 
@@ -67,35 +68,35 @@ def _otwory_boczne(m):
     d = m(1700)
 
     def na_wylot(p, r):
-        return plyta([V(m(T.ZDERZAK + x), -d, m(z)) for x, z in p], V(0, 2 * d, 0), m(r))
+        return plyta([V(m(W.ZDERZAK + x), -d, m(z)) for x, z in p], V(0, 2 * d, 0), m(r))
 
     def otwor(a, b, z0, z1, r):
         return na_wylot([(a, z0), (b, z0), (b, z1), (a, z1)], r)
-    formy = [na_wylot(T.OKNO_KABINY, 40), na_wylot([(PUDLO - x, z) for x, z in T.OKNO_KABINY], 40)]
-    a, b, c, e = T.OKNO_DRZWI
+    formy = [na_wylot(W.OKNO_KABINY, 40), na_wylot([(PUDLO - x, z) for x, z in W.OKNO_KABINY], 40)]
+    a, b, c, e = W.OKNO_DRZWI
     formy += [otwor(*x, c, e, 90) for x in ((a, b), *_symetrycznie([(a, b)]))]
-    formy += [otwor(*x, *T.OWALE_Z, 130) for x in T.OWALE]
-    return formy + [otwor(*x, *T.KRATKI_Z, 45) for x in T.KRATKI]
+    formy += [otwor(*x, *W.OWALE_Z, 130) for x in W.OWALE]
+    return formy + [otwor(*x, *W.KRATKI_Z, 45) for x in W.KRATKI]
 
 
 def _szyby_czolowe(m):
     """Trzy szyby na każdym czole; formy sięgają tylko przez ścianę czołową."""
     formy = []
-    for p in (T.SZYBA_SRODKOWA, T.SZYBA_BOCZNA, [(-y, z) for y, z in T.SZYBA_BOCZNA]):
+    for p in (W.SZYBA_SRODKOWA, W.SZYBA_BOCZNA, [(-y, z) for y, z in W.SZYBA_BOCZNA]):
         zarys = [V(0, m(y), m(z)) for y, z in p]
-        for x in (0.0, DLUGOSC - T.ZDERZAK - 520.0):
-            formy.append(plyta(zarys, V(m(T.ZDERZAK + 520.0), 0, 0), m(45)).translated(V(m(x), 0, 0)))
+        for x in (0.0, DLUGOSC - W.ZDERZAK - 520.0):
+            formy.append(plyta(zarys, V(m(W.ZDERZAK + 520.0), 0, 0), m(45)).translated(V(m(x), 0, 0)))
     return formy
 
 
 def _rowki_boczne(m):
     """Zarysy drzwi i linie barwnego pasa."""
-    y, s = m(T.OBRYS[-1][1]), m.detal(25, 0.4)
-    a, b, z0, z1 = T.DRZWI
+    y, s = m(W.OBRYS[-1][1]), m.detal(25, 0.4)
+    a, b, z0, z1 = W.DRZWI
     formy = []
     for sciana, yy in (('y-', -y), ('y+', y)):
         for p, q in ((a, b), *_symetrycznie([(a, b)])):
-            p, q = m(T.ZDERZAK + p), m(T.ZDERZAK + q)
+            p, q = m(W.ZDERZAK + p), m(W.ZDERZAK + q)
             formy += [wneka(m, (sciana, yy), p - s, p, m(z0), m(z1)), wneka(m, (sciana, yy), q, q + s, m(z0), m(z1)),
                       wneka(m, (sciana, yy), p - s, q + s, m(z1), m(z1) + s)]
     return formy
@@ -103,11 +104,11 @@ def _rowki_boczne(m):
 
 def _lampy(m, t):
     """(cztery dolne lampy, otwory na nie). Lampa przechodzi przez skośną ścianę i chowa w niej płaski tył."""
-    srednica, y, z = T.LAMPA
+    srednica, y, z = W.LAMPA
     r = m.detal(srednica, 2.0) / 2
     dlugosc = m(30.0 + 50.0) + 0.9 * t
     lampy, otwory = [], []
-    for x, kierunek in ((T.ZDERZAK - 30.0, -1), (DLUGOSC - T.ZDERZAK + 30.0, 1)):
+    for x, kierunek in ((W.ZDERZAK - 30.0, -1), (DLUGOSC - W.ZDERZAK + 30.0, 1)):
         for s in (-1, 1):
             tyl = m(x) - kierunek * dlugosc
             bryla = walec(r, dlugosc, tyl, s * m(y), m(z), (kierunek, 0, 0))
@@ -122,18 +123,18 @@ def _uchwyty(m):
     Drukowalna poręcz jest w małej skali grubsza od prawdziwej, więc tkwi w ścianie ponad połową:
     inaczej model byłby zauważalnie szerszy od katalogowych 3038 mm.
     """
-    r, y = m.detal(35, 0.7) / 2, m(T.OBRYS[-1][1])
-    xs, z0, z1 = T.UCHWYTY
+    r, y = m.detal(35, 0.7) / 2, m(W.OBRYS[-1][1])
+    xs, z0, z1 = W.UCHWYTY
     xs = list(xs) + [PUDLO - x for x in xs]
-    return [walec(r, m(z1 - z0), m(T.ZDERZAK + x), s * (y - 0.2 * r), m(z0), (0, 0, 1)) for x in xs for s in (-1, 1)]
+    return [walec(r, m(z1 - z0), m(W.ZDERZAK + x), s * (y - 0.2 * r), m(z0), (0, 0, 1)) for x in xs for s in (-1, 1)]
 
 
 def _pudlo(m, t, otwory):
     """Skorupa pudła pocięta na trzy pierścienie, bo ciemny pas dookoła ma w oryginale inny kolor."""
-    wnetrze = _bryla_pudla(m, t, T.PODLOGA - 20, T.OKAP + 20)
+    wnetrze = _bryla_pudla(m, t, W.PODLOGA - 20, W.OKAP + 20)
     formy = [wnetrze, *_otwory_boczne(m), *_szyby_czolowe(m), *_rowki_boczne(m), *otwory]
-    skorupa = scal([_bryla_pudla(m, 0.0, T.PODLOGA, T.OKAP).cut(formy), *_uchwyty(m)])
-    granice = (T.PODLOGA - 50, *T.PASY, T.OKAP + 50)
+    skorupa = scal([_bryla_pudla(m, 0.0, W.PODLOGA, W.OKAP).cut(formy), *_uchwyty(m)])
+    granice = (W.PODLOGA - 50, *W.PASY, W.OKAP + 50)
     return [skorupa.common(pudlo(0, -m(1800), m(a), m(DLUGOSC), m(3600), m(b - a))) for a, b in zip(granice, granice[1:])]
 
 
@@ -146,13 +147,13 @@ def _lamela(m, y, a, b, z0, z1):
 
 def _wnetrze(m, t):
     """Czarny blok: szyby oraz żaluzje z poziomymi szczelinami widoczne przez otwory pudła."""
-    bryla = _bryla_pudla(m, t + m.luz, T.PODLOGA, T.OKAP)
-    y = m(T.OBRYS[-1][1]) - t - m.luz
-    c, e = T.KRATKI_Z
+    bryla = _bryla_pudla(m, t + m.luz, W.PODLOGA, W.OKAP)
+    y = m(W.OBRYS[-1][1]) - t - m.luz
+    c, e = W.KRATKI_Z
     n = max(3, int(min((e - c) / 75, m(e - c) / 0.9)))
     skok = (e - c) / n
-    formy = [_lamela(m, strona * y, T.ZDERZAK + a - 40, T.ZDERZAK + b + 40, c + i * skok, c + (i + 0.55) * skok)
-             for a, b in T.KRATKI for strona in (-1, 1) for i in range(n)]
+    formy = [_lamela(m, strona * y, W.ZDERZAK + a - 40, W.ZDERZAK + b + 40, c + i * skok, c + (i + 0.55) * skok)
+             for a, b in W.KRATKI for strona in (-1, 1) for i in range(n)]
     return bryla.cut(formy)
 
 
@@ -160,9 +161,9 @@ def _wnetrze(m, t):
 
 def _przekroj_dachu(m, x, h):
     """Połowa superelipsy nad okapem: wysokość h, a szerokość taka jak pudła w tym miejscu, więc brzeg dachu jest cienki."""
-    _, (x1, y1), (x2, y2) = _obrys_na(T.OKAP)
-    u = min(1.0, (x - T.ZDERZAK - x1) / (x2 - x1))
-    y0, z0, n = m(y1 + u * (y2 - y1)) + 0.02, m(T.OKAP), 16
+    _, (x1, y1), (x2, y2) = _obrys_na(W.OKAP)
+    u = min(1.0, (x - W.ZDERZAK - x1) / (x2 - x1))
+    y0, z0, n = m(y1 + u * (y2 - y1)) + 0.02, m(W.OKAP), 16
     punkty = []
     for i in range(n + 1):
         a = -1 + 2 * i / n
@@ -177,37 +178,37 @@ def _przekroj_dachu(m, x, h):
 
 def _bryla_dachu(m):
     """Kopuły nad kabinami i prosty środek, przycięte obrysem pudła na wysokości okapu."""
-    x0, x1 = T.ZDERZAK, DLUGOSC - T.ZDERZAK
-    przod = Part.makeLoft([_przekroj_dachu(m, x0 + x, h) for x, h in T.KOPULA], True, False)
+    x0, x1 = W.ZDERZAK, DLUGOSC - W.ZDERZAK
+    przod = Part.makeLoft([_przekroj_dachu(m, x0 + x, h) for x, h in W.KOPULA], True, False)
     tyl = przod.mirror(V(m(DLUGOSC / 2), 0, 0), V(1, 0, 0))
-    a = T.KOPULA[-1]
+    a = W.KOPULA[-1]
     srodek = Part.Face(_przekroj_dachu(m, x0 + a[0], a[1])).extrude(V(m(x1 - x0 - 2 * a[0]), 0, 0))
-    obrys = Part.Face(_obrys_pudla(m, T.OKAP, 0.0)).extrude(V(0, 0, m(1200)))
+    obrys = Part.Face(_obrys_pudla(m, W.OKAP, 0.0)).extrude(V(0, 0, m(1200)))
     return scal([przod, srodek, tyl]).common(obrys)
 
 
 def _dach(m):
-    x0 = T.ZDERZAK
-    a, b, y, z = T.GARB
-    dach = m(T.DACH)
+    x0 = W.ZDERZAK
+    a, b, y, z = W.GARB
+    dach = m(W.DACH)
     dodatki = []
     for od, do in ((x0 + a, x0 + b), (DLUGOSC - x0 - b, DLUGOSC - x0 - a)):
         garb = pudlo(m(od), -m(y), dach - m(330), m(do - od), 2 * m(y), m(z) - dach + m(330))
         dodatki.append(zaokraglij(garb, m(70), lambda k: min(v.Point.z for v in k.Vertexes) > m(z) - 1e-6))
-    srednica, zl = T.LAMPA_GORNA
+    srednica, zl = W.LAMPA_GORNA
     dodatki += [reflektor(m, m(x), 0, m(zl), srednica, kierunek, 520) for x, kierunek in ((x0 + 190, -1), (DLUGOSC - x0 - 190, 1))]
-    y, z = T.WYWIETRZNIK
+    y, z = W.WYWIETRZNIK
     szczeliny = []
-    for od, do in T.WYWIETRZNIKI:
+    for od, do in W.WYWIETRZNIKI:
         dodatki.append(pudlo(m(x0 + od), -m(y), dach - m(120), m(do - od), 2 * m(y), m(z) - dach + m(120)))
-        n = max(2, int(m(z - T.DACH - 60) / 0.9))
-        skok = (z - T.DACH - 60) / n
-        szczeliny += [wneka(m, (s, yy), m(x0 + od + 60), m(x0 + do - 60), m(T.DACH + 40 + i * skok), m(T.DACH + 40 + (i + 0.5) * skok))
+        n = max(2, int(m(z - W.DACH - 60) / 0.9))
+        skok = (z - W.DACH - 60) / n
+        szczeliny += [wneka(m, (s, yy), m(x0 + od + 60), m(x0 + do - 60), m(W.DACH + 40 + i * skok), m(W.DACH + 40 + (i + 0.5) * skok))
                       for s, yy in (('y-', -m(y)), ('y+', m(y))) for i in range(n)]
     r = m.detal(110, 1.5) / 2
-    dx, dy, z = T.IZOLATORY
+    dx, dy, z = W.IZOLATORY
     izolatory = [walec(r, m(z) - dach + m(250), m(x0 + x + i * dx), j * m(dy), dach - m(250), (0, 0, 1))
-                 for x in T.PANTOGRAFY for i in (-1, 1) for j in (-1, 1)]
+                 for x in W.PANTOGRAFY for i in (-1, 1) for j in (-1, 1)]
     return scal([_bryla_dachu(m), *dodatki, *izolatory]).cut(szczeliny)
 
 
@@ -217,10 +218,10 @@ def _grubosc_ramy(m):
 
 def _pantograf(m, x):
     """Złożony pantograf jako płaska krata: rama na izolatorach, ramiona dolne do kolan i górne do środka."""
-    h, z = _grubosc_ramy(m), m(T.IZOLATORY[2])
+    h, z = _grubosc_ramy(m), m(W.IZOLATORY[2])
     szer = m.detal(60, 0.9)
-    dx, dy, _ = T.IZOLATORY
-    k = T.KOLANA
+    dx, dy, _ = W.IZOLATORY
+    k = W.KOLANA
     osie = [((-dx, -dy), (dx, -dy)), ((-dx, dy), (dx, dy)), ((-dx, -dy), (-dx, dy)), ((dx, -dy), (dx, dy)), ((-k, -0.75 * dy), (-k, 0.75 * dy)),
             ((k, -0.75 * dy), (k, 0.75 * dy)), ((0, -dy), (0, dy))]
     for s in (-1, 1):
@@ -240,8 +241,8 @@ def _belka(m, x, a, b, szer, z, h):
 
 def _slizgacz(m, x):
     """Ślizgacz z opuszczonymi rogami na stopce, klejony na środku kraty; drukowany bokiem do stołu."""
-    z0, z1 = m(T.IZOLATORY[2]) + _grubosc_ramy(m), m(T.KATALOG['wysokość'])
-    g, y = min(m.detal(60, 0.8), 0.6 * (z1 - z0)), m(T.PALAK)
+    z0, z1 = m(W.IZOLATORY[2]) + _grubosc_ramy(m), m(W.KATALOG['wysokość'])
+    g, y = min(m.detal(60, 0.8), 0.6 * (z1 - z0)), m(W.PALAK)
     zarys = [(-y, z1 - 1.6 * g), (-0.84 * y, z1 - g), (-0.25 * y, z1 - g), (-0.2 * y, z0), (0.2 * y, z0), (0.25 * y, z1 - g), (0.84 * y, z1 - g),
              (y, z1 - 1.6 * g), (0.86 * y, z1), (-0.86 * y, z1)]
     d = m.detal(260, 1.6)
@@ -251,21 +252,21 @@ def _slizgacz(m, x):
 def zbuduj(l, luz=0.15, toczny=False, kolo_mm=0.0, os_mm=2.0):
     """Zestaw EU07 o długości l ze zderzakami."""
     m = Miara(l / DLUGOSC, luz)
-    t, h = m.detal(60, 1.0), m(T.PODLOGA)
+    t, h = m.detal(60, 1.0), m(W.PODLOGA)
     lampy, otwory = _lampy(m, t)
     dolny, srodkowy, gorny = (q.Solids[0] if len(q.Solids) == 1 else q for q in _pudlo(m, t, otwory))
-    nasun = 'Nasuń na wnętrze od góry dolny pierścień pudła, ciemny pas i górny pierścień z oknami. Sklej je ze sobą i przyklej na wierzchu dach.'
+    nasun = T('Nasuń na wnętrze od góry dolny pierścień pudła, ciemny pas i górny pierścień z oknami. Sklej je ze sobą i przyklej na wierzchu dach.')
     elementy = [
-        Element('Wnętrze', _wnetrze(m, t), CZARNY, (0, 0, 1.2 * h), 'Postaw na ostoi czarny blok wnętrza; później złapią go wkręty wózków.',
+        Element('Wnętrze', _wnetrze(m, t), CZARNY, (0, 0, 1.2 * h), T('Postaw na ostoi czarny blok wnętrza; później złapią go wkręty wózków.'),
                 na_wkret=True),
         Element('Pudło dolne', dolny, ZIELONY, (0, 0, 2.6 * h), nasun),
         Element('Pudło – pas', srodkowy, CIEMNY, (0, 0, 3.1 * h), nasun),
         Element('Pudło górne', gorny, ZIELONY, (0, 0, 3.7 * h), nasun),
         Element('Dach', _dach(m), SZARY, (0, 0, 4.8 * h), nasun)]
-    elementy += [Element(f'Lampa {i + 1}', q, KOLORY['kolo'], ((-1 if i < 2 else 1) * m(1500), 0, 0), 'Wklej lampy w otwory czół.', 'Lampa')
+    elementy += [Element(f'Lampa {i + 1}', q, KOLORY['kolo'], ((-1 if i < 2 else 1) * m(1500), 0, 0), T('Wklej lampy w otwory czół.'), 'Lampa')
                  for i, q in enumerate(lampy)]
-    opis = 'Przyklej pantografy do izolatorów na dachu, a na środku każdego ślizgacz w poprzek lokomotywy.'
-    for i, x in enumerate(T.PANTOGRAFY):
-        elementy += [Element(f'Pantograf {i + 1}', _pantograf(m, T.ZDERZAK + x), CZERWONY, (0, 0, 5.5 * h), opis, 'Pantograf'),
-                     Element(f'Ślizgacz {i + 1}', _slizgacz(m, T.ZDERZAK + x), KOLORY['kolo'], (0, 0, 6.0 * h), opis, 'Ślizgacz')]
+    opis = T('Przyklej pantografy do izolatorów na dachu, a na środku każdego ślizgacz w poprzek lokomotywy.')
+    for i, x in enumerate(W.PANTOGRAFY):
+        elementy += [Element(f'Pantograf {i + 1}', _pantograf(m, W.ZDERZAK + x), CZERWONY, (0, 0, 5.5 * h), opis, 'Pantograf'),
+                     Element(f'Ślizgacz {i + 1}', _slizgacz(m, W.ZDERZAK + x), KOLORY['kolo'], (0, 0, 6.0 * h), opis, 'Ślizgacz')]
     return zloz(m, LOK, elementy, toczny, kolo_mm, os_mm, kolor_ostoi=(0.40, 0.41, 0.42))

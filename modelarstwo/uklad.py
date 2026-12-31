@@ -8,6 +8,7 @@ from functools import cached_property
 import math
 
 from . import fizyka, profile
+from .jezyk import T
 
 __all__ = ['Plat', 'Typ', 'TYPY', 'Obrys', 'Ogon', 'Uklad', 'PRETY', 'SCIANKA']
 
@@ -189,7 +190,7 @@ class Obrys:
             zasieg, x, z = max(proby)
             if zasieg >= potrzebny:
                 return d, -x, z, zasieg
-        raise ValueError('Skrzydło jest za cienkie na jakikolwiek pręt – powiększ model.')
+        raise ValueError(T('Skrzydło jest za cienkie na jakikolwiek pręt – powiększ model.'))
 
 
 @dataclass(frozen=True)
@@ -213,7 +214,7 @@ class Uklad:
         self.typ = TYPY[nazwa_typu]
         if natarcie_procent is not None and nazwa_typu == 'samolot' and latajacy:
             if not 25.0 <= natarcie_procent <= 34.0:
-                raise ValueError('Położenie natarcia poza zakresem 25–34% długości.')
+                raise ValueError(T('Położenie natarcia poza zakresem 25–34% długości.'))
             self.typ = replace(self.typ, plat=replace(self.typ.plat, x=natarcie_procent / 100.0))
         self.l, self.b, self.h = l, b, h
         self.pret, self.luz = pret, luz

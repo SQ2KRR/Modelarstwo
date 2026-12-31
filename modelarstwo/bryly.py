@@ -4,6 +4,7 @@ import math
 import FreeCAD as App
 import Part
 
+from .jezyk import T
 from .profile import dlugosc_luku
 
 __all__ = ['V', 'pudlo', 'walec', 'plyta', 'klin', 'krzywa', 'obrys', 'scal',
@@ -127,7 +128,7 @@ def _wytnij_jedna(bryla, forma):
             return nowa
         nietknieta = nietknieta or nowa
     if nietknieta is None:
-        raise ValueError('Nie udało się wyciąć szczegółu. Zmień długość modelu o milimetr.')
+        raise ValueError(T('Nie udało się wyciąć szczegółu. Zmień długość modelu o milimetr.'))
     return nietknieta
 
 

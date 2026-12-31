@@ -10,6 +10,7 @@ Od wersji 3.0 obok klas podzespołów są konkretne, nazwane części z kart spr
 dla jednego modelu; generatory biorą wymiary z niego, a nie ze stałych modułu.
 """
 from dataclasses import dataclass, replace
+from .jezyk import T
 
 __all__ = ['Element', 'Naped', 'NAPEDY', 'SMIGLO_G', 'Serwo', 'SERWO', 'SERWO_CIENKIE', 'ODBIORNIK', 'MAGNES',
            'SERWA', 'ODBIORNIKI', 'AKUMULATORY', 'ETYKIETY', 'ZRODLA_CZESCI', 'Komplet', 'WLASNE',
@@ -85,17 +86,17 @@ NAPEDY = {
                        'Śmigło 11×5,5', 279.0, 1015.0, 155.0,
                        Element('Regulator ESC 30 A z BEC 5 V', (45.0, 26.0, 12.0), 35.0),
                        Element('Akumulator LiPo 3S 2200 mAh', (105.0, 35.0, 24.0), 178.0), SMIGLO_G,
-                       'Dane sprzedawcy BL2215/25: 1015 g przy 14 A ze śmigłem 11×5,5 na 3S. Zmierz rozstaw otworów, prąd i ciąg własnego zestawu.'),
+                       T('Dane sprzedawcy BL2215/25: 1015 g przy 14 A ze śmigłem 11×5,5 na 3S. Zmierz rozstaw otworów, prąd i ciąg własnego zestawu.')),
     'mt2204_2s': Naped(Element('MT2204 2300KV', (27.9, 27.9, 32.2), 28.5), (16., 19.), 3.2,
                        'Śmigło 6×3', 152.4, 240., 51.2,
                        Element('ESC 20 A z BEC 5 V (sprawdź BEC)', (40., 25., 10.), 25.),
                        Element('LiPo 2S 1000 mAh (gabaryt przykładowy)', (75., 35., 15.), 65.), 8.,
-                       'Dane katalogowe MT2204: 240 g przy 8 V, 6,4 A. Otwory płyty założono dla mocowania bez krzyżaka. Zmierz rozstaw, głębokość gwintu i ciąg własnego zestawu.'),
+                       T('Dane katalogowe MT2204: 240 g przy 8 V, 6,4 A. Otwory płyty założono dla mocowania bez krzyżaka. Zmierz rozstaw, głębokość gwintu i ciąg własnego zestawu.')),
     'mt2204_3s': Naped(Element('MT2204 2300KV', (27.9, 27.9, 32.2), 28.5), (16., 19.), 3.2,
                        'Śmigło 6×3', 152.4, 440., 138.,
                        Element('ESC 20 A z BEC 5 V (sprawdź BEC)', (40., 25., 10.), 25.),
                        Element('LiPo 3S 1000 mAh (gabaryt przykładowy)', (75., 35., 25.), 89.), 8.,
-                       'Dane katalogowe MT2204: 440 g przy 12 V, 11,5 A. Otwory płyty założono dla mocowania bez krzyżaka. Zmierz rozstaw, głębokość gwintu, prąd i ciąg własnego zestawu.'),
+                       T('Dane katalogowe MT2204: 440 g przy 12 V, 11,5 A. Otwory płyty założono dla mocowania bez krzyżaka. Zmierz rozstaw, głębokość gwintu, prąd i ciąg własnego zestawu.')),
 }
 
 ETYKIETY_NAPEDOW = {'auto': 'Automatycznie', 'maly': '2205–2206 / 500 g (szacunek)',
@@ -136,13 +137,13 @@ ETYKIETY = {
                    WLASNE: 'Własne wymiary'},
 }
 ZRODLA_CZESCI = (
-    'SG90 i MG90S: karty Tower Pro (około 23×12,2×29 mm z wypustem wałka, 9 g; 22,8×12,2×28,5 mm, 13,4 g); '
-    'korpus SG90 przyjęto 27 mm',
-    'FS-iA6B: karta FlySky (47×26,2×15 mm, 14,9 g)',
-    'ER4: karta RadioMaster (30×15×5 mm, 3 g)',
-    'Pakiety 3S 2200 mAh: karty sprzedawców, 105–107×33–35×23–26 mm, 170–190 g; krótki 74,7×33,5×25,4 mm, 143 g',
-    'MT2204 2300KV: karta EMAX (Ø27,9×32,2 mm, otwory 16×19 mm M3)',
-    'BL2215/25 950KV: dane sprzedawcy (59 g, 11×5,5, 1015 g przy 14 A)',
+    T('SG90 i MG90S: karty Tower Pro (około 23×12,2×29 mm z wypustem wałka, 9 g; 22,8×12,2×28,5 mm, 13,4 g); '
+    'korpus SG90 przyjęto 27 mm'),
+    T('FS-iA6B: karta FlySky (47×26,2×15 mm, 14,9 g)'),
+    T('ER4: karta RadioMaster (30×15×5 mm, 3 g)'),
+    T('Pakiety 3S 2200 mAh: karty sprzedawców, 105–107×33–35×23–26 mm, 170–190 g; krótki 74,7×33,5×25,4 mm, 143 g'),
+    T('MT2204 2300KV: karta EMAX (Ø27,9×32,2 mm, otwory 16×19 mm M3)'),
+    T('BL2215/25 950KV: dane sprzedawcy (59 g, 11×5,5, 1015 g przy 14 A)'),
 )
 
 
@@ -159,7 +160,7 @@ def serwo_wlasne(dane):
     """Serwo z sześciu liczb: korpus dł., grubość, wys., długość z uszami, dno–uszy, masa."""
     dl, grubosc, wys, uszy, pod_uszami, masa = dane
     if not dl < uszy or not pod_uszami + GRUBOSC_USZU < wys:
-        raise ValueError('Wymiary serwa nie pasują do siebie: uszy muszą wystawać poza korpus i leżeć poniżej jego wierzchu.')
+        raise ValueError(T('Wymiary serwa nie pasują do siebie: uszy muszą wystawać poza korpus i leżeć poniżej jego wierzchu.'))
     return Serwo(f'Serwo {dl:g}×{grubosc:g}×{wys:g} mm (wymiary własne)', (dl, grubosc, wys), masa,
                  uszy, pod_uszami, pod_uszami + GRUBOSC_USZU)
 
@@ -173,7 +174,7 @@ def naped_wlasny(dane):
     return Naped(Element(f'Silnik Ø{srednica:g}×{dlugosc:g} mm (wymiary własne)', (srednica, srednica, dlugosc), masa),
                  (rozstaw_1, rozstaw_2), sruba + 0.2, f'Śmigło Ø{smiglo_mm:.0f} mm zgodne z kartą silnika', smiglo_mm,
                  ciag_g, moc_w, wzor.regulator, wzor.akumulator, SMIGLO_G,
-                 'Silnik o wymiarach własnych: ciąg i moc pochodzą z wpisanych liczb. Sprawdź prąd regulatora i BEC.')
+                 T('Silnik o wymiarach własnych: ciąg i moc pochodzą z wpisanych liczb. Sprawdź prąd regulatora i BEC.'))
 
 
 @dataclass(frozen=True)
@@ -188,7 +189,7 @@ class Komplet:
     def naped_o_kluczu(self, klucz):
         """Zestaw napędowy z akumulatorem wskazanym przez użytkownika."""
         if klucz == WLASNE and self.wlasny is None:
-            raise ValueError('Wybrano własny silnik, ale nie podano jego wymiarów.')
+            raise ValueError(T('Wybrano własny silnik, ale nie podano jego wymiarów.'))
         naped = self.wlasny if klucz == WLASNE else NAPEDY[klucz]
         return replace(naped, akumulator=self.akumulator) if self.akumulator else naped
 

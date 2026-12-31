@@ -1,4 +1,4 @@
-# Wymiary oryginałów – modele wierne 5.1
+# Wymiary oryginałów – modele wierne 5.2
 
 Wszystkie wartości w milimetrach oryginału. Model w dowolnej skali powstaje z tych liczb przez zwykłe dzielenie, więc jest tak dokładny jak one. Wyjątkiem są ścianki i drobne szczegóły, które w małej skali grubieją do tego, co da się wydrukować.
 
