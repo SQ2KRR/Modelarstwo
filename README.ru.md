@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo 5.3
+# Modelarstwo (Масштабные модели) 5.4
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 5.3 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 5.4 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 5.3](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.3.zip)
+### [⬇ Скачать версию 5.4](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.4.zip)
 
 <table>
 <tr>
@@ -39,7 +39,7 @@
 
 1. Скачайте и распакуйте архив.
 2. Откройте `Instaluj.FCMacro` в FreeCAD и запустите его (Макрос → Выполнить). Прежняя версия сохранится в копии.
-3. Перезапустите FreeCAD и выберите верстак **Modelarstwo**.
+3. Перезапустите FreeCAD и выберите верстак **Modelarstwo (Масштабные модели)**.
 
 ## Первые шаги
 

@@ -1,5 +1,10 @@
 # Zmiany
 
+## 5.4 — 31.12.2026
+
+- Po angielsku i rosyjsku obok polskiej nazwy jest dopisek, co dodatek robi: **Modelarstwo (Scale Models)**. Widać go na liście środowisk, w menu i na stronie projektu. Po polsku nazwa jest bez zmian.
+- Modele są takie same jak w 5.3.
+
 ## 5.3 — 31.12.2026
 
 - Modele i zestawy są takie same jak w 5.2.

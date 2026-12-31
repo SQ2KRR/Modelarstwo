@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo 5.3
+# Modelarstwo (Scale Models) 5.4
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 5.3 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 5.4 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 5.3](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.3.zip)
+### [⬇ Download version 5.4](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.4.zip)
 
 <table>
 <tr>
@@ -39,7 +39,7 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 
 1. Download and extract the package.
 2. Open `Instaluj.FCMacro` in FreeCAD and run it (Macro → Execute macro). The previous version is backed up.
-3. Restart FreeCAD and select the **Modelarstwo** workbench.
+3. Restart FreeCAD and select the **Modelarstwo (Scale Models)** workbench.
 
 ## First steps
 

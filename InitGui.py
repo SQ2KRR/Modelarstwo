@@ -9,7 +9,8 @@ class ModelarstwoWorkbench(Gui.Workbench):
         # trzeba wczytać dopiero wewnątrz metody.
         from pathlib import Path
         import modelarstwo
-        from modelarstwo.jezyk import T
+        from modelarstwo.jezyk import T, nazwa_z_dopiskiem
+        self.__class__.MenuText = nazwa_z_dopiskiem(self.MenuText)
         self.__class__.ToolTip = T('Modele samolotów i samochodów do wydrukowania i złożenia')
         self.__class__.Icon = str(Path(modelarstwo.__file__).parent / 'zasoby' / 'modelarstwo.svg')
 
@@ -17,8 +18,8 @@ class ModelarstwoWorkbench(Gui.Workbench):
         from modelarstwo.gui import polecenia
         from modelarstwo.jezyk import dodaj_menu_jezyka
         polecenia.rejestruj()
-        self.appendMenu('Modelarstwo', list(polecenia.POLECENIA))
-        dodaj_menu_jezyka(self, 'Modelarstwo')
+        self.appendMenu(self.MenuText, list(polecenia.POLECENIA))
+        dodaj_menu_jezyka(self, self.MenuText)
 
     def Activated(self):
         from modelarstwo.gui import panel
