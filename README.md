@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo 5.2
+# Modelarstwo 5.3
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wybierasz model, wielkość i drukarkę, a dostajesz części do wydrukowania, l
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 5.2 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 5.3 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 5.2](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.2.zip)
+### [⬇ Pobierz wersję 5.3](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.3.zip)
 
 <table>
 <tr>

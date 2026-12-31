@@ -12,4 +12,4 @@ Warstwy (niższa nie zna wyższej):
 """
 
 # Jedyne miejsce z numerem wersji; zgodność package.xml i dokumentacji sprawdza test.
-__version__ = '5.2'
+__version__ = '5.3'

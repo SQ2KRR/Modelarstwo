@@ -21,9 +21,9 @@ from ..wierne import karty
 from ..raport import MATERIALY_LEKKIE, MATERIALY_MOCOWAN
 from ..uklad_szkolny import WYMIARY_SZKOLNE, WYMIARY_SZKOLNE_DLUGI_PLAT
 from . import styl
-from .uklad_okna import pokaz_czytelnie
 from .kontrolki import Liczba as _Liczba, Lista as _Lista, opisz as _opisz, pole_wyboru as _pole_wyboru, przycisk as _przycisk
-from ..jezyk import T, Tn, przycisk_jezyka
+from ..jezyk import T, Tn
+from ..wyglad import Naglowek, pokaz_dok, ubierz
 
 __all__ = ['Panel', 'pokaz', 'ukryj']
 
@@ -54,9 +54,8 @@ class Panel(QtWidgets.QDockWidget):
         self._wyposazenie = {f.name: f.default for f in fields(Projekt) if f.name in POLA_WYPOSAZENIA}
         self._buduj()
         self._podlacz()
-        self.setStyleSheet(styl.arkusz(styl.kolory()))
+        ubierz(self.widget(), styl.role)
         self._przywroc_ustawienia()
-        QtWidgets.QApplication.instance().installEventFilter(self)
         self.odswiez()
 
     # --- budowa okna --------------------------------------------------------
@@ -65,9 +64,14 @@ class Panel(QtWidgets.QDockWidget):
         calosc = QtWidgets.QWidget()
         calosc.setObjectName('zawartosc')
         self.setWidget(calosc)
-        uklad = QtWidgets.QVBoxLayout(calosc)
+        pion = QtWidgets.QVBoxLayout(calosc)
+        pion.setContentsMargins(0, 0, 0, 0)
+        pion.setSpacing(0)
+        pion.addWidget(Naglowek('Modelarstwo', T('Modele do druku 3D · {0}').format(__version__), PODGLAD.parent / 'modelarstwo.svg'))
+        uklad = QtWidgets.QVBoxLayout()
         uklad.setContentsMargins(10, 8, 10, 10)
-        uklad.addLayout(self._naglowek())
+        pion.addLayout(uklad)
+        uklad.addLayout(self._tryby())
         self.srodek = QtWidgets.QWidget()
         self.srodek.setObjectName('zawartosc')
         self.wiersze = QtWidgets.QVBoxLayout(self.srodek)
@@ -83,28 +87,13 @@ class Panel(QtWidgets.QDockWidget):
         uklad.addWidget(self.przewijanie, 1)
         self._stopka(uklad)
 
-    def _naglowek(self):
-        wiersz = QtWidgets.QHBoxLayout()
-        tytul = QtWidgets.QLabel('Modelarstwo')
-        tytul.setObjectName('tytul')
-        wersja = QtWidgets.QLabel(__version__)
-        wersja.setObjectName('wersja')
+    def _tryby(self):
         self.prosty = _przycisk('tryb_prosty', T('Prosty'), lambda: self.ustaw_tryb(False), True)
         self.zaawansowany = _przycisk('tryb_zaawansowany', T('Zaawansowany'), lambda: self.ustaw_tryb(True), True)
-        self.dymki = _przycisk('dymki', '?', self._zapamietaj_dymki, True)
-        for w in (tytul, wersja):
-            wiersz.addWidget(w)
-        wiersz.addStretch(1)
-        for w in (self.dymki, przycisk_jezyka()):
-            wiersz.addWidget(w)
-        # Tryb ma osobny wiersz: po rosyjsku wszystko w jednym poszerzałoby panel.
         tryby = QtWidgets.QHBoxLayout()
         for w in (self.prosty, self.zaawansowany):
             tryby.addWidget(w, 1)
-        calosc = QtWidgets.QVBoxLayout()
-        calosc.addLayout(wiersz)
-        calosc.addLayout(tryby)
-        return calosc
+        return tryby
 
     def _wiersz(self, etykieta, kontrolka, tryb=None):
         """tryb: None – zawsze, False – tylko prosty, True – tylko zaawansowany."""
@@ -296,7 +285,6 @@ class Panel(QtWidgets.QDockWidget):
             w.setValue(p.GetFloat('Pole' + os_, w.value()))
         self.drukarka.setCurrentText(p.GetString('Drukarka', self.drukarka.itemText(0)))
         self._ustaw_drukarke()
-        self.dymki.setChecked(p.GetBool('Dymki', True))
         self.ustaw_tryb(p.GetBool('Zaawansowany', False))
 
     def _zapamietaj_ustawienia(self):
@@ -305,17 +293,6 @@ class Panel(QtWidgets.QDockWidget):
                          *zip(('PoleX', 'PoleY', 'PoleZ'), self.pole)):
             p.SetFloat(nazwa, w.value())
         p.SetString('Drukarka', self.drukarka.currentText())
-
-    def _zapamietaj_dymki(self):
-        _pamiec().SetBool('Dymki', self.dymki.isChecked())
-
-    def eventFilter(self, obiekt, zdarzenie):
-        # Dymki gasimy tylko w tym panelu; reszta FreeCAD zachowuje swoje.
-        if (zdarzenie.type() == QtCore.QEvent.ToolTip and not self.dymki.isChecked()
-                and isinstance(obiekt, QtWidgets.QWidget) and self.isAncestorOf(obiekt)
-                and obiekt is not self.dymki):
-            return True
-        return False
 
     def ustaw_tryb(self, zaawansowany):
         self.prosty.setChecked(not zaawansowany)
@@ -830,12 +807,11 @@ _obserwator = None
 def pokaz():
     """Otwiera panel; kolejne wywołania tylko go pokazują."""
     global _panel, _obserwator
-    pierwszy = _panel is None
-    if pierwszy:
+    if _panel is None:
         _panel = Panel()
         _obserwator = _Obserwator()
         App.addDocumentObserver(_obserwator)
-    pokaz_czytelnie(Gui.getMainWindow(), _panel, pierwszy)
+    pokaz_dok(_panel)
     _panel.odswiez()
     return _panel
 

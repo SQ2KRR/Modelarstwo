@@ -1,4 +1,4 @@
-# Stan projektu 5.2
+# Stan projektu 5.3
 
 ## Wersja 5.2 (31.12.2026)
 

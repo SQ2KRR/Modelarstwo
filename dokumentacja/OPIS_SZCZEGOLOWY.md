@@ -1,6 +1,6 @@
 > Aktualną wersję i pobieranie podaje [strona projektu](../README.md).
 
-# Modelarstwo 5.2
+# Modelarstwo 5.3
 
 **Nowość 5.2:** zestawy z linii 5 i interfejs po polsku, angielsku i rosyjsku w jednej wersji. Język zmienisz przyciskiem z flagą na górze panelu.
 
@@ -12,7 +12,7 @@ Dodatek do FreeCAD 1.1 i nowszych. Wybierasz model, wielkość i drukarkę, a do
 
 **Żadnego modelu jeszcze nie wydrukowano, nie oblatano ani nie postawiono na torach.** Zakres cyfrowej weryfikacji zależy od wariantu; patrz STAN_PROJEKTU.md.
 
-Paczka instalacyjna to plik [Modelarstwo-5.2.zip](../wydania/Modelarstwo-5.2.zip). [Opis paczek i sumy kontrolne](../wydania/README.md).
+Paczka instalacyjna to plik [Modelarstwo-5.3.zip](../wydania/Modelarstwo-5.3.zip). [Opis paczek i sumy kontrolne](../wydania/README.md).
 
 ## Nowe w 5.0 – modele wierne
 
@@ -79,7 +79,7 @@ Wybierz Samolot górnopłat → Latający RC (prototyp) → przycisk „Szkolny 
 
 ## Instalacja
 
-1. Pobierz i rozpakuj [paczkę instalacyjną](../wydania/Modelarstwo-5.2.zip).
+1. Pobierz i rozpakuj [paczkę instalacyjną](../wydania/Modelarstwo-5.3.zip).
 2. W FreeCAD otwórz z rozpakowanego folderu plik `Instaluj.FCMacro` i uruchom go (Makro → Wykonaj makro). Poprzednia wersja trafi do kopii.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Modelarstwo**. Panel otworzy się sam po prawej stronie.
 
@@ -91,7 +91,7 @@ Zamknij FreeCAD, następnie wykonaj:
 
 ```bash
 mkdir -p ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod
-unzip -o "$(xdg-user-dir DOWNLOAD)/Modelarstwo-5.2.zip" 'Modelarstwo/*' -d ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod
+unzip -o "$(xdg-user-dir DOWNLOAD)/Modelarstwo-5.3.zip" 'Modelarstwo/*' -d ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod
 ```
 
 W innych wersjach sprawdź ścieżkę w konsoli Pythona poleceniem `App.getUserAppDataDir()`.
