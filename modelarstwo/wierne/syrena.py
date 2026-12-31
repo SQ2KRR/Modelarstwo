@@ -1,73 +1,105 @@
 """Syrena 105. Wymaga FreeCAD.
 
-Układ i podział na części opisuje auto.py. Tu są wymiary Syreny i to, co ma tylko ona:
-wystające okrągłe reflektory, krata wlotu powietrza i drzwi zawieszone z przodu.
+Kształt pochodzi z tabeli syrena_wymiary.py, a podział na części z nadwozie.py. Tu są szczegóły,
+które ma tylko Syrena: okrągłe reflektory w tubach błotników, krata i pomarańczowe kierunkowskazy.
 """
-from ..bryly import pudlo, walec
-from .auto import Auto, dol, zbuduj as zbuduj_auto
 
-__all__ = ['zbuduj', 'DLUGOSC']
+import Part
 
-DLUGOSC = 4040.0
-PAS = 985.0                         # wysokość dolnej krawędzi szyb
-# Dół nadwozia: (x, półszerokość, spód, wierzch, wykładnik przekroju).
-DOL = ((60, 600, 430, 850, 2.8), (150, 700, 370, 885, 3.1), (400, 760, 320, 920, 3.4), (780, 780, 300, 945, 3.6),
-       (1250, 780, 300, 975, 3.8), (2000, 780, 300, 990, 4.0), (2700, 780, 300, 990, 4.0), (3250, 772, 300, 975, 3.6),
-       (3650, 745, 325, 935, 3.3), (3900, 690, 375, 880, 3.0), (3990, 610, 430, 830, 2.8))
-# Kabina: (x, półszerokość, wysokość nad pasem, wykładnik).
-KABINA = ((1200, 655, 110, 2.5), (1330, 650, 200, 2.6), (1520, 640, 380, 2.8), (1760, 625, 505, 3.0), (2150, 615, 530, 3.0),
-          (2600, 615, 505, 3.0), (2850, 620, 400, 2.8), (3080, 630, 230, 2.6), (3260, 635, 110, 2.5))
-ZDERZAK = ([(0, -500), (0, 500), (100, 700), (300, 775), (300, 690), (150, 640), (70, 450), (70, -450), (150, -640),
-            (300, -690), (300, -775), (100, -700)], 455.0, 470.0, 95.0, 300.0)
-SYRENA = Auto(
-    DLUGOSC, 1560.0, 1515.0, (780.0, 3080.0), (1200.0, 1240.0), 640.0, 150.0, PAS, DOL, KABINA,
-    (((1460, 1030), (2190, 1030), (2190, 1410), (1730, 1410)), ((2270, 1030), (2990, 1030), (2760, 1400), (2270, 1410))),
-    ((1100, 1840, 565, 1040, 1415), (2700, 3300, 535, 1050, 1385)),
-    ZDERZAK, (520.0, 430.0, 230.0, 2960.0, 100.0), (1430.0, 2430.0),
-    {'nadwozie': (0.80, 0.69, 0.42), 'podwozie': (0.20, 0.21, 0.23), 'kolo': (0.14, 0.14, 0.15), 'chrom': (0.72, 0.73, 0.75)})
+from ..bryly import V, pudlo, walec
+from ..profile import lagodnie
+from . import syrena_wymiary as T
+from .nadwozie import Wzor, dol, garb, rowek_boczny, wstawka, zbuduj as zbuduj_samochod, zderzak
+
+__all__ = ['zbuduj', 'DLUGOSC', 'WZOR']
+
+DLUGOSC = T.KATALOG['długość']
+CHROM, POMARANCZ, CZERWONY, KRATOWY = (0.78, 0.79, 0.81), (0.95, 0.50, 0.08), (0.72, 0.08, 0.07), (0.45, 0.46, 0.48)
 
 
-def _linie(m):
-    """Linie drzwi, maski i bagażnika na dole nadwozia."""
-    wnetrze = dol(m, SYRENA, m.rowek)
-    g = m.detal(25, 0.4)
-    formy = []
-    for x in (1390.0, 2240.0):          # drzwi zawieszone z przodu, jak w modelu 105
-        formy.append(pudlo(m(x), -m(900), m(360), g, m(1800), m(PAS - 400)))
-    formy.append(pudlo(m(1390), -m(900), m(360), m(850), m(1800), g))
-    formy.append(pudlo(m(1190), -m(640), m(800), g, m(1280), m(300)))          # tylna krawędź maski
-    formy.append(pudlo(m(3330), -m(600), m(800), g, m(1200), m(300)))          # przednia krawędź pokrywy bagażnika
-    return [f.cut(wnetrze) for f in formy]
+def _polowa(x):
+    """Punkty połowy przekroju dołu: spód, najszersze miejsce, bark i grzbiet błotnika."""
+    y, grzbiet = lagodnie(T.BOK, x), lagodnie(T.GRZBIET, x)
+    return [(y - 30, lagodnie(T.SPOD, x)), (y, lagodnie(T.NAJSZERSZE, x)), (y - 22, grzbiet - lagodnie(T.BARK_Z, x)),
+            (y - lagodnie(T.BARK_Y, x), grzbiet)]
 
 
-def _przod_i_tyl(m):
-    """Krata wlotu powietrza, tylne lampy i miejsce na tablicę: wgłębienia w płaskich czołach nadwozia."""
-    g = m.rowek
-    przod, tyl = m(DOL[0][0]), m(DOL[-1][0])
-    szczebel = m.detal(22, 0.45)
-    z, formy = 560.0, []
-    while z < 700:
-        formy.append(pudlo(przod - 1, -m(330), m(z), g + 1, m(660), szczebel))
-        z += max(48.0, 1.0 / m.k)
-    formy += [pudlo(tyl - g, s * m(470) - m(60), m(580), g + 1, m(120), m(190)) for s in (-1, 1)]
-    return formy + [pudlo(tyl - g, -m(260), m(500), g + 1, m(520), m(120))]
+WZOR = Wzor(
+    DLUGOSC, (716.0, 3016.0), T.KATALOG['rozstaw kół'], T.KATALOG['średnica opony'], 146.0, 205.0,
+    _polowa, (55.0, 260.0, 150.0, 170.0), 2, T.STACJE, (T.MASKA, T.BAGAZNIK), T.KABINA, T.COKOL, T.OKNA, T.SZYBY, T.LUKI, 402.0, 780.0, 68.0,
+    (330.0, 3640.0, 680.0), (1350.0, 3100.0, 545.0), (470.0, 3520.0),
+    {'nadwozie': (0.83, 0.79, 0.64), 'podwozie': (0.16, 0.16, 0.17), 'felga': (0.88, 0.86, 0.74)})
 
 
-def _reflektory(m):
-    """[(obudowa, szkło)] okrągłych reflektorów wystających z naroży błotników."""
-    wynik = []
-    for s in (-1, 1):
-        obudowa = walec(m(98), m(230), m(48), s * m(585), m(745), (1, 0, 0))
-        szklo = walec(m(76), m.rowek + 0.01, m(48) - 0.01, s * m(585), m(745), (1, 0, 0))
-        wynik.append((obudowa, szklo))
-    return wynik
+def _reflektor(b, strona):
+    """(szkło w chromowanym pierścieniu, gniazdo, tuba błotnika)."""
+    m, (y, z) = b.m, T.REFLEKTOR
+    r, x = m(114), m(26)
+    pierscien, trzon = m.detal(34, 1.0), m.detal(70, 1.8)
+    zarys = [(0, x - m(20)), (0.55 * r, x - m(14)), (0.80 * r, x - m(2)), (0.82 * r, x + m(6)), (0.86 * r, x - m(4)), (r, x + m(4)),
+             (r, x + pierscien), (0.78 * r, x + pierscien), (0.78 * r, x + pierscien + trzon), (0, x + pierscien + trzon)]
+    os = V(0, strona * m(y), m(z))
+    lampa = Part.Face(Part.makePolygon([V(q, strona * m(y) + p, m(z)) for p, q in zarys + zarys[:1]])).revolve(os, V(1, 0, 0), 360)
+    gniazdo = walec(0.78 * r + b.luz, trzon + b.luz + 1, x + pierscien - 1, os.y, os.z, (1, 0, 0))
+    # Koniec tuby leży w głębi błotnika, a jej przód zaraz za pierścieniem.
+    przed = walec(1.6 * r, m(400), x + pierscien - m(400), os.y, os.z, (1, 0, 0))
+    tuba = Part.makeCone(1.03 * r, 0.86 * r, m(360), V(x + pierscien, os.y, os.z), V(1, 0, 0))
+    return lampa, [gniazdo, przed], tuba
 
 
-def _szczegoly(m):
-    reflektory = _reflektory(m)
-    return [o for o, _ in reflektory], _linie(m) + _przod_i_tyl(m) + [s for _, s in reflektory]
+def _kierunkowskaz(b, strona):
+    m, (y, z) = b.m, T.KIERUNEK
+    r, x = m.detal(60, 1.3), m(58)
+    lampa = walec(0.94 * r, m(70) + max(1.4, m(60)), x + m(4), strona * m(y), m(z), (1, 0, 0)).fuse(
+        Part.makeCone(0.62 * r, 0.94 * r, m(22), V(x - m(16), strona * m(y), m(z)), V(1, 0, 0)))
+    return lampa, [walec(0.94 * r + b.luz, m(90) + max(1.4, m(60)) + b.luz, x - m(12), strona * m(y), m(z), (1, 0, 0))]
+
+
+def _krata(b):
+    """Krata z poziomymi i pionowymi rowkami: po położeniu na stole rowki są od góry."""
+    m = b.m
+    krata, gniazdo = wstawka(b, T.STACJE[0], -1, T.KRATA, 95.0, 10.0, 50.0)
+    x, gl, szer = m(T.STACJE[0]) - m(10), m.detal(14, 0.4), max(m(14), 0.42)
+    rowki = []
+    nz = max(3, min(8, int(m(190) / (szer + 0.55))))
+    for i in range(nz):
+        z = m(436) + (i + 0.5) * m(192) / nz
+        rowki.append(pudlo(x - 1, -m(408), z - szer / 2, gl + 1, m(816), szer))
+    return krata.cut(rowki), [gniazdo]
+
+
+def _szczegoly(b):
+    m, g = b.m, b.m.rowek
+    wnetrza = [dol(b, g)] + [garb(b, t, g) for t in (T.MASKA, T.BAGAZNIK)]
+    s = max(m(9), 0.4) / b.k
+    rowki = [rowek_boczny(b, T.DRZWI, s, wnetrza), rowek_boczny(b, T.LISTWA, s, wnetrza),
+             rowek_boczny(b, ((1072, 345), (2618, 345)), s, wnetrza)]
+    # Tylna pokrywa: poprzeczna szczelina nad tablicą.
+    rowki.append(pudlo(m(3860), -m(520), m(596), m(200), m(1040), s * b.k).cut(wnetrza))
+    czesci, dodatki, przody = [], [], []
+    chrom = 'Reflektory, kierunkowskazy, kratę i tylne lampy wklej w gniazda; czopy ustawiają je same.'
+    for strona, bok in ((-1, 'lewy'), (1, 'prawy')):
+        lampa, gniazda, tuba = _reflektor(b, strona)
+        dodatki.append(tuba)
+        przody += gniazda[1:]
+        czesci.append((f'Reflektor {bok}', 'Reflektor', lampa, gniazda, CHROM, (-m(500), 0, 0), chrom))
+        lampa, gniazda = _kierunkowskaz(b, strona)
+        czesci.append((f'Kierunkowskaz {bok}', 'Kierunkowskaz', lampa, gniazda, POMARANCZ, (-m(400), 0, 0), chrom))
+    krata, gniazda = _krata(b)
+    czesci.append(('Krata', 'Krata', krata, gniazda, KRATOWY, (-m(500), 0, 0), chrom))
+    for strona, bok in ((-1, 'lewa'), (1, 'prawa')):
+        zarys = [(strona * y, z) for y, z in T.LAMPA_TYLNA]
+        lampa, gniazdo = wstawka(b, 3954, 1, zarys, 30.0, 0.0, 110.0)
+        czesci.append((f'Lampa tylna {bok}', 'Lampa tylna', lampa, [gniazdo], CZERWONY, (m(500), 0, 0), chrom))
+    klamki = [pudlo(m(2072), st * m(752) - m(26), m(888), m(156), m(52), m.detal(20, 0.6)) for st in (-1, 1)]
+    for przod, nazwa in ((True, 'Zderzak przedni'), (False, 'Zderzak tylny')):
+        listwa, wpusty, gniazda = zderzak(b, T.ZDERZAK, T.ZDERZAK_Z, przod)
+        bryla = listwa.cut(dol(b)).fuse(wpusty).removeSplitter()
+        czesci.append((nazwa, nazwa, bryla, gniazda, CHROM, (-m(700) if przod else m(700), 0, 0),
+                       'Zderzaki wklej wpustami w szczeliny z przodu i z tyłu nadwozia.'))
+    return {'rowki': rowki, 'dodatki': dodatki + klamki, 'czesci': czesci}
 
 
 def zbuduj(l, luz=0.15, os_mm=3.0):
     """Zestaw Syreny 105 o długości l ze zderzakami."""
-    return zbuduj_auto(SYRENA, l, luz, os_mm, _szczegoly)
+    return zbuduj_samochod(WZOR, l, luz, os_mm, _szczegoly, rowki_felgi=8)

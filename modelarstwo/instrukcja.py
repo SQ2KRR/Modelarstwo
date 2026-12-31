@@ -19,6 +19,10 @@ __all__ = ['rysunek', 'instrukcja_html', 'zakupy', 'tabela']
 V = App.Vector
 # Kamera od lewej, z przodu i nieco z góry; po obrocie patrzymy wzdłuż osi Z.
 WIDOK = App.Rotation(V(1, 0, 0), -62).multiply(App.Rotation(V(0, 0, 1), 40))
+# Obrót o −90° wokół X stawia model na kołach: góra modelu (+Z) trafia na górę kartki.
+Z_LEWEJ = App.Rotation(V(1, 0, 0), -90)
+RZUTY = {'Z góry': App.Rotation(), 'Z lewego boku': Z_LEWEJ,
+         'Od przodu': Z_LEWEJ.multiply(App.Rotation(V(0, 0, 1), 90))}
 
 OSTRZEZENIE = ('Model wystawowy. Połączenia sprawdzono cyfrowo, bez obliczeń wytrzymałości: nie nadaje się do lotu ani do jazdy '
                'z napędem.')
@@ -257,19 +261,16 @@ def widoki_zlozenia(zestaw):
     elementy = [(c.nazwa, c.ksztalt, (0, 0, 0)) for c in zestaw.czesci + zestaw.kupne if c.ksztalt]
     if not elementy:
         return ''
-    widoki = [('Z góry', App.Rotation()), ('Z boku', App.Rotation(V(1, 0, 0), 90)),
-              ('Od przodu', App.Rotation(V(0, 1, 0), 90))]
     html = ['<h2>Rysunek złożeniowy</h2>']
-    for nazwa, obrot in widoki:
+    for nazwa, obrot in RZUTY.items():
         html.append(f'<h3>{nazwa}</h3>{rysunek(elementy, widok=obrot, krawedziowy=_szkolny(zestaw))}')
     if _szkolny(zestaw):
         html.append('<h3>Przekrój wzdłuż osi kadłuba</h3><p class="drobne">Przecięcie siatki CAD płaszczyzną symetrii, bez kreskowania.</p>'
-                    + rysunek(elementy, widok=widoki[1][1], krawedziowy=True, przekroj=True))
+                    + rysunek(elementy, widok=Z_LEWEJ, krawedziowy=True, przekroj=True))
     elif zestaw.lot:
         g = granice(Part.makeCompound([b for _, b, _ in elementy]))
-        # Odcinamy połowę od strony kamery. Pozostałe bryły są rzeczywistą geometrią.
-        forma = Part.makeBox(g.XLength+2, max(-g.YMin, 1)+1, g.ZLength+2,
-                            V(g.XMin-1, min(g.YMin, -1)-1, g.ZMin-1))
+        # Kamera patrzy z lewej (−Y), więc zostaje prawa połowa. Pozostałe bryły są rzeczywistą geometrią.
+        forma = Part.makeBox(g.XLength+2, max(g.YMax, 1)+1, g.ZLength+2, V(g.XMin-1, 0, g.ZMin-1))
         przekroj = []
         for n, b, p in elementy:
             polowa = b.common(forma)
@@ -278,5 +279,5 @@ def widoki_zlozenia(zestaw):
         if przekroj:
             html.append('<h3>Przekrój połówkowy wzdłuż osi kadłuba</h3>'
                         '<p class="drobne">Widok po odcięciu połowy modelu; bez kreskowania.</p>'
-                        + rysunek(przekroj, widok=widoki[1][1], krawedziowy=_szkolny(zestaw)))
+                        + rysunek(przekroj, widok=Z_LEWEJ, krawedziowy=_szkolny(zestaw)))
     return ''.join(html)

@@ -1,5 +1,75 @@
 # Zmiany
 
+## 5.1 — 30.12.2026
+
+Numer po kropce: te same modele, poprawione kształty. Sokół jest w tabeli o 17 mm dłuższy (dochodzi prosty ogon tylnego błotnika), więc projekt Sokoła zapisany w 5.0 otworzy się w skali mniejszej o 0,8%. Wybierz skalę z listy jeszcze raz.
+
+### Sokół 600
+- Cylinder był za niski: żebra miały 124 mm, a w oryginale mają około 190 mm. Zdjęcie wzorcowe z prawej zrobiono z góry i z bliska, co skróciło wysokości; cztery zdjęcia z lewej strony dały zgodny wynik.
+- Cylinder i głowica mają obrys gruszki, z komorą zaworów po prawej. Głowica jest jedną płaską częścią z niskimi żebrami.
+- Doszła duża jajowata pokrywa napędu po lewej, większy iskrownik, akumulator we właściwej wysokości, skrzynka za nim i filtr powietrza.
+- Zbiornik: spód wyżej o około 50 mm, pełniejszy przód, czarny lakier z osobnymi barwnymi polami po bokach zamiast całego zielonego.
+- Błotniki bliżej kół (promień 375 i 380 zamiast 402 i 400 mm), tylny z prostym ogonem. Niższe siodła, kierownica odchylona do tyłu.
+- Wydech wchodzi od dołu przed ramą; w 5.0 jego rozsunięcie na rysunku było inne.
+
+### WFM M06
+- Lewa strona silnika: jajowata pokrywa z dźwignią rozrusznika zamiast dwóch okrągłych.
+- Puszka filtra powietrza ze szczelinami między skrzynkami, pełniejszy kształt skrzynek narzędziowych, krótsze łapy.
+- Głowica wyższa i oblejsza, gęstsze żebra cylindra, błotnik przedni bliżej koła.
+
+### Wspólne
+- Linia 4.0–5.1 powstała obok wydania 3.2; teraz są połączone, więc instalacja z menedżera dodatków FreeCAD działa także tutaj.
+- Makro `Instaluj.FCMacro` działa z paczki i z pobranego repozytorium. W paczce 3.2 leżało w środku dodatku i nie znajdowało plików.
+- FreeCAD 1.1 potrafi bez błędu pominąć wycięcie styczne do krawędzi; przez to króciec gaźnika WFM wchodził w pełny cylinder. Wycinanie sprawdza teraz wynik i ponawia próbę.
+- Działania na cylindrze trwają ułamek sekundy zamiast pół minuty: obrysy żeber są z łuków, a nie ze splajnów.
+
+## 5.0 — 30.12.2026
+
+Numer główny: wszystkie modele wierne mają nowy kształt, podział na części, a część z nich inne wymiary i skale, więc projekty tych modeli zapisane w 3.x i 4.0 zbudują się inaczej albo poproszą o nową skalę.
+
+### WFM M06
+- Zbiornik zdjęty ze zdjęcia jeszcze raz, z powiększenia: obły, z końcami zamkniętymi łukiem zamiast ściętych. W 4.0 był za ostry.
+- Na zdjęciu motocykl stoi na podstawce i ma wysunięte teleskopy, więc rozstaw osi wynosi 1360 zamiast fabrycznych 1300 mm. Bez tej poprawki wszystko nad kołami było o kilka procent za małe. Średni błąd punktów wzorcowych spadł z 12 do 8 mm.
+- Doszły: pedał hamulca, wsporniki błotnika, osobny czarny tłumik, głębsza osłona łańcucha i korek wlewu. Rury są gięte łukami. Razem 53 części.
+
+### Zrobione od nowa z tabel wymiarów
+- Polski Fiat 126p wrócił: dwubryłowe nadwozie z rysunku profilu, prostokątne reflektory, 21 części.
+- Syrena 105: zarys ze zdjęcia, skorupa z czarnym blokiem szyb zamiast bryły z rowkami, 20 części.
+- Sokół 600: położenie aparatu wyznaczone z zarysów kół, 61 części, w tym rama, widelec trapezowy ze sprężyną, pochylony cylinder, skrzynia biegów, siodła.
+- SM42: przedziały z zaokrąglonymi krawędziami, kabina z oknami na wylot i łukowym dachem, pomarańczowe pasy ze strzałą, poręcze, reflektory, podłużnice, odgarniacze, 36 części.
+- EU07: zwężone kabiny z pochylonymi szybami, pudło z trzech barwnych pierścieni, dach z wywietrznikami, złożone pantografy z kratownicy, 32 części.
+- Ol49: dymnica z odchylnicami, kocioł z osłoną zbieralnika, budka z szybami, pochylnia, cylindry, koła z przeciwciężarami, osobne wiązary i korbowody, wyższy tender, barwy muzealne, 49 części.
+
+### Części wspólne
+- `wierne/motocykl.py` i `wierne/nadwozie.py` zastąpiły `jednoslad.py` i `auto.py`; `wierne/tabor.py` dostał poręcze, reflektory, żaluzje, sprężyny wózków, podłużnice i zwężaną ostoję.
+- W N na kupionych osiach SM42 traci boczne podłużnice, bo inaczej wózek nie mógłby skręcić. Program o tym mówi.
+- Wszystkie modele wierne są w trybie prostym; oznaczenie „szkic z wersji 3” zniknęło.
+- Jeden dokument z wymiarami: `dokumentacja_wymiary_modeli_wiernych-5.0.md`.
+
+### Instrukcja montażu
+- Rysunek złożeniowy: widok z boku był do góry kołami, a widok od przodu leżał na boku. Teraz model stoi na kołach, a rysunki pokazują lewy bok i przód. Dotyczyło wszystkich modeli.
+- Opona nie ma już w wykazie dwa razy „bez podpór”.
+
+## 4.0 — 30.12.2026
+
+Numer główny: inne podejście do modeli wiernych, nowa karta WFM (inne wymiary i skale) i wycofany model, więc stare projekty WFM i Fiata nie otworzą się bez zmian.
+
+### Nowe podejście do modeli wiernych
+- Model powstaje z tabeli wymiarów oryginału w milimetrach, a każda wartość ma źródło: dane fabryczne, zdjęcie albo „przyjęte”. Zdjęcie z profilu przelicza się na milimetry odwzorowaniem rzutowym z punktów o znanych wymiarach (opony, obręcze, rozstaw osi).
+- Model jest zestawem do sklejania: każdy zespół oryginału to osobna część, a nie jedna bryła podzielona na pół.
+- Przed wydaniem rzut modelu nakłada się na zdjęcie wzorcowe.
+
+### WFM M06 od nowa (`wierne/wfm.py`, `wierne/wfm_wymiary.py`)
+- 52 części: rama główna i tylna z rur, skrzynia korbowa, cylinder z żebrami, głowica, gaźnik, zbiornik, kanapa, skrzynki narzędziowe, błotniki z bokami, półki i golenie widelca, reflektor, kierownica, wahacz, amortyzatory, osłona łańcucha, wydech z tłumikiem, podstawka, podnóżki, bagażnik.
+- Koła: dwie połowy obręczy z 18 szprychami każda (razem 36, na mijankę), osobna opona 3,00-19 z TPU zaciskana między rantami i pokrywy piasty z bębnem; tylna prawa z zębatką.
+- Sześć odcinków pręta: osie kół, oś wahacza, sworzeń główki ramy (widelec się skręca), sworznie amortyzatorów.
+- Skale 1:16, 1:12, 1:10, 1:8, 1:6. Profil druku „opona” (TPU 95A).
+- Tabela wymiarów: `dokumentacja_WFM_M06_wymiary-4.0.md`.
+
+### Wycofane i oznaczone
+- Polski Fiat 126p wycofany: nadwozie z 3.1 miało bryłę sedana, której ten samochód nigdy nie miał. Wróci zrobiony z rysunku bocznego.
+- SM42, EU07, Ol49, Syrena 105 i Sokół 600 zostają jako szkice z wersji 3 i tak są opisane w panelu. Do przerobienia tą samą metodą potrzebne są zdjęcia lub rysunki z boku.
+
 ## 3.2 — 30.12.2026
 
 - Dodatek można zainstalować i aktualizować z menedżera dodatków FreeCAD. Adres repozytorium podajesz raz w ustawieniach menedżera.

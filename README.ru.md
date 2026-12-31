@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo 3.2
+# Modelarstwo 5.1
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,21 +11,21 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 3.2 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 5.1 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 3.2](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-3.2.zip)
+### [⬇ Скачать версию 5.1](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.1.zip)
 
 <table>
 <tr>
 <td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/parowoz_ol49.png" alt="Паровоз Ol49"><br><sub>Паровоз Ol49</sub></td>
-<td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/syrena_105.png" alt="Syrena 105"><br><sub>Syrena 105</sub></td>
+<td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/motocykl_sokol_600.png" alt="Sokół 600"><br><sub>Sokół 600</sub></td>
 <td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/samolot_gornoplat_lot.png" alt="RC-высокоплан, прототип"><br><sub>RC-высокоплан, прототип</sub></td>
 </tr>
 </table>
 
 ## Возможности
 
-- Семь моделей конкретных машин: локомотивы SM42, EU07 и Ol49, Syrena 105, Polski Fiat 126p, Sokół 600 и WFM M06
+- Семь сборных моделей по размерам оригиналов: локомотивы SM42, EU07 и Ol49, Syrena 105, Polski Fiat 126p, Sokół 600 и WFM M06
 - Обобщённые модели: семь самолётов и четыре автомобиля, а также эскизы в расширенном режиме
 - Летающие RC-прототипы с подбором мотора, балансировкой и оценкой сложности полёта
 - Разделение на детали под размер стола принтера и образец для проверки зазора
@@ -53,10 +53,12 @@
 - **Ни одна модель ещё не напечатана, не облётана и не поставлена на рельсы.**
 - Летающие модели рассчитаны методами эскизного проектирования. Флаттер крыла и прочность оболочки не исследованы.
 - Локомотивы без привода, а Ol49 — только стендовая модель.
+- Формы сборных моделей сняты с фотографий и чертежей. Часть ширин и невидимых сторон принята условно, об этом сказано в описании каждой модели.
 
 ## Документация
 
-- [Архивы и контрольные суммы (на польском)](wydania/3.1/README.md)
+- [Архивы, файлы для печати и контрольные суммы (на польском)](wydania/README.md)
+- [Размеры оригиналов и их источники (на польском)](dokumentacja/dokumentacja_wymiary_modeli_wiernych-5.1.md)
 - [Что проверено (на польском)](STAN_PROJEKTU.md)
 - [Архитектура кода (на польском)](ARCHITEKTURA.md)
 - [История изменений (на польском)](CHANGELOG.md)

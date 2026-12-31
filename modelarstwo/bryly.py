@@ -7,7 +7,7 @@ import Part
 from .profile import dlugosc_luku
 
 __all__ = ['V', 'pudlo', 'walec', 'plyta', 'klin', 'krzywa', 'obrys', 'scal',
-           'zaokraglij', 'superelipsa', 'elementy_profilu']
+           'wytnij', 'zaokraglij', 'superelipsa', 'elementy_profilu', 'luk_naroza']
 
 V = App.Vector
 
@@ -59,7 +59,7 @@ def obrys(punkty, promienie=0.0):
     if not isinstance(promienie, (list, tuple)):
         promienie = [promienie] * n
     krawedzie, poprzedni = [], None
-    luki = [_luk(punkty[i - 1], punkty[i], punkty[(i + 1) % n], promienie[i]) for i in range(n)]
+    luki = [luk_naroza(punkty[i - 1], punkty[i], punkty[(i + 1) % n], promienie[i]) for i in range(n)]
     poprzedni = luki[-1][-1]
     for luk in luki:
         if (luk[0] - poprzedni).Length > 1e-6:
@@ -70,7 +70,7 @@ def obrys(punkty, promienie=0.0):
     return Part.Wire(krawedzie)
 
 
-def _luk(a, p, b, r):
+def luk_naroza(a, p, b, r):
     """Naroże p jako [punkt] albo [początek, środek, koniec] łuku."""
     u, w = (a - p), (b - p)
     du, dw = u.Length, w.Length
@@ -99,6 +99,47 @@ def klin(dol, gora):
         p = [V(x0, -y, z), V(x1, -y, z), V(x1, y, z), V(x0, y, z)]
         druty.append(Part.makePolygon(p + p[:1]))
     return Part.makeLoft(druty, True, True)
+
+
+def wytnij(bryla, formy):
+    """Wycina formy po kolei i sprawdza każdy wynik.
+
+    Przy wielu formach naraz jądro potrafi bez błędu pominąć część z nich, a przy krawędzi trafiającej
+    dokładnie w krawędź oddaje niepoprawną bryłę albo udaje, że forma jej nie dotyka. Wtedy pomaga
+    przesunięcie formy o kilka mikrometrów.
+    """
+    for f in formy:
+        if bryla.BoundBox.intersect(f.BoundBox):
+            bryla = _wytnij_jedna(bryla, f)
+    return bryla
+
+
+def _wytnij_jedna(bryla, forma):
+    nietknieta = None
+    for d in (0.0, 0.004, -0.005, 0.011, -0.013):
+        try:
+            nowa = bryla.cut(forma.translated(V(d, 0, 0.7 * d)) if d else forma)
+        except Exception:       # OCC zgłasza różne wyjątki zależnie od wersji
+            continue
+        if not nowa.isValid() or not 0 < nowa.Volume <= bryla.Volume + 1e-6:
+            continue
+        if nowa.Volume < bryla.Volume - 1e-4 or not _wchodzi(bryla, forma):
+            return nowa
+        nietknieta = nietknieta or nowa
+    if nietknieta is None:
+        raise ValueError('Nie udało się wyciąć szczegółu. Zmień długość modelu o milimetr.')
+    return nietknieta
+
+
+def _wchodzi(bryla, forma):
+    """Czy forma ma w bryle co zabrać, sprawdzone punktami, bez działania na bryłach.
+
+    Siatka walca ma wierzchołki tylko na końcach, więc sprawdzamy też punkty bliżej środka formy.
+    """
+    srodek, wierzcholki = forma.BoundBox.Center, forma.tessellate(0.2)[0]
+    co_ktory = max(1, len(wierzcholki) // 24)
+    return any(bryla.isInside(srodek + (p - srodek) * u, 1e-4, False)
+               for u in (0.97, 0.85, 0.7, 0.55, 0.4, 0.25, 0.1) for p in wierzcholki[::co_ktory])
 
 
 def zaokraglij(bryla, promien, warunek):

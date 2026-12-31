@@ -124,6 +124,18 @@ class TestEksport(unittest.TestCase):
         self.assertNotIn('src="http', instrukcja)
         self.assertEqual(Projekt.wczytaj((cel / 'parametry-1.0.json').read_text(encoding='utf-8')), p)
 
+    def test_rzuty_stawiaja_model_na_kolach(self):
+        """Do 4.0 widok z boku był do góry kołami, a widok od przodu leżał na boku."""
+        from modelarstwo.instrukcja import RZUTY
+        gora, przod, lewa = App.Vector(0, 0, 1), App.Vector(-1, 0, 0), App.Vector(0, -1, 0)
+        kartka = {n: [r.multVec(v) for v in (gora, przod, lewa)] for n, r in RZUTY.items()}
+        for nazwa in ('Z lewego boku', 'Od przodu'):
+            self.assertAlmostEqual(kartka[nazwa][0].y, 1, msg=nazwa)
+        # Trzecia oś kartki wychodzi do patrzącego.
+        self.assertAlmostEqual(kartka['Z lewego boku'][2].z, 1)
+        self.assertAlmostEqual(kartka['Od przodu'][1].z, 1)
+        self.assertAlmostEqual(kartka['Z góry'][0].z, 1)
+
     def test_nie_nadpisuje_i_zmienia_format(self):
         p = projekt('Rakieta wystawowa')
         z, katalog = p.zbuduj(), self._katalog()

@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo 3.2
+# Modelarstwo 5.1
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,21 +11,21 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.2 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 5.1 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.2](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-3.2.zip)
+### [⬇ Download version 5.1](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.1.zip)
 
 <table>
 <tr>
 <td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/parowoz_ol49.png" alt="Ol49 steam locomotive"><br><sub>Ol49 steam locomotive</sub></td>
-<td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/syrena_105.png" alt="Syrena 105"><br><sub>Syrena 105</sub></td>
+<td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/motocykl_sokol_600.png" alt="Sokół 600"><br><sub>Sokół 600</sub></td>
 <td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/samolot_gornoplat_lot.png" alt="High-wing RC aircraft, prototype"><br><sub>High-wing RC aircraft, prototype</sub></td>
 </tr>
 </table>
 
 ## Features
 
-- Seven models of specific designs: SM42, EU07 and Ol49 locomotives, Syrena 105, Polski Fiat 126p, Sokół 600 and WFM M06
+- Seven glue-together kits based on original dimensions: SM42, EU07 and Ol49 locomotives, Syrena 105, Polski Fiat 126p, Sokół 600 and WFM M06
 - Generic models: seven aircraft and four road vehicles, plus sketches in advanced mode
 - Flying RC prototypes with motor selection, balancing and a flight difficulty rating
 - Parts split to fit your print bed, and a clearance test piece
@@ -53,10 +53,12 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 - **No model has been printed, flown or run on track yet.**
 - The flying models use preliminary design calculations. Wing flutter and shell strength have not been analysed.
 - The locomotives are unpowered, and the Ol49 is for display only.
+- The kits were measured from photos and drawings. Some widths and hidden sides are assumed, as each model’s description says.
 
 ## Documentation
 
-- [Packages and checksums (Polish)](wydania/3.1/README.md)
+- [Packages, print files and checksums (Polish)](wydania/README.md)
+- [Original dimensions and their sources (Polish)](dokumentacja/dokumentacja_wymiary_modeli_wiernych-5.1.md)
 - [Test status (Polish)](STAN_PROJEKTU.md)
 - [Code architecture (Polish)](ARCHITEKTURA.md)
 - [Changelog (Polish)](CHANGELOG.md)

@@ -42,6 +42,8 @@ DRUK = {
     'jawny': Druk('LW-PLA', .45, 1., 'LW-PLA, rzeczywiste ścianki i żebra CAD; pełne wypełnienie materiału bryły, sprawdź szerokość ścieżki i brim', podstawa=.10),
     'jawny_mocny': Druk('PETG', .9, 1., 'PETG, pełne wypełnienie jawnej geometrii CAD'),
     'mocny': Druk('PETG', 1.35, 0.40, 'PETG, 3 ścianki, wypełnienie 40%'),
+    # Opona ma się uginać jak guma, więc dostaje miękki materiał i rzadkie wypełnienie.
+    'opona': Druk('TPU', GRUBOSC_SCIANKI, 0.10, 'TPU 95A, 2 ścianki, wypełnienie 10% (gyroid)'),
 }
 
 

@@ -1,72 +1,82 @@
-"""Polski Fiat 126p. Wymaga FreeCAD.
+"""Polski Fiat 126p z lat 1973–1984. Wymaga FreeCAD.
 
-Układ i podział na części opisuje auto.py. Tu są wymiary Malucha i to, co ma tylko on:
-płaski przód z reflektorami w jednej płaszczyźnie z blachą, gładka pokrywa bagażnika
-z przodu i pokrywa silnika ze szczelinami z tyłu.
+Kształt pochodzi z tabeli fiat126_wymiary.py, a podział na części z nadwozie.py. Samochód ma
+dwie bryły: niski przód i kabinę, której tylna szyba przechodzi w pochyłą pokrywę silnika.
 """
-from ..bryly import pudlo, walec
-from .auto import Auto, dol, zbuduj as zbuduj_auto
+from ..bryly import V, plyta, pudlo
+from ..profile import lagodnie
+from . import fiat126_wymiary as T
+from .nadwozie import Wzor, dol, rowek_boczny, wstawka, zbuduj as zbuduj_samochod, zderzak
 
-__all__ = ['zbuduj', 'DLUGOSC']
+__all__ = ['zbuduj', 'DLUGOSC', 'WZOR']
 
-DLUGOSC = 3054.0
-PAS = 870.0                         # wysokość dolnej krawędzi szyb
-OSIE = (529.0, 2369.0)              # zwis przedni 529 mm, rozstaw osi 1840 mm
-# Dół nadwozia: (x, półszerokość, spód, wierzch, wykładnik przekroju). Boki prawie płaskie, stąd duży wykładnik.
-DOL = ((50, 600, 340, 730, 4.5), (140, 655, 285, 752, 4.6), (400, 682, 215, 795, 4.8), (760, 688, 190, 850, 5.0),
-       (1300, 688, 190, 872, 5.0), (2000, 688, 190, 880, 5.0), (2500, 686, 200, 872, 5.0), (2800, 672, 235, 830, 4.8),
-       (2950, 640, 290, 780, 4.6), (3004, 600, 340, 745, 4.5))
-# Kabina: (x, półszerokość, wysokość nad pasem, wykładnik).
-KABINA = ((720, 640, 110, 3.0), (860, 640, 230, 3.2), (1000, 642, 370, 3.4), (1140, 645, 455, 3.6), (1500, 648, 465, 3.8),
-          (2050, 648, 460, 3.8), (2250, 645, 400, 3.6), (2450, 642, 250, 3.3), (2620, 640, 110, 3.0))
-ZDERZAK = ([(0, -480), (0, 480), (60, 640), (190, 692), (190, 640), (100, 598), (50, 440), (50, -440), (100, -598),
-            (190, -640), (190, -692), (60, -640)], 395.0, 405.0, 75.0, 250.0)
-FIAT = Auto(
-    DLUGOSC, 1377.0, 1335.0, OSIE, (1134.0, 1169.0), 520.0, 135.0, PAS, DOL, KABINA,
-    (((900, 905), (1560, 905), (1560, 1265), (1165, 1265)), ((1640, 905), (2330, 905), (2175, 1260), (1640, 1265))),
-    # Górna krawędź szyby przedniej nie leży na wysokości okien bocznych: wspólna płaszczyzna dwóch wgłębień psuła siatkę.
-    ((690, 1170, 560, 918, 1276), (2190, 2650, 540, 922, 1248)),
-    ZDERZAK, (420.0, 390.0, 135.0, 2080.0, 85.0), (OSIE[0] + 520.0, OSIE[1] - 520.0),
-    {'nadwozie': (0.80, 0.24, 0.13), 'podwozie': (0.20, 0.21, 0.23), 'kolo': (0.14, 0.14, 0.15), 'chrom': (0.72, 0.73, 0.75)})
+DLUGOSC = T.KATALOG['długość']
+CHROM, POMARANCZ, CZERWONY, CZARNY = (0.78, 0.79, 0.81), (0.95, 0.50, 0.08), (0.72, 0.08, 0.07), (0.09, 0.09, 0.10)
 
 
-def _linie(m):
-    """Linie drzwi, pokrywy bagażnika i pokrywy silnika na dole nadwozia."""
-    wnetrze = dol(m, FIAT, m.rowek)
-    g = m.detal(22, 0.4)
-    formy = [pudlo(m(x), -m(800), m(250), g, m(1600), m(PAS - 260)) for x in (890.0, 1610.0)]
-    formy.append(pudlo(m(890), -m(800), m(250), m(720), m(1600), g))
-    # Linie pokryw leżą wyraźnie przed i za kabiną: rowek tuż przy jej podstawie zostawiał listek bez grubości.
-    formy.append(pudlo(m(630), -m(560), m(700), g, m(1120), m(260)))           # tylna krawędź pokrywy bagażnika
-    formy.append(pudlo(m(2710), -m(540), m(700), g, m(1080), m(260)))          # przednia krawędź pokrywy silnika
-    return [f.cut(wnetrze) for f in formy]
+def _polowa(x):
+    """Punkty połowy przekroju: spód, dwie linie przetłoczenia, krawędź maski i łagodny wierzch."""
+    y, brzeg, srodek = lagodnie(T.BOK, x), lagodnie(T.GRZBIET, x), lagodnie(T.SRODEK, x)
+    return [(y - 42, lagodnie(T.SPOD, x)), (y - 5, lagodnie(T.LINIA_D, x)), (y, lagodnie(T.LINIA_G, x)), (y - 40, brzeg),
+            (330, max(srodek, brzeg + 2))]
 
 
-def _przod(m):
-    """Reflektory, kierunkowskazy i listwa w płaskim czole nadwozia."""
-    g, x = m.rowek, m(DOL[0][0])
-    formy = [walec(m(72), g + 1, x - 1, s * m(425), m(600), (1, 0, 0)) for s in (-1, 1)]
-    formy += [pudlo(x - 1, s * m(425) - m(55), m(435), g + 1, m(110), m(50)) for s in (-1, 1)]
-    return formy + [pudlo(x - 1, -m(300), m(585), g + 1, m(600), m.detal(22, 0.45))]
+WZOR = Wzor(
+    DLUGOSC, (529.0, 2369.0), T.KATALOG['rozstaw kół'], T.KATALOG['średnica opony'], 134.0, 172.0,
+    _polowa, (45.0, 0.0, 0.0, 36.0, 900.0), 2, T.STACJE, (), T.KABINA, T.COKOL, T.OKNA, T.SZYBY, T.LUKI, 312.0, 688.0, 60.0,
+    (170.0, 2925.0, 590.0), (850.0, 2640.0, 540.0), (300.0, 2845.0),
+    {'nadwozie': (0.86, 0.25, 0.08), 'podwozie': (0.13, 0.13, 0.14), 'felga': (0.74, 0.75, 0.77)})
 
 
-def _tyl(m):
-    """Lampy zespolone, miejsce na tablicę i szczeliny chłodzenia w pokrywie silnika."""
-    g, x = m.rowek, m(DOL[-1][0])
-    formy = [pudlo(x - g, s * m(455) - m(85), m(555), g + 1, m(170), m(120)) for s in (-1, 1)]
-    formy.append(pudlo(x - g, -m(260), m(445), g + 1, m(520), m(115)))
-    szczelina = m.detal(20, 0.45)
-    z = 600.0
-    while z < 705:
-        formy.append(pudlo(x - g, -m(300), m(z), g + 1, m(600), szczelina))
-        z += max(46.0, 1.0 / m.k)
-    return formy
+def _reflektor(b, strona):
+    """[(czarna ramka, gniazdo), (szkło, gniazdo w ramce)]."""
+    odbij = lambda zarys: [(strona * y, z) for y, z in zarys]
+    ramka, gniazdo = wstawka(b, T.STACJE[0], -1, odbij(T.RAMKA_REFLEKTORA), 20.0, 5.0, 70.0)
+    szklo, w_ramce = wstawka(b, T.STACJE[0], -1, odbij(T.SZKLO_REFLEKTORA), 28.0, 14.0, 24.0)
+    return ramka.cut(w_ramce), gniazdo, szklo
 
 
-def _szczegoly(m):
-    return [], _linie(m) + _przod(m) + _tyl(m)
+def _tylna_kratka(b, wnetrze):
+    """Poziome wloty powietrza u góry pokrywy silnika."""
+    m, s = b.m, max(b.m(11), 0.4)
+    n = max(3, min(6, int(m(105) / (s + 0.5))))
+    return [pudlo(m(2760), -m(330), m(752) + i * m(105) / n, m(300), m(660), s).cut(wnetrze) for i in range(n)]
+
+
+def _szczegoly(b):
+    m, g = b.m, b.m.rowek
+    wnetrze = dol(b, g)
+    s = max(m(9), 0.4) / b.k
+    rowki = [rowek_boczny(b, T.DRZWI, s, [wnetrze]), rowek_boczny(b, T.SZEW_MASKI, s, [wnetrze])]
+    rowki += [rowek_boczny(b, linia, s, [wnetrze]) for linia in T.KRATKA_BOCZNA]
+    # Szczelina nad reflektorami: maska zachodzi na pas przedni.
+    rowki.append(pudlo(0, -m(560), m(712) - m(4.5), m(58) + g, m(1120), s * b.k))
+    rowki += _tylna_kratka(b, wnetrze)
+    kl = plyta([V(m(x), -m(900), m(z)) for x, z in T.KLAMKA], V(0, m(1800), 0), m(10))
+    rowki.append(kl.cut(wnetrze))
+    czesci = []
+    swiatla = 'Ramki reflektorów, szkła, kierunkowskazy i tylne lampy wklej w gniazda.'
+    for strona, bok in ((-1, 'lewa'), (1, 'prawa')):
+        ramka, gniazdo, szklo = _reflektor(b, strona)
+        czesci.append((f'Ramka reflektora {bok}', 'Ramka reflektora', ramka, [gniazdo], CZARNY, (-m(350), 0, 0), swiatla))
+        czesci.append((f'Szkło reflektora {bok}', 'Szkło reflektora', szklo, [], CHROM, (-m(480), 0, 0), swiatla))
+        zarys = [(strona * y, z) for y, z in T.KIERUNEK]
+        lampa, gniazdo = wstawka(b, T.STACJE[0], -1, zarys, 8.0, 12.0, 60.0)
+        czesci.append((f'Kierunkowskaz {bok}', 'Kierunkowskaz', lampa, [gniazdo], POMARANCZ, (-m(420), 0, 0), swiatla))
+        zarys = [(strona * y, z) for y, z in T.LAMPA_TYLNA]
+        lampa, gniazdo = wstawka(b, 3004, 1, zarys, 12.0, 0.0, 110.0)
+        czesci.append((f'Lampa tylna {bok}', 'Lampa tylna', lampa, [gniazdo], CZERWONY, (m(400), 0, 0), swiatla))
+    for przod, nazwa in ((True, 'Zderzak przedni'), (False, 'Zderzak tylny')):
+        listwa, wpusty, gniazda = zderzak(b, T.ZDERZAK, T.ZDERZAK_Z, przod, 280.0)
+        bryla = listwa.cut(dol(b)).fuse(wpusty).removeSplitter()
+        czesci.append((nazwa, nazwa, bryla, gniazda, CHROM, (-m(600) if przod else m(600), 0, 0),
+                       'Zderzaki wklej wpustami w szczeliny z przodu i z tyłu nadwozia.'))
+    # Znaczek na pasie przednim zachodzi w nadwozie, żeby zrósł się z nim w jedną bryłę.
+    x = m(T.STACJE[0])
+    znaczek = pudlo(x - m.detal(8, 0.4), -m(32), m(545), m.detal(8, 0.4) + m(30), m(64), m(92))
+    return {'rowki': rowki, 'dodatki': [znaczek], 'czesci': czesci}
 
 
 def zbuduj(l, luz=0.15, os_mm=3.0):
     """Zestaw Polskiego Fiata 126p o długości l ze zderzakami."""
-    return zbuduj_auto(FIAT, l, luz, os_mm, _szczegoly)
+    return zbuduj_samochod(WZOR, l, luz, os_mm, _szczegoly, rowki_felgi=4)

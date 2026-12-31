@@ -1,138 +1,271 @@
-"""Lokomotywa elektryczna EU07 (Pafawag 4E). Wymaga FreeCAD."""
-import math
+"""Lokomotywa elektryczna EU07 (Pafawag 4E), zwana Siódemką. Wymaga FreeCAD.
 
-from ..bryly import V, plyta, pudlo, scal, walec, zaokraglij
-from .tabor import Lok, Miara, lampa, wneka, zloz
+Kształt pochodzi z tabeli eu07_wymiary.py. Pudło jest skorupą z otworami okien i żaluzji, w którą
+od spodu wchodzi czarny blok wnętrza; dach, pantografy i ślizgacze są osobnymi częściami.
+"""
+import Part
+
+from ..bryly import V, krzywa, plyta, pudlo, scal, walec, zaokraglij
+from . import eu07_wymiary as T
+from .tabor import KOLORY, Element, Lok, Miara, reflektor, wneka, zloz
 
 __all__ = ['zbuduj', 'LOK']
 
-DLUGOSC = 15915.0
-SRODEK = DLUGOSC / 2
-SZEROKOSC, WYSOKOSC = 3038.0, 4343.0
-LOK = Lok(DLUGOSC, SZEROKOSC, 1600.0, 260.0, (SRODEK - 4250.0, SRODEK + 4250.0), 3050.0, 1250.0,
-          (SRODEK - 1700.0, SRODEK + 1700.0, 1100.0, 480.0))
-
-POLSZEROKOSC = SZEROKOSC / 2
-OKAP, DACH = 3480.0, 3800.0        # górna krawędź ściany bocznej i wierzch dachu
-ZALOM = 2520.0                     # od tej wysokości ściana czołowa pochyla się do tyłu
-POCHYLENIE = 240.0                 # o tyle cofa się czoło na wysokości dachu
-KABINA = 2300.0                    # długość kabiny z drzwiami
-PANTOGRAFY = (SRODEK - 4500.0, SRODEK + 4500.0)
-KAT = math.degrees(math.atan(POCHYLENIE / (DACH - ZALOM)))
+DLUGOSC = T.DLUGOSC
+PUDLO = DLUGOSC - 2 * T.ZDERZAK
 
 
-def _pudlo(m):
-    """Pudło z łukowym dachem i czołami pochylonymi powyżej załomu."""
-    x0, x1 = m(LOK.zderzak), m(DLUGOSC - LOK.zderzak)
-    y, z0 = m(POLSZEROKOSC), m(LOK.pomost)
-    bryla = plyta([V(x0, -y, z0), V(x0, y, z0), V(x0, y, m(OKAP)), V(x0, 0.6 * y, m(DACH)), V(x0, -0.6 * y, m(DACH)),
-                   V(x0, -y, m(OKAP))], V(x1 - x0, 0, 0), [0, 0, m(300), m(900), m(900), m(300)])
-    nadmiar = m(DACH + 300)
-    for x, s in ((x0, 1), (x1, -1)):
-        klin = plyta([V(x - s, -2 * y, m(ZALOM)), V(x - s, -2 * y, nadmiar),
-                      V(x + s * m(POCHYLENIE) * (nadmiar - m(ZALOM)) / m(DACH - ZALOM), -2 * y, nadmiar)], V(0, 4 * y, 0))
-        bryla = bryla.cut(klin)
-    return zaokraglij(bryla, m(220), lambda e: _naroze(e, x0, x1, y, m(ZALOM)))
+def _polowa_obrysu():
+    """Połowa obrysu ostoi z góry w układzie lokomotywy, od czoła do czoła."""
+    przod = [(T.ZDERZAK + x, y) for x, y in T.OBRYS]
+    return tuple(przod + [(DLUGOSC - x, y) for x, y in reversed(przod)])
 
 
-def _naroze(krawedz, x0, x1, y, zalom):
-    """Pionowe krawędzie naroży pudła poniżej załomu."""
-    a, b = (v.Point for v in krawedz.Vertexes[:2]) if len(krawedz.Vertexes) == 2 else (None, None)
-    if a is None or abs(a.x - b.x) > 1e-6 or abs(a.y - b.y) > 1e-6:
-        return False
-    return abs(abs(a.y) - y) < 1e-6 and min(abs(a.x - x0), abs(a.x - x1)) < 1e-6 and max(a.z, b.z) <= zalom + 1e-6
+LOK = Lok(DLUGOSC, T.KATALOG['szerokość'], T.PODLOGA, T.PODLOGA - T.SPOD_PUDLA, T.CZOPY, T.KATALOG['baza wózka'], T.KATALOG['koło'],
+          T.SKRZYNIE[0], tarcza=(620.0, 420.0), obrys=_polowa_obrysu(), odgarniacz=T.ODGARNIACZ,
+          sprezyny=((-230.0, 270.0, 520.0), (230.0, 270.0, 520.0)))
+ZIELONY, CIEMNY, SZARY, CZARNY, CZERWONY = (0.45, 0.72, 0.24), (0.05, 0.42, 0.26), (0.45, 0.46, 0.45), (0.10, 0.11, 0.12), (0.62, 0.16, 0.12)
 
 
-def _czola(m):
-    """Szyby czołowe na pochylonej ścianie i trzy reflektory na każdym czole."""
-    formy, lampy = [], []
-    for x, sciana, s in ((m(LOK.zderzak), 'x-', 1), (m(DLUGOSC - LOK.zderzak), 'x+', -1)):
-        for strona in (-1, 1):
-            a, b = sorted((strona * m(130), strona * m(1270)))
-            formy.append(wneka(m, (sciana, x), a, b, m(ZALOM + 130), m(ZALOM + 830), s * KAT, (x, 0, m(ZALOM))))
-            lampy.append(lampa(m, x, strona * m(880), m(LOK.pomost + 420), 330, -s))
-        # Górny reflektor siedzi na pochylonej ścianie, więc jego oprawa zaczyna się głębiej.
-        z = m(DACH - 190)
-        lampy.append(lampa(m, x + s * m(POCHYLENIE) * (z - m(ZALOM)) / m(DACH - ZALOM), 0, z, 300, -s))
-    return formy, lampy
+# --- pudło ----------------------------------------------------------------------
+
+def _obrys_na(z):
+    """Połowa obrysu czoła i kabiny na wysokości z: wyżej czoło się cofa, a jego naroża zbliżają do osi."""
+    (x0, y0), (x1, y1), (x2, y2) = T.OBRYS
+    c = _lamana(T.COFNIECIE, z)
+    return (x0 + c, y0), (x1 + c, y1 - _lamana(T.ZWEZENIE, z)), (x2 + c, y2)
 
 
-def _boki(m):
-    """Drzwi i okna kabin oraz pas okien i żaluzji przedziału maszynowego."""
-    y = m(POLSZEROKOSC)
-    x0, x1 = LOK.zderzak, DLUGOSC - LOK.zderzak
+def _obrys_pudla(m, z, d):
+    """Drut obrysu pudła na wysokości z, cofnięty o grubość d."""
+    prawa = [(m(T.ZDERZAK + x) + d, m(y) - (0.8 * d if i == 0 else d)) for i, (x, y) in enumerate(_obrys_na(z))]
+    prawa += [(m(DLUGOSC) - x, y) for x, y in reversed(prawa)]
+    punkty = [V(x, y, m(z)) for x, y in prawa] + [V(x, -y, m(z)) for x, y in reversed(prawa)]
+    return Part.makePolygon(punkty + punkty[:1])
+
+
+def _lamana(tabela, x):
+    """Wartość z tabeli łamaną: czoło ma ostre załamanie pod szybami, którego nie wolno wygładzić."""
+    for (a, p), (b, q) in zip(tabela, tabela[1:]):
+        if x <= b:
+            return p + (q - p) * (max(x, a) - a) / (b - a)
+    return tabela[-1][1]
+
+
+def _bryla_pudla(m, d, dol, gora):
+    poziomy = [dol] + [z for z in (T.ZALOM,) if dol < z < gora] + [gora]
+    return scal([Part.makeLoft([_obrys_pudla(m, a, d), _obrys_pudla(m, b, d)], True, True) for a, b in zip(poziomy, poziomy[1:])])
+
+
+def _symetrycznie(zakresy):
+    """Przedziały x liczone od czoła, odbite względem środka pudła."""
+    return [(PUDLO - b, PUDLO - a) for a, b in zakresy]
+
+
+def _otwory_boczne(m):
+    """Okna i żaluzje na wylot przez obie ściany."""
+    d = m(1700)
+
+    def na_wylot(p, r):
+        return plyta([V(m(T.ZDERZAK + x), -d, m(z)) for x, z in p], V(0, 2 * d, 0), m(r))
+
+    def otwor(a, b, z0, z1, r):
+        return na_wylot([(a, z0), (b, z0), (b, z1), (a, z1)], r)
+    formy = [na_wylot(T.OKNO_KABINY, 40), na_wylot([(PUDLO - x, z) for x, z in T.OKNO_KABINY], 40)]
+    a, b, c, e = T.OKNO_DRZWI
+    formy += [otwor(*x, c, e, 90) for x in ((a, b), *_symetrycznie([(a, b)]))]
+    formy += [otwor(*x, *T.OWALE_Z, 130) for x in T.OWALE]
+    return formy + [otwor(*x, *T.KRATKI_Z, 45) for x in T.KRATKI]
+
+
+def _szyby_czolowe(m):
+    """Trzy szyby na każdym czole; formy sięgają tylko przez ścianę czołową."""
+    formy = []
+    for p in (T.SZYBA_SRODKOWA, T.SZYBA_BOCZNA, [(-y, z) for y, z in T.SZYBA_BOCZNA]):
+        zarys = [V(0, m(y), m(z)) for y, z in p]
+        for x in (0.0, DLUGOSC - T.ZDERZAK - 520.0):
+            formy.append(plyta(zarys, V(m(T.ZDERZAK + 520.0), 0, 0), m(45)).translated(V(m(x), 0, 0)))
+    return formy
+
+
+def _rowki_boczne(m):
+    """Zarysy drzwi i linie barwnego pasa."""
+    y, s = m(T.OBRYS[-1][1]), m.detal(25, 0.4)
+    a, b, z0, z1 = T.DRZWI
     formy = []
     for sciana, yy in (('y-', -y), ('y+', y)):
-        for od, s in ((x0, 1), (x1, -1)):
-            a, b = sorted((od + s * 420, od + s * 1300))
-            formy.append(wneka(m, (sciana, yy), m(a), m(b), m(ZALOM + 80), m(ZALOM + 760)))
-            a, b = sorted((od + s * 1560, od + s * 2180))
-            formy += _obrys_drzwi(m, sciana, yy, m(a), m(b))
-        formy += _pas_maszynowni(m, sciana, yy, x0 + KABINA, x1 - KABINA)
+        for p, q in ((a, b), *_symetrycznie([(a, b)])):
+            p, q = m(T.ZDERZAK + p), m(T.ZDERZAK + q)
+            formy += [wneka(m, (sciana, yy), p - s, p, m(z0), m(z1)), wneka(m, (sciana, yy), q, q + s, m(z0), m(z1)),
+                      wneka(m, (sciana, yy), p - s, q + s, m(z1), m(z1) + s)]
     return formy
 
 
-def _obrys_drzwi(m, sciana, y, a, b):
-    """Drzwi jako rowek dookoła i okno w górnej połowie."""
-    g = m.detal(30, 0.4)
-    z0, z1 = m(LOK.pomost + 60), m(OKAP - 120)
-    return [wneka(m, (sciana, y), a, a + g, z0, z1), wneka(m, (sciana, y), b - g, b, z0, z1),
-            wneka(m, (sciana, y), a, b, z1 - g, z1),
-            wneka(m, (sciana, y), a + 3 * g, b - 3 * g, m(ZALOM + 80), m(ZALOM + 700))]
+def _lampy(m, t):
+    """(cztery dolne lampy, otwory na nie). Lampa przechodzi przez skośną ścianę i chowa w niej płaski tył."""
+    srednica, y, z = T.LAMPA
+    r = m.detal(srednica, 2.0) / 2
+    dlugosc = m(30.0 + 50.0) + 0.9 * t
+    lampy, otwory = [], []
+    for x, kierunek in ((T.ZDERZAK - 30.0, -1), (DLUGOSC - T.ZDERZAK + 30.0, 1)):
+        for s in (-1, 1):
+            tyl = m(x) - kierunek * dlugosc
+            bryla = walec(r, dlugosc, tyl, s * m(y), m(z), (kierunek, 0, 0))
+            lampy.append(bryla.cut(walec(0.8 * r, 1.0, m(x) - kierunek * min(0.4, m(30)), s * m(y), m(z), (kierunek, 0, 0))))
+            otwory.append(walec(r + 0.08, dlugosc + 2 * t + 1, tyl - kierunek * 2 * t, s * m(y), m(z), (kierunek, 0, 0)))
+    return lampy, otwory
 
 
-def _pas_maszynowni(m, sciana, y, od, do):
-    """Dziewięć pól: okno co trzecie, pozostałe to żaluzje z poziomymi szczelinami."""
-    pole = (do - od) / 9
-    formy = []
-    for i in range(9):
-        a, b = m(od + i * pole + 130), m(od + (i + 1) * pole - 130)
-        if i % 3 == 1:
-            formy.append(wneka(m, (sciana, y), a, b, m(ZALOM + 80), m(ZALOM + 700)))
-            continue
-        z = ZALOM + 80
-        while z < ZALOM + 700:
-            formy.append(wneka(m, (sciana, y), a, b, m(z), m(z) + m.detal(70, 0.45)))
-            z += max(150.0, 1.0 / m.k)
-    return formy
+def _uchwyty(m):
+    """Pionowe poręcze przy drzwiach.
+
+    Drukowalna poręcz jest w małej skali grubsza od prawdziwej, więc tkwi w ścianie ponad połową:
+    inaczej model byłby zauważalnie szerszy od katalogowych 3038 mm.
+    """
+    r, y = m.detal(35, 0.7) / 2, m(T.OBRYS[-1][1])
+    xs, z0, z1 = T.UCHWYTY
+    xs = list(xs) + [PUDLO - x for x in xs]
+    return [walec(r, m(z1 - z0), m(T.ZDERZAK + x), s * (y - 0.2 * r), m(z0), (0, 0, 1)) for x in xs for s in (-1, 1)]
+
+
+def _pudlo(m, t, otwory):
+    """Skorupa pudła pocięta na trzy pierścienie, bo ciemny pas dookoła ma w oryginale inny kolor."""
+    wnetrze = _bryla_pudla(m, t, T.PODLOGA - 20, T.OKAP + 20)
+    formy = [wnetrze, *_otwory_boczne(m), *_szyby_czolowe(m), *_rowki_boczne(m), *otwory]
+    skorupa = scal([_bryla_pudla(m, 0.0, T.PODLOGA, T.OKAP).cut(formy), *_uchwyty(m)])
+    granice = (T.PODLOGA - 50, *T.PASY, T.OKAP + 50)
+    return [skorupa.common(pudlo(0, -m(1800), m(a), m(DLUGOSC), m(3600), m(b - a))) for a, b in zip(granice, granice[1:])]
+
+
+def _lamela(m, y, a, b, z0, z1):
+    """Klinowa szczelina żaluzji w ścianie y (mm modelu): skośny wierzch drukuje się bez podpór."""
+    s = 1 if y > 0 else -1
+    zarys = ((y + s, m(z0)), (y - s * m.rowek, m(z0)), (y, m(z1)), (y + s, m(z1)))
+    return plyta([V(m(a), q, z) for q, z in zarys], V(m(b - a), 0, 0))
+
+
+def _wnetrze(m, t):
+    """Czarny blok: szyby oraz żaluzje z poziomymi szczelinami widoczne przez otwory pudła."""
+    bryla = _bryla_pudla(m, t + m.luz, T.PODLOGA, T.OKAP)
+    y = m(T.OBRYS[-1][1]) - t - m.luz
+    c, e = T.KRATKI_Z
+    n = max(3, int(min((e - c) / 75, m(e - c) / 0.9)))
+    skok = (e - c) / n
+    formy = [_lamela(m, strona * y, T.ZDERZAK + a - 40, T.ZDERZAK + b + 40, c + i * skok, c + (i + 0.55) * skok)
+             for a, b in T.KRATKI for strona in (-1, 1) for i in range(n)]
+    return bryla.cut(formy)
+
+
+# --- dach i pantografy ------------------------------------------------------------
+
+def _przekroj_dachu(m, x, h):
+    """Połowa superelipsy nad okapem: wysokość h, a szerokość taka jak pudła w tym miejscu, więc brzeg dachu jest cienki."""
+    _, (x1, y1), (x2, y2) = _obrys_na(T.OKAP)
+    u = min(1.0, (x - T.ZDERZAK - x1) / (x2 - x1))
+    y0, z0, n = m(y1 + u * (y2 - y1)) + 0.02, m(T.OKAP), 16
+    punkty = []
+    for i in range(n + 1):
+        a = -1 + 2 * i / n
+        # Zagęszczenie przy okapach, gdzie łuk jest najciaśniejszy.
+        u = (1.5 * a - 0.5 * a ** 3)
+        punkty.append(V(m(x), u * y0, z0 + m(h) * (1 - abs(u) ** 2.6) ** (1 / 2.0) + 0.3))
+    luk = krzywa(punkty)
+    a, b = punkty[0], punkty[-1]
+    c, d = V(a.x, a.y, z0), V(b.x, b.y, z0)
+    return Part.Wire([luk, Part.makeLine(b, d), Part.makeLine(d, c), Part.makeLine(c, a)])
+
+
+def _bryla_dachu(m):
+    """Kopuły nad kabinami i prosty środek, przycięte obrysem pudła na wysokości okapu."""
+    x0, x1 = T.ZDERZAK, DLUGOSC - T.ZDERZAK
+    przod = Part.makeLoft([_przekroj_dachu(m, x0 + x, h) for x, h in T.KOPULA], True, False)
+    tyl = przod.mirror(V(m(DLUGOSC / 2), 0, 0), V(1, 0, 0))
+    a = T.KOPULA[-1]
+    srodek = Part.Face(_przekroj_dachu(m, x0 + a[0], a[1])).extrude(V(m(x1 - x0 - 2 * a[0]), 0, 0))
+    obrys = Part.Face(_obrys_pudla(m, T.OKAP, 0.0)).extrude(V(0, 0, m(1200)))
+    return scal([przod, srodek, tyl]).common(obrys)
 
 
 def _dach(m):
-    """Podwyższona część dachu między pantografami."""
-    a, b = PANTOGRAFY[0] + 1300, PANTOGRAFY[1] - 1300
-    return pudlo(m(a), -m(780), m(DACH) - 0.1, m(b - a), 2 * m(780), m.detal(120, 0.5) + 0.1)
+    x0 = T.ZDERZAK
+    a, b, y, z = T.GARB
+    dach = m(T.DACH)
+    dodatki = []
+    for od, do in ((x0 + a, x0 + b), (DLUGOSC - x0 - b, DLUGOSC - x0 - a)):
+        garb = pudlo(m(od), -m(y), dach - m(330), m(do - od), 2 * m(y), m(z) - dach + m(330))
+        dodatki.append(zaokraglij(garb, m(70), lambda k: min(v.Point.z for v in k.Vertexes) > m(z) - 1e-6))
+    srednica, zl = T.LAMPA_GORNA
+    dodatki += [reflektor(m, m(x), 0, m(zl), srednica, kierunek, 520) for x, kierunek in ((x0 + 190, -1), (DLUGOSC - x0 - 190, 1))]
+    y, z = T.WYWIETRZNIK
+    szczeliny = []
+    for od, do in T.WYWIETRZNIKI:
+        dodatki.append(pudlo(m(x0 + od), -m(y), dach - m(120), m(do - od), 2 * m(y), m(z) - dach + m(120)))
+        n = max(2, int(m(z - T.DACH - 60) / 0.9))
+        skok = (z - T.DACH - 60) / n
+        szczeliny += [wneka(m, (s, yy), m(x0 + od + 60), m(x0 + do - 60), m(T.DACH + 40 + i * skok), m(T.DACH + 40 + (i + 0.5) * skok))
+                      for s, yy in (('y-', -m(y)), ('y+', m(y))) for i in range(n)]
+    r = m.detal(110, 1.5) / 2
+    dx, dy, z = T.IZOLATORY
+    izolatory = [walec(r, m(z) - dach + m(250), m(x0 + x + i * dx), j * m(dy), dach - m(250), (0, 0, 1))
+                 for x in T.PANTOGRAFY for i in (-1, 1) for j in (-1, 1)]
+    return scal([_bryla_dachu(m), *dodatki, *izolatory]).cut(szczeliny)
+
+
+def _grubosc_ramy(m):
+    return m.detal(70, 0.8)
 
 
 def _pantograf(m, x):
-    """Złożony pantograf w jednym kawałku: rama, ślizgacz na skośnych podporach i kołek w dach.
-
-    Podpory pod 45° zastępują rogi ślizgacza i pozwalają drukować bez podpór.
-    """
-    # Wysokość z karty dotyczy lokomotywy z opuszczonymi pantografami, więc to one ją wyznaczają.
-    z, wys = m(DACH), m.detal(WYSOKOSC - DACH, 1.6)
-    a, y = m(750), m(400)
-    rama = plyta([V(x - a, -y, z), V(x + a, -y, z), V(x + 0.2 * a, -y, z + wys), V(x - 0.2 * a, -y, z + wys)], V(0, 2 * y, 0))
-    wysieg, grubosc = wys, m.detal(80, 0.8)
-    slizgacz = plyta([V(x - 0.2 * a, -y, z + wys - grubosc), V(x - 0.2 * a, -y - wysieg, z + wys),
-                      V(x - 0.2 * a, y + wysieg, z + wys), V(x - 0.2 * a, y, z + wys - grubosc),
-                      V(x - 0.2 * a, y, z), V(x - 0.2 * a, -y, z)], V(0.4 * a, 0, 0))
-    rogi = [plyta([V(x - 0.2 * a, s * y, z + 0.01), V(x - 0.2 * a, s * (y + wysieg), z + wys), V(x - 0.2 * a, s * y, z + wys)],
-                  V(0.4 * a, 0, 0)) for s in (-1, 1)]
-    kolek = walec(1.0, 2.0 + 0.01, x, 0, z - 2.0, (0, 0, 1))
-    return scal([rama, slizgacz, *rogi, kolek])
+    """Złożony pantograf jako płaska krata: rama na izolatorach, ramiona dolne do kolan i górne do środka."""
+    h, z = _grubosc_ramy(m), m(T.IZOLATORY[2])
+    szer = m.detal(60, 0.9)
+    dx, dy, _ = T.IZOLATORY
+    k = T.KOLANA
+    osie = [((-dx, -dy), (dx, -dy)), ((-dx, dy), (dx, dy)), ((-dx, -dy), (-dx, dy)), ((dx, -dy), (dx, dy)), ((-k, -0.75 * dy), (-k, 0.75 * dy)),
+            ((k, -0.75 * dy), (k, 0.75 * dy)), ((0, -dy), (0, dy))]
+    for s in (-1, 1):
+        osie += [((i * dx, s * dy), (i * k, 0.75 * s * dy)) for i in (-1, 1)] + [((i * k, 0.75 * s * dy), (0, 0.3 * s * dy)) for i in (-1, 1)]
+    bryly = [_belka(m, x, a, b, szer, z, h) for a, b in osie]
+    bryly += [walec(0.75 * szer, h, m(x + i * dx), j * m(dy), z, (0, 0, 1)) for i in (-1, 1) for j in (-1, 1)]
+    bryly += [walec(0.5 * szer, h, m(x + i * k), j * m(0.75 * dy), z, (0, 0, 1)) for i in (-1, 1) for j in (-1, 1)]
+    return scal(bryly)
 
 
-def nadwozie(m):
-    formy, lampy = _czola(m)
-    bryla = scal([_pudlo(m), _dach(m), *lampy]).cut(formy + _boki(m))
-    gniazda = [walec(1.0 + m.luz, 2.3, m(x), 0, m(DACH) - 2.2, (0, 0, 1)) for x in PANTOGRAFY]
-    return bryla.cut(gniazda)
+def _belka(m, x, a, b, szer, z, h):
+    p, q = V(m(x + a[0]), m(a[1]), z), V(m(x + b[0]), m(b[1]), z)
+    u = (q - p).normalize()
+    n = V(-u.y, u.x, 0) * (szer / 2)
+    return plyta([p + n, p - n, q - n, q + n], V(0, 0, h))
+
+
+def _slizgacz(m, x):
+    """Ślizgacz z opuszczonymi rogami na stopce, klejony na środku kraty; drukowany bokiem do stołu."""
+    z0, z1 = m(T.IZOLATORY[2]) + _grubosc_ramy(m), m(T.KATALOG['wysokość'])
+    g, y = min(m.detal(60, 0.8), 0.6 * (z1 - z0)), m(T.PALAK)
+    zarys = [(-y, z1 - 1.6 * g), (-0.84 * y, z1 - g), (-0.25 * y, z1 - g), (-0.2 * y, z0), (0.2 * y, z0), (0.25 * y, z1 - g), (0.84 * y, z1 - g),
+             (y, z1 - 1.6 * g), (0.86 * y, z1), (-0.86 * y, z1)]
+    d = m.detal(260, 1.6)
+    return plyta([V(m(x) - d / 2, a, b) for a, b in zarys], V(d, 0, 0))
 
 
 def zbuduj(l, luz=0.15, toczny=False, kolo_mm=0.0, os_mm=2.0):
     """Zestaw EU07 o długości l ze zderzakami."""
     m = Miara(l / DLUGOSC, luz)
-    dodatki = [(f'Pantograf {i + 1}', _pantograf(m, m(x)), (0, 0, 1.3 * m(LOK.pomost)),
-                'Wklej pantograf kołkiem w otwór w dachu, ślizgaczem w poprzek lokomotywy.')
-               for i, x in enumerate(PANTOGRAFY)]
-    return zloz(m, LOK, nadwozie(m), dodatki, toczny, kolo_mm, os_mm)
+    t, h = m.detal(60, 1.0), m(T.PODLOGA)
+    lampy, otwory = _lampy(m, t)
+    dolny, srodkowy, gorny = (q.Solids[0] if len(q.Solids) == 1 else q for q in _pudlo(m, t, otwory))
+    nasun = 'Nasuń na wnętrze od góry dolny pierścień pudła, ciemny pas i górny pierścień z oknami. Sklej je ze sobą i przyklej na wierzchu dach.'
+    elementy = [
+        Element('Wnętrze', _wnetrze(m, t), CZARNY, (0, 0, 1.2 * h), 'Postaw na ostoi czarny blok wnętrza; później złapią go wkręty wózków.',
+                na_wkret=True),
+        Element('Pudło dolne', dolny, ZIELONY, (0, 0, 2.6 * h), nasun),
+        Element('Pudło – pas', srodkowy, CIEMNY, (0, 0, 3.1 * h), nasun),
+        Element('Pudło górne', gorny, ZIELONY, (0, 0, 3.7 * h), nasun),
+        Element('Dach', _dach(m), SZARY, (0, 0, 4.8 * h), nasun)]
+    elementy += [Element(f'Lampa {i + 1}', q, KOLORY['kolo'], ((-1 if i < 2 else 1) * m(1500), 0, 0), 'Wklej lampy w otwory czół.', 'Lampa')
+                 for i, q in enumerate(lampy)]
+    opis = 'Przyklej pantografy do izolatorów na dachu, a na środku każdego ślizgacz w poprzek lokomotywy.'
+    for i, x in enumerate(T.PANTOGRAFY):
+        elementy += [Element(f'Pantograf {i + 1}', _pantograf(m, T.ZDERZAK + x), CZERWONY, (0, 0, 5.5 * h), opis, 'Pantograf'),
+                     Element(f'Ślizgacz {i + 1}', _slizgacz(m, T.ZDERZAK + x), KOLORY['kolo'], (0, 0, 6.0 * h), opis, 'Ślizgacz')]
+    return zloz(m, LOK, elementy, toczny, kolo_mm, os_mm, kolor_ostoi=(0.40, 0.41, 0.42))

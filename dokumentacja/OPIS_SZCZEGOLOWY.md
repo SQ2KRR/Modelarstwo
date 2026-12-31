@@ -1,47 +1,37 @@
-> Szczegółowy opis przeniesiony ze strony głównej 30.12.2026. Aktualną wersję i pobieranie podaje [strona projektu](../README.md).
+> Aktualną wersję i pobieranie podaje [strona projektu](../README.md).
 
-# Modelarstwo 3.1
+# Modelarstwo 5.1
 
-**Nowość 3.1:** trzy kolejne modele konkretnych polskich konstrukcji – parowóz Ol49 z tendrem, Polski Fiat 126p i motocykl WFM M06. Razem jest ich siedem.
+**Nowość 5.1:** Sokół 600 i WFM M06 poprawione na podstawie ośmiu nowych zdjęć: właściwy cylinder i pokrywa napędu Sokoła, lewa strona silnika WFM.
 
-Dodatek do FreeCAD 1.1 i nowszych. Wybierasz model, wielkość i drukarkę, a dostajesz części do wydrukowania, listę rzeczy do kupienia i instrukcję montażu z rysunkami. Działa bez internetu, rejestracji i telemetrii.
+**5.0:** wszystkie siedem modeli wiernych powstało od nowa z tabel wymiarów oryginału i porównania ze zdjęciem: SM42, EU07, Ol49, Syrena 105, Polski Fiat 126p, Sokół 600 i WFM M06. Każdy jest zestawem z osobnych zespołów.
+
+Dodatek do FreeCAD 1.1 i nowszych. Wybierasz model, wielkość i drukarkę, a dostajesz części do wydrukowania, listę rzeczy do kupienia i instrukcję montażu z rysunkami. Działa bez internetu.
 
 **Żadnego modelu jeszcze nie wydrukowano, nie oblatano ani nie postawiono na torach.** Zakres cyfrowej weryfikacji zależy od wariantu; patrz STAN_PROJEKTU.md.
 
-**Pobierz wersję 3.1:** [paczka instalacyjna](../wydania/3.1/Modelarstwo-3.1.zip) · [gotowe pliki do druku](../wydania/3.1/Modelarstwo_nowe_modele_pliki_do_druku-3.1.zip) · [opis paczek i sumy kontrolne](../wydania/3.1/README.md).
+Paczka instalacyjna to plik [Modelarstwo-5.1.zip](../wydania/Modelarstwo-5.1.zip). [Opis paczek i sumy kontrolne](../wydania/README.md).
 
-[Archiwum wcześniejszych wydań](https://github.com/SQ2KRR/Modelarstwo/releases).
+## Nowe w 5.0 – modele wierne
 
-## Nowe w 3.1
+| Model | Oryginał | Części | Skale w panelu |
+|---|---|---|---|
+| Lokomotywa SM42 | Fablok 6D, 14 240 mm | 36 w H0 | 1:160 (N), 1:120 (TT), 1:87 (H0), 1:45 (0), 1:32 (I) |
+| Lokomotywa EU07 | Pafawag 4E, 15 915 mm | 32 | jak wyżej |
+| Parowóz Ol49 | Fablok, z tendrem 25D49 20 675 mm | 49 | 1:87 (H0), 1:45 (0), 1:32 (I) |
+| Syrena 105 | FSO/FSM, 4040 mm | 20 | 1:43, 1:24, 1:18, 1:12, 1:10 |
+| Polski Fiat 126p | FSM, 3054 mm | 21 | 1:43, 1:24, 1:18, 1:12, 1:10 |
+| Motocykl Sokół 600 | PZInż. RT M211, 2188 mm na podstawce | 65 | 1:16, 1:12, 1:10, 1:8, 1:6 |
+| Motocykl WFM M06 | 2172 mm z bagażnikiem | 55 | 1:16, 1:12, 1:10, 1:8, 1:6 |
 
-| Model | Oryginał | Skale w panelu |
-|---|---|---|
-| Parowóz Ol49 | osobowy 1-3-1 z tendrem 25D49, Fablok, 20 675 mm | 1:87 (H0), 1:45 (0), 1:32 (I) |
-| Polski Fiat 126p | FSM, 3054 mm | 1:43, 1:24, 1:18, 1:12, 1:10 |
-| Motocykl WFM M06 | Warszawska Fabryka Motocykli, 2020 mm | 1:24, 1:18, 1:12, 1:10, 1:8 |
-
-- **Parowóz Ol49** ma 36 części: ostoję z cylindrami i pochyłym przodem pomostu, kocioł z budką, dymnicą, odchylnicami dymu i kominem, sześć kół wiązanych ze szprychami wyciętymi na wylot, cztery koła toczne, wiązary z korbowodami oraz tender na dwóch wózkach, połączony z parowozem dyszlem i sworzniem. Kocioł ma płaski spód na wysokości pomostu, więc drukuje się bez podpór. To **model wystawowy**: wiązary są przyklejone do kół, więc koła się nie obracają, i nie ma odmiany na tory. W skalach N i TT wózki tendra są za małe na czop z wkrętem, dlatego model zaczyna się od H0.
-- **Polski Fiat 126p** i **WFM M06** składają się tak samo jak Syrena i Sokół, bo korzystają z tych samych części wspólnych (`wierne/auto.py`, `wierne/jednoslad.py`). Następny samochód albo motocykl to już tylko jego wymiary i szczegóły.
-- Wymiary główne są ze źródeł podanych w instrukcji każdego modelu. Tam, gdzie źródeł zabrakło, wartości są przyjęte i wypisane – w Ol49 dotyczy to między innymi szerokości, położenia osi tocznych i wózków tendra.
-
-## Nowe w 3.0
-
-### Modele wierne
-
-Pierwsze cztery modele konkretnych konstrukcji. Wymiary główne pochodzą z kart oryginału, a wybierasz tylko skalę; proporcji nie da się zepsuć.
-
-| Model | Oryginał | Skale w panelu |
-|---|---|---|
-| Lokomotywa SM42 | spalinowa manewrowa 6D, Fablok, 14 240 mm | 1:160 (N), 1:120 (TT), 1:87 (H0), 1:45 (0), 1:32 (I) |
-| Lokomotywa EU07 | elektryczna 4E/303E, Pafawag i HCP, 15 915 mm | jak wyżej |
-| Syrena 105 | FSO/FSM, 4040 mm | 1:87, 1:43, 1:24, 1:18, 1:12 |
-| Motocykl Sokół 600 | PZInż. Sokół 600 RT M211, 2160 mm | 1:24, 1:18, 1:12, 1:10, 1:8 |
+- Każdy model powstaje z tabeli wymiarów oryginału w milimetrach, zdjętych ze zdjęcia lub rysunku i dociągniętych do danych z publikacji. Tabele, źródła i to, co jest przyjęte: `dokumentacja_wymiary_modeli_wiernych-5.1.md`.
+- Każdy jest zestawem: osobno silnik, zbiornik, koła i opony z TPU w motocyklach; nadwozie, czarny blok szyb, felgi, opony i lampy w samochodach; przedziały, kabina, dach, szyby, barwne pasy, poręcze i wózki w lokomotywach. Większości kolorów nie trzeba malować, bo części w innym kolorze są osobne.
+- **WFM M06** ma obły zbiornik zdjęty jeszcze raz ze zdjęcia, pedał hamulca, osobny tłumik i dokładniejsze proporcje ramy.
+- **Polski Fiat 126p** wrócił jako dwubryłowy maluch; wersja 3.1 zrobiła z niego sedana.
 
 - **Na tory.** Lokomotywy w skalach N, TT i H0 mają opcję „Na tory”: wózki dostają stożkowe łożyska na kupione zestawy kołowe z osią ostrzową według NEM 314 (H0: oś Ø2 mm, długość 24,7 mm; TT: Ø1,5 / 19,0 mm; N: Ø1,0 / 14,6 mm). Model toczy się po torach, ale **nie ma napędu** ani sprzęgów; program podaje, do ilu gramów go dociążyć. W skalach 0 i I norma nie przewiduje osi ostrzowych, więc tam model jest tylko wystawowy, z drukowanymi kołami na prętach.
-- **Wierność.** Długość, szerokość, wysokość, rozstaw i baza wózków oraz średnice kół są z literatury. Podział brył, okna, żaluzje i krzywizny nadwozia Syreny odtworzono z proporcji i opisów, **bez rysunków fabrycznych**. Każda instrukcja ma rozdział „Oryginał i skala” ze źródłami i listą uproszczeń.
-- Każdą skalę z tabeli zbudowano w FreeCAD: pojedyncze poprawne bryły, brak kolizji, szczelne siatki.
 
-### Modele latające dopasowane do Twoich części
+## Nowe w 3.0 – modele latające dopasowane do Twoich części
 
 - **Wyposażenie.** Przycisk „Serwa, odbiornik, akumulator…” otwiera wybór z katalogu (SG90, MG90S, serwo skrzydłowe 8 mm; FlySky FS-iA6B, RadioMaster ER4; pakiety 2S–3S od 1000 do 3300 mAh) albo wpisanie własnych wymiarów i masy. Jest też własny silnik: średnica, długość, rozstaw otworów, śmigło, ciąg i moc. Kieszenie serw, komora, otwory płyty silnika i wyważenie liczą się z tych liczb.
 - **Łatwość lotu.** Po zbudowaniu modelu panel, okno obliczeń i instrukcja podają ocenę „łatwy / średni / trudny” z sześciu kryteriów: masa do wielkości (obciążenie sześcienne), prędkość minimalna, zapas stateczności, ciąg, usterzenie i wznios. To osobna rzecz niż dotychczasowe normy, które mówią tylko, czy model w ogóle może polecieć.
@@ -87,7 +77,7 @@ Wybierz Samolot górnopłat → Latający RC (prototyp) → przycisk „Szkolny 
 
 ## Instalacja
 
-1. Pobierz [paczkę instalacyjną 3.1](../wydania/3.1/Modelarstwo-3.1.zip), nie automatyczne archiwum kodu źródłowego.
+1. Pobierz i rozpakuj [paczkę instalacyjną](../wydania/Modelarstwo-5.1.zip).
 2. W FreeCAD otwórz z rozpakowanego folderu plik `Instaluj.FCMacro` i uruchom go (Makro → Wykonaj makro). Poprzednia wersja trafi do kopii.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Modelarstwo**. Panel otworzy się sam po prawej stronie.
 
@@ -99,7 +89,7 @@ Zamknij FreeCAD, następnie wykonaj:
 
 ```bash
 mkdir -p ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod
-unzip -o "$(xdg-user-dir DOWNLOAD)/Modelarstwo-3.1.zip" -d ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod
+unzip -o "$(xdg-user-dir DOWNLOAD)/Modelarstwo-5.1.zip" 'Modelarstwo/*' -d ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod
 ```
 
 W innych wersjach sprawdź ścieżkę w konsoli Pythona poleceniem `App.getUserAppDataDir()`.
@@ -119,7 +109,7 @@ W innych wersjach sprawdź ścieżkę w konsoli Pythona poleceniem `App.getUserA
 |---|---|
 | Samolot górnopłat, dolnopłat, akrobacyjny, szybowiec, dwupłat, dwusilnikowy, delta | Motolotnia, wagon, holownik, motocykl, rower |
 | Samochód klasyczny, terenowy, sportowy, ciężarówka | Rakieta, satelita, ciągnik, ładowarka |
-| Wierne: lokomotywy SM42 i EU07, parowóz Ol49, Syrena 105, Polski Fiat 126p, motocykle Sokół 600 i WFM M06 | |
+| Wierne: SM42, EU07, Ol49, Syrena 105, Polski Fiat 126p, Sokół 600, WFM M06 | |
 
 Zestaw ma gniazda, osie i sprawdzoną kolejność montażu. Szkic da się wydrukować i złożyć, ale jego kształt tylko sygnalizuje kategorię. Modele ogólne nie odwzorowują żadnego typu ani producenta; modele wierne odtwarzają konkretną konstrukcję w zakresie opisanym w ich instrukcji.
 

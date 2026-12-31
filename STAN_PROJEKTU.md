@@ -1,4 +1,60 @@
-# Stan projektu 3.2
+# Stan projektu 5.1
+
+## Wersja 5.1 (30.12.2026)
+
+Punkt wyjścia: 5.0 i uwaga, że cylinder Sokoła wydaje się za mały, oraz osiem nowych zdjęć (cztery WFM, cztery Sokoła). Uwaga była słuszna: żebra cylindra miały 124 mm zamiast około 190 mm.
+
+### Zrobione i sprawdzone cyfrowo
+- Położenie aparatu wyznaczono z zarysów kół na sześciu z ośmiu zdjęć. Cylinder Sokoła zmierzono na trzech: wysokość żeber 179, 192 i 198 mm, długość 166–178 mm. Zmiana przyjętej wysokości aparatu z 0,7 na 1,6 m przesuwa wyniki o najwyżej 20 mm.
+- Model nałożono na te zdjęcia: cylinder, pokrywa napędu, zbiornik, rama i błotniki się pokrywają.
+- Każda skala obu motocykli i obu samochodów (20 zestawów) w FreeCAD 26.3, a motocykli także w 1.1.3: poprawne pojedyncze bryły, szczelne siatki, żadnych kolizji.
+- Kolejność składania obu motocykli w 1:12: żadna część nie musi przejść przez inną.
+- Zapisano pliki do druku obu motocykli. Podpór nie wymagają; tylny błotnik WFM potrzebuje obrzeża.
+- Testy z zainstalowanej paczki: pełny zestaw 192 w FreeCAD 26.3 (jeden celowo pominięty) i 97 dotyczących zmienionych miejsc w 1.1.3. Bez błędów.
+- Panel zbudował wszystkie siedem modeli w obu wersjach FreeCAD. Makro instalacyjne sprawdzono z paczki i z pobranego repozytorium.
+
+### Co pozostaje przyjęte
+- Szerokości obu motocykli: żadne ze zdjęć nie jest zrobione dokładnie z przodu ani z góry.
+- Prawa strona Sokoła nadal pochodzi z jednego zdjęcia z góry, więc wysokości wydechu i kierownicy mogą być zaniżone o kilka centymetrów oryginału.
+- Kanapa WFM jest z pierwszego zdjęcia; na nowych ma inny, pełniejszy kształt, bo to różne egzemplarze.
+- Pominięto: chlapacz przedniego błotnika Sokoła, linki, dźwignie i napisy na zbiornikach.
+- **Nic nie wydrukowano.**
+
+---
+
+# Stan projektu 5.0 (archiwum)
+
+## Wersja 5.0 (30.12.2026)
+
+Punkt wyjścia: 4.0 i uwaga, że zbiornik WFM jest za ostry, a pozostałe modele wierne trzeba dopracować. Wszystkie siedem modeli powstało od nowa z tabel wymiarów oryginału. Uwaga o zbiorniku była słuszna: w 4.0 jego przekroje kończyły się ścięte.
+
+### Zrobione i sprawdzone cyfrowo
+- Obrys każdego modelu nałożono na zdjęcie albo rysunek oryginału w tej samej perspektywie (WFM: zdjęcie od autora dodatku; pozostałe: Wikimedia Commons). Sylwetki się pokrywają; różnice opisano niżej.
+- Każda skala z karty każdego z siedmiu modeli (33 zestawy) ma w FreeCAD 26.3 poprawne pojedyncze bryły, szczelne siatki także po ułożeniu do druku i żadnych kolizji. SM42 i EU07 sprawdzono też w odmianie na tory (1:160, 1:120, 1:87).
+- Kolejność składania sprawdzono ruchem części po torze montażu w skali domyślnej: żadna nie musi przejść przez inną.
+- Zapisano pliki do druku wszystkich siedmiu modeli. Podpór wymagają tylko podwozie i nadwozie obu samochodów.
+- Pełny zestaw testów (185) uruchomiono z zainstalowanej paczki w FreeCAD 1.1.3 i 26.3. Wykrył, że EU07 był przez poręcze o 2,4% za szeroki, a dwa testy źle porównywały albo nazywały części. Wszystko poprawiono. Po poprawkach powtórzono z nowej paczki 89 testów dotyczących zmienionych miejsc: wszystkie przeszły w obu wersjach, jeden długi test modeli latających jest pominięty celowo.
+- Panel zbudował wszystkie siedem modeli z zainstalowanej paczki w obu wersjach FreeCAD, a SM42 także w odmianie na tory.
+- Obejrzano całą instrukcję Sokoła oraz rzuty SM42 i szybowca. Poprawiono rysunek złożeniowy, w którym widok z boku był do góry kołami. Instrukcji pozostałych modeli nie przejrzano strona po stronie.
+
+### Dokładność i to, co przyjęte
+- Wymiary główne są z publikacji, reszta ze zdjęć. Punkty wzorcowe WFM zgadzają się średnio do 8 mm oryginału, Sokoła do około 7 mm, wysokości EU07 do około 5 cm.
+- Prawie wszystkie zdjęcia pokazują jedną stronę. Szerokości, druga strona i widok z góry są oszacowane ze zdjęć skośnych albo przyjęte.
+- EU07: rozstaw czopów skrętu 8500 mm i jednakowe oba boki są przyjęte; w rzeczywistości boki się różnią. SM42: wysokość pomostu 1400 mm jest przyjęta. Ol49: tył tendra, zasobnik na węgiel i szerokości są przyjęte.
+- Uproszczenia każdego modelu są w jego karcie i w instrukcji.
+
+### Czego nie sprawdzono
+- **Nic nie wydrukowano.** Nie wiadomo, czy szprychy 0,6 mm i poręcze 0,8 mm odchodzą czysto od stołu, czy opona z TPU trzyma się na feldze, czy pierścienie pudła EU07 schodzą się bez szpary ani jak wchodzą czarne bloki szyb.
+- Jazdy po torach nie sprawdzono: ani łuków, ani wysokości zderzaków, ani prawdziwych zestawów kołowych.
+- Windows, Linux Mint i Flatpak: nie sprawdzono, próby były na Linuksie w środowisku testowym.
+
+### Czego nie zrobiono
+- Napęd lokomotyw, sprzęgi, Ol49 na tory oraz w N i TT.
+- Napisy, numery i kalkomanie.
+
+---
+
+# Stan projektu 3.1 (archiwum)
 
 ## Wersja 3.1 (30.12.2026)
 

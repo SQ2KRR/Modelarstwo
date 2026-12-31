@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo 3.2
+# Modelarstwo 5.1
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,21 +11,21 @@ Wybierasz model, wielkość i drukarkę, a dostajesz części do wydrukowania, l
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 3.2 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 5.1 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 3.2](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-3.2.zip)
+### [⬇ Pobierz wersję 5.1](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.1.zip)
 
 <table>
 <tr>
 <td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/parowoz_ol49.png" alt="Parowóz Ol49"><br><sub>Parowóz Ol49</sub></td>
-<td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/syrena_105.png" alt="Syrena 105"><br><sub>Syrena 105</sub></td>
+<td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/motocykl_sokol_600.png" alt="Sokół 600"><br><sub>Sokół 600</sub></td>
 <td width="33%" align="center"><img src="modelarstwo/zasoby/podglad/samolot_gornoplat_lot.png" alt="Górnopłat RC, prototyp"><br><sub>Górnopłat RC, prototyp</sub></td>
 </tr>
 </table>
 
 ## Możliwości
 
-- Siedem modeli konkretnych konstrukcji: SM42, EU07, Ol49, Syrena 105, Polski Fiat 126p, Sokół 600 i WFM M06
+- Siedem zestawów do sklejania według wymiarów oryginału: SM42, EU07, Ol49, Syrena 105, Polski Fiat 126p, Sokół 600 i WFM M06
 - Modele ogólne: siedem samolotów i cztery samochody, a do tego szkice w trybie zaawansowanym
 - Prototypy latające RC z doborem napędu, wyważeniem i oceną trudności lotu
 - Podział na części dopasowany do stołu drukarki oraz próbnik luzu
@@ -53,10 +53,12 @@ Wybierasz model, wielkość i drukarkę, a dostajesz części do wydrukowania, l
 - **Żadnego modelu jeszcze nie wydrukowano, nie oblatano ani nie postawiono na torach.**
 - Modele latające policzono metodami wstępnego projektu. Nie zbadano drgań skrzydeł ani wytrzymałości skorupy.
 - Lokomotywy nie mają napędu, a Ol49 jest tylko modelem wystawowym.
+- Kształty zestawów zdjęto ze zdjęć i rysunków. Część szerokości i niewidocznych stron jest przyjęta; mówi o tym opis każdego modelu.
 
 ## Dokumentacja
 
-- [Paczki i sumy kontrolne](wydania/3.1/README.md)
+- [Paczki, pliki do druku i sumy kontrolne](wydania/README.md)
+- [Wymiary oryginałów i ich źródła](dokumentacja/dokumentacja_wymiary_modeli_wiernych-5.1.md)
 - [Co sprawdzono](STAN_PROJEKTU.md)
 - [Architektura kodu](ARCHITEKTURA.md)
 - [Historia zmian](CHANGELOG.md)

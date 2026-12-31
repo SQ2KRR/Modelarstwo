@@ -1,6 +1,6 @@
 import unittest
 
-from modelarstwo.raport import masa_czesci, szacuj_czas_druku, szacuj_mase
+from modelarstwo.raport import DRUK, masa_czesci, szacuj_czas_druku, szacuj_mase
 
 
 class TestRaport(unittest.TestCase):
@@ -26,6 +26,12 @@ class TestRaport(unittest.TestCase):
         skrzydlo = (1.4e6, 1.7e5)       # połowa skrzydła o rozpiętości metra
         self.assertLess(masa_czesci(*skrzydlo, 'lekki'), 0.25 * masa_czesci(*skrzydlo, 'zwykly'))
         self.assertAlmostEqual(masa_czesci(*skrzydlo, 'lekki'), 84, delta=5)
+
+    def test_wskazowka_druku_nie_powtarza_sie(self):
+        """O podporach decyduje ułożenie części, więc opis materiału nie może o nich mówić."""
+        for klucz, druk in DRUK.items():
+            with self.subTest(druk=klucz):
+                self.assertNotIn('bez podpór', druk.opis)
 
     def test_bledy(self):
         for argumenty in ((0, 10), (10, 0), (10, 10, 'drewno'), (10, 10, 'PLA', 2)):

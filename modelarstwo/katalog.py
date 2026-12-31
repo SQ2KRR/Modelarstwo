@@ -47,6 +47,7 @@ OPRACOWANE = (
     'Samolot górnopłat', 'Samolot dolnopłat', 'Samolot akrobacyjny', 'Szybowiec',
     'Dwupłat', 'Samolot dwusilnikowy', 'Delta',
     'Samochód klasyczny', 'Samochód terenowy', 'Samochód sportowy', 'Ciężarówka',
+    # Każdy model wierny powstał z tabeli wymiarów oryginału i był porównany ze zdjęciem.
     *WIERNE,
 )
 

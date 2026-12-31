@@ -12,7 +12,7 @@ Cel: gotowe, modyfikowalne modele do druku, nie encyklopedia ani same kalkulator
 | 5b. Wyposażenie RC z katalogu i własne, ocena łatwości lotu, dobór wielkości (3.0) | zrobione cyfrowo; progi łatwości i masy wzorcowe czekają na porównanie z prawdziwym modelem |
 | 6. Samochód wzorcowy wystawowy | zrobione cyfrowo; zwrotnice, silnik i przekładnia przed nami |
 | 7. Instrukcje i próbnik tolerancji | zrobione |
-| 7a. Katalog konstrukcji rzeczywistych (3.0–3.1): SM42, EU07, Ol49, Syrena 105, Fiat 126p, Sokół 600, WFM M06 | zrobione cyfrowo z wymiarów głównych; rysunki fabryczne, wagony i kolejne typy przed nami |
+| 7a. Modele wierne metodą tabeli wymiarów i zdjęcia: WFM M06 (4.0); SM42, EU07, Ol49, Syrena 105, Polski Fiat 126p, Sokół 600 (5.0; motocykle poprawione w 5.1) | zrobione cyfrowo i porównane ze zdjęciami; druk próbny przed kolejnymi modelami |
 | 7b. Modele kolejowe na tory (3.0) | toczne na zestawach NEM 314; napęd, sprzęgi i próba na torze przed nami |
 | 8. Próby wydruku, Windows, wydanie stabilne | przed nami |
 

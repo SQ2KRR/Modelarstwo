@@ -1,11 +1,17 @@
 """Instalacja dodatku Modelarstwo z rozpakowanego archiwum.
 
-Kopiuje folder Modelarstwo leżący obok tego pliku do katalogu Mod.
+Kopiuje dodatek do katalogu Mod. Działa z paczki, gdzie folder Modelarstwo leży obok tego pliku,
+i z pobranego repozytorium, gdzie ten plik leży w środku dodatku.
 Poprzednią wersję odkłada poza Mod, bo FreeCAD wczytałby obie naraz.
 """
 from datetime import datetime
 from pathlib import Path
 import shutil
+
+
+def znajdz_dodatek(katalog):
+    """Folder dodatku: ten, w którym leży makro, albo Modelarstwo obok niego."""
+    return katalog if (katalog / 'InitGui.py').is_file() else katalog / 'Modelarstwo'
 
 
 def zainstaluj(zrodlo, dane):
@@ -16,7 +22,7 @@ def zainstaluj(zrodlo, dane):
     nowy = dane / 'Mod' / 'Modelarstwo.nowy'
     shutil.rmtree(nowy, ignore_errors=True)
     # Najpierw pełna kopia obok, potem zamiana: przerwana instalacja nie psuje działającej wersji.
-    shutil.copytree(zrodlo, nowy, ignore=shutil.ignore_patterns('__pycache__'))
+    shutil.copytree(zrodlo, nowy, ignore=shutil.ignore_patterns('__pycache__', '.git', 'wydania', 'grafiki'))
     kopia = None
     if cel.exists():
         kopia = dane / 'Modelarstwo_kopie' / datetime.now().strftime('%Y-%m-%d_%H%M%S')
@@ -30,7 +36,7 @@ def uruchom():
     import FreeCAD as App
     from PySide import QtWidgets
     try:
-        kopia = zainstaluj(Path(__file__).resolve().parent / 'Modelarstwo', Path(App.getUserAppDataDir()))
+        kopia = zainstaluj(znajdz_dodatek(Path(__file__).resolve().parent), Path(App.getUserAppDataDir()))
     except Exception as e:
         QtWidgets.QMessageBox.critical(None, 'Modelarstwo', f'Nie zainstalowano. {e}')
         return
