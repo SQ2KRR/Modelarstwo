@@ -1,4 +1,21 @@
-# Stan projektu 5.4
+# Stan projektu 6.0
+
+## Wersja 6.0 (1.01.2027)
+
+Modele, wymiary i schemat danych są takie same jak w 5.4. Zmienił się panel i doszła dokumentacja modelu.
+
+### Co doszło
+- `modelarstwo/panel_wspolny.py` i `modelarstwo/dokumentacja_wspolna.py` to kopie wspólnych modułów z `SQ2KRR/standard`; nie poprawia się ich ręcznie.
+- `modelarstwo/dokumentacja_modelu.py` składa dokument ze zbudowanego zestawu: jedna pozycja na rodzaj części, części kupne osobno, widok rozstrzelony z rozsunięcia, którego używa przycisk **Rozłóż na części**, przekrój wzdłuż modelu.
+- Dotychczasowa instrukcja krok po kroku w HTML zostaje i otwiera się przyciskiem z okna dokumentacji.
+
+### Sprawdzone cyfrowo
+- FreeCAD 26.3 pod Linuksem: testy dokumentacji i panelu w oknie na wirtualnym ekranie oraz testy bez FreeCAD (języki, spójność). Dokument zbudowano dla górnopłata w trybie prostym.
+- Dwa testy spójności, które nie przechodziły w 5.4 (martwy klucz podpowiedzi i tytuł strony projektu), są poprawione.
+
+### Czego nie sprawdzono
+- Pełnego zestawu testów brył po tej zmianie: kod brył nie był ruszany, więc powtórzono tylko testy panelu, dokumentacji, języków i spójności.
+- FreeCAD 1.1.3, Windows, Flatpak. Niczego nie wydrukowano.
 
 ## Wersja 5.2 (31.12.2026)
 

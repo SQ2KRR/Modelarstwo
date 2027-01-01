@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo (Scale Models) 5.4
+# Modelarstwo (Scale Models) 6.0
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 5.4 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 6.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 5.4](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.4.zip)
+### [⬇ Download version 6.0](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-6.0.zip)
 
 <table>
 <tr>
@@ -30,6 +30,7 @@ Choose a model, size and printer to get printable parts, a shopping list and ill
 - Flying RC prototypes with motor selection, balancing and a flight difficulty rating
 - Parts split to fit your print bed, and a clearance test piece
 - Dimensions can change without losing your own modifications
+- Simple and advanced mode, a description of every setting, and model documentation: an assembly drawing with numbered parts, an exploded view and a section, saved as PDF or HTML
 
 ## Installation
 

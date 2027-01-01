@@ -10,7 +10,6 @@ PODPOWIEDZI = {
     # nagłówek
     'tryb_prosty': T('Pokazuje tylko wybór modelu, wielkość i drukarkę. Resztę program dobiera sam.'),
     'tryb_zaawansowany': T('Pokazuje wszystkie ustawienia i narzędzia do własnych konstrukcji. Nic z trybu prostego nie znika.'),
-    'dymki': T('Włącza i wyłącza te podpowiedzi.'),
     # model
     'kategoria': T('Zawęża listę modeli do jednej kategorii.'),
     'model': T('Model do zbudowania. Szkice są tylko w trybie zaawansowanym: dają się złożyć, ale kształt nie jest jeszcze opracowany.'),
@@ -66,7 +65,9 @@ PODPOWIEDZI = {
     'material_mocowan': T('Materiał mocowań, dźwigni i płyty silnika; PETG jest ustawieniem domyślnym.'),
     'podwozie_rc': T('Dodaje próbne podwozie z drutu stalowego, dwoma kołami i płozą ogona. Wymaga próby obciążeniowej.'),
     'gramatura': T('Masa metra kwadratowego poszycia; program uwzględnia obie strony i zakład.'),
-    'dokumentacja': T('Zapisuje instrukcję HTML z przekrojami, listą części i montażem bez eksportowania plików do druku.'),
+    'dokumentacja': T('Otwiera dokumentację zbudowanego modelu: rysunek złożeniowy z numerami części, widok rozstrzelony, wnętrze w przekroju, '
+                      'wykaz części, montaż krok po kroku i listę zakupów. Zapiszesz ją do HTML albo PDF bez eksportowania plików do druku.'),
+    'instrukcja_krok_po_kroku': T('Zapisuje instrukcję HTML z osobnym rysunkiem każdego kroku montażu, rzutami i przekrojami modelu.'),
     'dlugosc_prosta': T('Długość gotowego modelu. Pozostałe wymiary zmieniają się proporcjonalnie.'),
     'suwak_dlugosci': T('Szybka zmiana długości modelu z zachowaniem proporcji.'),
     'szczegoly': T('Dodaje okna, światła, linie sterów i lotek. Wyłącz przy bardzo małych modelach albo gdy zależy Ci na czasie druku.'),

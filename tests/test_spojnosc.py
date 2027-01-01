@@ -20,7 +20,8 @@ class TestWersja(unittest.TestCase):
         manifest = ET.parse(KATALOG / 'package.xml').getroot()
         # Menedżer dodatków FreeCAD wymaga trzech liczb; to jedyne miejsce z dopisanym zerem.
         self.assertEqual(manifest.find('{*}version').text, w + '.0')
-        self.assertIn(f'# Modelarstwo {w}', (KATALOG / 'README.md').read_text(encoding='utf-8'))
+        # Stronę główną tworzy SQ2KRR/standard/zbuduj.py: po nazwie stoi jej angielski odpowiednik, potem numer.
+        self.assertRegex((KATALOG / 'README.md').read_text(encoding='utf-8'), rf'(?m)^# Modelarstwo( \([^)\n]+\))? {re.escape(w)}$')
         self.assertIn(f'## {w}', (KATALOG / 'CHANGELOG.md').read_text(encoding='utf-8'))
         self.assertIn(f'# Stan projektu {w}', (KATALOG / 'STAN_PROJEKTU.md').read_text(encoding='utf-8'))
 

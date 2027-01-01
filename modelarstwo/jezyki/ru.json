@@ -1283,5 +1283,17 @@
  "Źródła wymiarów: ": "Источники размеров: ",
  "Źródło": "Источник",
  "Żebra i papier (próby)": "Нервюры и бумага (пробное)",
- "Modele do druku 3D · {0}": "Модели для 3D-печати · {0}"
+ "Modele do druku 3D · {0}": "Модели для 3D-печати · {0}",
+ "Wielkość i wygląd": "Размер и вид",
+ "Montaż": "Сборка",
+ "Pliki": "Файлы",
+ "Dokumentacja…": "Документация…",
+ "Instrukcja krok po kroku (HTML)…": "Пошаговая инструкция (HTML)…",
+ "Otwiera dokumentację zbudowanego modelu: rysunek złożeniowy z numerami części, widok rozstrzelony, wnętrze w przekroju, wykaz części, montaż krok po kroku i listę zakupów. Zapiszesz ją do HTML albo PDF bez eksportowania plików do druku.": "Открывает документацию построенной модели: сборочный чертёж с номерами деталей, разнесённый вид, разрез, список деталей, сборку по шагам и список покупок. Её можно сохранить в HTML или PDF без экспорта файлов печати.",
+ "Zapisuje instrukcję HTML z osobnym rysunkiem każdego kroku montażu, rzutami i przekrojami modelu.": "Сохраняет HTML-инструкцию с отдельным рисунком каждого шага сборки, видами и разрезами модели.",
+ "Długość × szerokość × wysokość": "Длина × ширина × высота",
+ "Wydrukuj najpierw plik 00_probnik_luzu. {0}": "Сначала напечатайте файл 00_probnik_luzu. {0}",
+ "Modelarstwo {0} · wersja projektu {1}": "Modelarstwo {0} · версия проекта {1}",
+ "Do kupienia i docięcia": "Купить и отрезать",
+ "Model latający: ustawienia druku każdej grupy części, ocenę łatwości pilotażu i listę kontrolną przed lotem zawiera „Instrukcja krok po kroku (HTML)…”.": "Летающая модель: настройки печати каждой группы деталей, оценка простоты пилотирования и контрольный список перед полётом находятся в «Пошаговая инструкция (HTML)…»."
 }

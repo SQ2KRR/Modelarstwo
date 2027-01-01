@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo (Scale Models) 5.4
+# Modelarstwo (Scale Models) 6.0
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wybierasz model, wielkość i drukarkę, a dostajesz części do wydrukowania, l
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 5.4 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 6.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 5.4](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.4.zip)
+### [⬇ Pobierz wersję 6.0](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-6.0.zip)
 
 <table>
 <tr>
@@ -30,6 +30,7 @@ Wybierasz model, wielkość i drukarkę, a dostajesz części do wydrukowania, l
 - Prototypy latające RC z doborem napędu, wyważeniem i oceną trudności lotu
 - Podział na części dopasowany do stołu drukarki oraz próbnik luzu
 - Zmiana wymiarów bez utraty własnych przeróbek
+- Tryb prosty i zaawansowany, opis każdego ustawienia oraz dokumentacja modelu: rysunek złożeniowy z numerami części, widok rozstrzelony i przekrój, do PDF albo HTML
 
 ## Instalacja
 

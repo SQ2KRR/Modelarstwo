@@ -22,7 +22,9 @@ from ..raport import MATERIALY_LEKKIE, MATERIALY_MOCOWAN
 from ..uklad_szkolny import WYMIARY_SZKOLNE, WYMIARY_SZKOLNE_DLUGI_PLAT
 from . import styl
 from .kontrolki import Liczba as _Liczba, Lista as _Lista, opisz as _opisz, pole_wyboru as _pole_wyboru, przycisk as _przycisk
+from .podpowiedzi import PODPOWIEDZI
 from ..jezyk import T, Tn
+from ..panel_wspolny import OpisOpcji, PrzelacznikTrybu, dodaj_rysunki, naglowek_kroku, ponumeruj
 from ..wyglad import Naglowek, pokaz_dok, ubierz
 
 __all__ = ['Panel', 'pokaz', 'ukryj']
@@ -51,6 +53,7 @@ class Panel(QtWidgets.QDockWidget):
         self._synchronizuje = False
         self._proste = []            # wiersze tylko trybu prostego
         self._zaawansowane = []      # wiersze tylko trybu zaawansowanego
+        self._kroki = []             # nagłówki sekcji; tryb prosty numeruje te, które widać
         self._wyposazenie = {f.name: f.default for f in fields(Projekt) if f.name in POLA_WYPOSAZENIA}
         self._buduj()
         self._podlacz()
@@ -88,11 +91,12 @@ class Panel(QtWidgets.QDockWidget):
         self._stopka(uklad)
 
     def _tryby(self):
-        self.prosty = _przycisk('tryb_prosty', T('Prosty'), lambda: self.ustaw_tryb(False), True)
-        self.zaawansowany = _przycisk('tryb_zaawansowany', T('Zaawansowany'), lambda: self.ustaw_tryb(True), True)
+        """Przełącznik wspólny dla dodatków SQ2KRR; opisy przycisków zostają własne, bo mówią o modelach."""
+        self.tryb = PrzelacznikTrybu()
+        self.prosty, self.zaawansowany = _opisz(self.tryb.prosty, 'tryb_prosty'), _opisz(self.tryb.zaawansowany, 'tryb_zaawansowany')
+        self.tryb.toggled.connect(self.ustaw_tryb)
         tryby = QtWidgets.QHBoxLayout()
-        for w in (self.prosty, self.zaawansowany):
-            tryby.addWidget(w, 1)
+        tryby.addWidget(self.tryb)
         return tryby
 
     def _wiersz(self, etykieta, kontrolka, tryb=None):
@@ -115,12 +119,13 @@ class Panel(QtWidgets.QDockWidget):
             (self._zaawansowane if tryb else self._proste).append(w)
 
     def _tytul_sekcji(self, tekst, tryb=None):
-        t = QtWidgets.QLabel(tekst)
-        t.setProperty('rola', 'sekcja')
+        """Nagłówek kroku taki sam jak w pozostałych dodatkach; numer dostaje w trybie prostym."""
+        t = naglowek_kroku(tekst)
+        self._kroki.append(t)
         self._dolacz(t, tryb)
 
     def _sekcja_modelu(self):
-        self._tytul_sekcji(T('1. Model'))
+        self._tytul_sekcji(T('Model'))
         self.kategoria = _Lista('kategoria', [])
         self._wiersz(T('Kategoria'), self.kategoria)
         self.model = _Lista('model', [])
@@ -145,7 +150,7 @@ class Panel(QtWidgets.QDockWidget):
         self.wiersze.addWidget(self.opis)
 
     def _sekcja_wielkosci(self):
-        self._tytul_sekcji(T('2. Wielkość i wygląd'))
+        self._tytul_sekcji(T('Wielkość i wygląd'))
         self.dlugosc_prosta = _Liczba('dlugosc_prosta', 60, 1500, 220, krok=10)
         self._wiersz(T('Długość modelu'), self.dlugosc_prosta, False)
         self.suwak = _opisz(QtWidgets.QSlider(QtCore.Qt.Horizontal), 'suwak_dlugosci')
@@ -195,7 +200,7 @@ class Panel(QtWidgets.QDockWidget):
         self.wiersz_gramatury = self._wiersz(T('Poszycie'), self.gramatura)
 
     def _sekcja_drukarki(self):
-        self._tytul_sekcji(T('3. Drukarka'))
+        self._tytul_sekcji(T('Drukarka'))
         self.drukarka = _Lista('drukarka', list(katalog.DRUKARKI))
         self._wiersz(T('Drukarka'), self.drukarka)
         self.pole = [_Liczba(f'pole_{o}', 30, 1500, 180, miejsca=0) for o in 'xyz']
@@ -205,7 +210,7 @@ class Panel(QtWidgets.QDockWidget):
         self._wiersz(T('Margines'), self.margines, True)
 
     def _sekcja_montazu(self):
-        self._tytul_sekcji(T('4. Montaż'), True)
+        self._tytul_sekcji(T('Montaż'), True)
         self.os = _Liczba('os', 0.5, 20, 3, krok=0.5)
         self._wiersz(T('Średnica pręta'), self.os, True)
         self.luz = _Liczba('luz', 0, 1, katalog.LUZ_PROMIENIOWY_DOMYSLNY, miejsca=2, krok=0.05)
@@ -217,7 +222,7 @@ class Panel(QtWidgets.QDockWidget):
             self._wiersz('', w, True)
 
     def _sekcja_plikow(self):
-        self._tytul_sekcji(T('5. Pliki'), True)
+        self._tytul_sekcji(T('Pliki'), True)
         self.format = _Lista('format', [f.upper() for f in FORMATY])
         self._wiersz(T('Format'), self.format, True)
         self.wersja_projektu = _Liczba('wersja_projektu', 0.1, 99.9, 1.0, '', 1, 0.1)
@@ -245,19 +250,20 @@ class Panel(QtWidgets.QDockWidget):
         self.stan.setObjectName('stan')
         self.stan.setWordWrap(True)
         self.stan.setTextInteractionFlags(QtCore.Qt.TextSelectableByMouse)
+        uklad.addWidget(OpisOpcji(self.widget()))
         uklad.addWidget(self.stan)
         self.zbuduj = _przycisk('zbuduj', T('Zbuduj model'), self.zbuduj_nowy)
         self.zmien = _przycisk('zmien', T('Zmień otwarty model'), self.zmien_otwarty)
         self.rozloz = _przycisk('rozloz', T('Rozłóż na części'), self.przelacz_rozlozenie, True)
         self.zapisz = _przycisk('zapisz', T('Zapisz pliki do druku…'), self.zapisz_pliki)
+        self.dokumentacja = _przycisk('dokumentacja', T('Dokumentacja…'), self.pokaz_dokumentacje)
+        # Jak w pozostałych dodatkach: główny przycisk pierwszy, na całą szerokość, spokojne w rzędach pod nim.
         uklad.addWidget(self.zbuduj)
-        para = QtWidgets.QHBoxLayout()
-        para.addWidget(self.zmien)
-        para.addWidget(self.rozloz)
-        uklad.addLayout(para)
-        uklad.addWidget(self.zapisz)
-        self.dokumentacja = _przycisk('dokumentacja', T('Dokumentacja montażu…'), self.zapisz_dokumentacje)
-        uklad.addWidget(self.dokumentacja)
+        for rzad in ((self.zmien, self.rozloz), (self.zapisz, self.dokumentacja)):
+            para = QtWidgets.QHBoxLayout()
+            for przycisk in rzad:
+                para.addWidget(przycisk)
+            uklad.addLayout(para)
 
     # --- reakcje na zmiany --------------------------------------------------
 
@@ -295,12 +301,12 @@ class Panel(QtWidgets.QDockWidget):
         p.SetString('Drukarka', self.drukarka.currentText())
 
     def ustaw_tryb(self, zaawansowany):
-        self.prosty.setChecked(not zaawansowany)
-        self.zaawansowany.setChecked(zaawansowany)
+        self.tryb.setChecked(zaawansowany)
         for w in self._zaawansowane:
             w.setVisible(zaawansowany)
         for w in self._proste:
             w.setVisible(not zaawansowany)
+        ponumeruj(self._kroki, not zaawansowany)
         _pamiec().SetBool('Zaawansowany', zaawansowany)
         self._wypelnij_kategorie()
         self._wypelnij_modele()
@@ -328,6 +334,7 @@ class Panel(QtWidgets.QDockWidget):
         self.model.blockSignals(True)
         self.model.clear()
         self.model.addItems(nazwy)
+        dodaj_rysunki(self.model, {n: plik for n in nazwy if (plik := PODGLAD / f'{nazwa_pliku(n)}.png').exists()})
         if wybrany in nazwy:
             self.model.setCurrentText(wybrany)
         self.model.blockSignals(False)
@@ -714,6 +721,17 @@ class Panel(QtWidgets.QDockWidget):
             self.pokaz_stan(T('Wczytano ustawienia otwartego modelu.'), 'ok')
 
     # --- pliki --------------------------------------------------------------
+
+    def pokaz_dokumentacje(self):
+        """Okno wspólne dla dodatków: widoki z modelu, części, montaż i zakupy. Instrukcja z rysunkiem każdego kroku zostaje obok."""
+        self._wykonaj(self._pokaz_dokumentacje)
+
+    def _pokaz_dokumentacje(self):
+        from .. import dokumentacja_wspolna
+        from ..dokumentacja_modelu import dokument_modelu
+        projekt, zestaw = dokument.odczytaj(App.ActiveDocument)
+        krok_po_kroku = (T('Instrukcja krok po kroku (HTML)…'), PODPOWIEDZI['instrukcja_krok_po_kroku'], self.zapisz_dokumentacje)
+        dokumentacja_wspolna.pokaz(dokument_modelu(projekt, zestaw, opis_probnika(projekt.os_mm)), self, (krok_po_kroku,))
 
     def zapisz_dokumentacje(self):
         plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, T('Zapisz instrukcję montażu'),

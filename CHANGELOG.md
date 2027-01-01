@@ -1,5 +1,16 @@
 # Zmiany
 
+## 6.0 — 1.01.2027
+
+Numer 6.0, bo dochodzi dokumentacja modelu i wspólny układ panelu. Modele są takie same jak w 5.4.
+
+- **Dokumentacja…** Nowy przycisk opisuje zbudowany model: rysunek złożeniowy z numerami części, lista części drukowanych i kupnych, widok rozstrzelony, przekrój wzdłuż modelu, ustawienia i uwagi przed drukiem. Zapiszesz ją w PDF albo w jednym pliku HTML. Dotychczasowa instrukcja krok po kroku otwiera się z tego samego okna.
+- **Lista modeli z rysunkami.** Przy modelu jest jego podgląd.
+- **Przełącznik Prosty | Zaawansowany**, ponumerowane kroki (Model, Wielkość i wygląd, Drukarka, Montaż, Pliki) i pasek **Co robi to ustawienie?** wyglądają i działają tak samo jak w pozostałych dodatkach.
+- **Zbuduj model** stoi pierwszy i ma całą szerokość panelu, pozostałe przyciski są pod nim.
+- Poprawiono dwa testy spójności, które nie przechodziły w 5.4: martwy klucz podpowiedzi i sprawdzanie tytułu strony projektu.
+- Sprawdzono w FreeCAD 26.3 pod Linuksem, w oknie na wirtualnym ekranie. Nie sprawdzono w Windows, we Flatpaku ani w starszych wersjach FreeCAD. Niczego nie wydrukowano.
+
 ## 5.4 — 31.12.2026
 
 - Po angielsku i rosyjsku obok polskiej nazwy jest dopisek, co dodatek robi: **Modelarstwo (Scale Models)**. Widać go na liście środowisk, w menu i na stronie projektu. Po polsku nazwa jest bez zmian.

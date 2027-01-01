@@ -1283,5 +1283,17 @@
  "Źródła wymiarów: ": "Sources of the dimensions: ",
  "Źródło": "Source",
  "Żebra i papier (próby)": "Ribs and paper (trials)",
- "Modele do druku 3D · {0}": "Models for 3D printing · {0}"
+ "Modele do druku 3D · {0}": "Models for 3D printing · {0}",
+ "Wielkość i wygląd": "Size and look",
+ "Montaż": "Assembly",
+ "Pliki": "Files",
+ "Dokumentacja…": "Documentation…",
+ "Instrukcja krok po kroku (HTML)…": "Step-by-step guide (HTML)…",
+ "Otwiera dokumentację zbudowanego modelu: rysunek złożeniowy z numerami części, widok rozstrzelony, wnętrze w przekroju, wykaz części, montaż krok po kroku i listę zakupów. Zapiszesz ją do HTML albo PDF bez eksportowania plików do druku.": "Opens the documentation of the built model: an assembly drawing with part numbers, an exploded view, the inside in section, the parts list, assembly step by step and the shopping list. You can save it as HTML or PDF without exporting the print files.",
+ "Zapisuje instrukcję HTML z osobnym rysunkiem każdego kroku montażu, rzutami i przekrojami modelu.": "Saves an HTML guide with a separate drawing for every assembly step, plus views and sections of the model.",
+ "Długość × szerokość × wysokość": "Length × width × height",
+ "Wydrukuj najpierw plik 00_probnik_luzu. {0}": "Print the file 00_probnik_luzu first. {0}",
+ "Modelarstwo {0} · wersja projektu {1}": "Modelarstwo {0} · project version {1}",
+ "Do kupienia i docięcia": "To buy and cut",
+ "Model latający: ustawienia druku każdej grupy części, ocenę łatwości pilotażu i listę kontrolną przed lotem zawiera „Instrukcja krok po kroku (HTML)…”.": "Flying model: the print settings of each part group, the ease-of-flying rating and the pre-flight checklist are in “Step-by-step guide (HTML)…”."
 }

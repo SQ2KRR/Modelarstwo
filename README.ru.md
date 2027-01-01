@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Modelarstwo.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Modelarstwo"></p>
 
-# Modelarstwo (Масштабные модели) 5.4
+# Modelarstwo (Масштабные модели) 6.0
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 5.4 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 6.0 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 5.4](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-5.4.zip)
+### [⬇ Скачать версию 6.0](https://github.com/SQ2KRR/Modelarstwo/raw/main/wydania/Modelarstwo-6.0.zip)
 
 <table>
 <tr>
@@ -30,6 +30,7 @@
 - Летающие RC-прототипы с подбором мотора, балансировкой и оценкой сложности полёта
 - Разделение на детали под размер стола принтера и образец для проверки зазора
 - Изменение размеров без потери собственных доработок
+- Простой и расширенный режим, описание каждого параметра и документация модели: сборочный чертёж с номерами деталей, разнесённый вид и разрез, в PDF или HTML
 
 ## Установка
 
